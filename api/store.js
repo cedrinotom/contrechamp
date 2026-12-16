@@ -17,6 +17,8 @@ export default async function handler(req, res) {
     if (op === 'set') { const s = JSON.stringify(value ?? null); if (s.length > 900000) return res.status(413).json({ error: 'trop volumineux' }); await redis('SET', 'cc:' + path, s); if (parent) await redis('SADD', 'idx:' + parent, parts.at(-1)); return res.json({ ok: true }); }
     if (op === 'del') { await redis('DEL', 'cc:' + path); if (parent) await redis('SREM', 'idx:' + parent, parts.at(-1)); return res.json({ ok: true }); }
     if (op === 'list') {
+      // Seules les collections publiques peuvent être listées : jamais les états ou historiques des utilisateurs
+      if (!['films', 'profiles', 'parcours', 'fiches'].includes(path)) return res.status(403).json({ error: 'liste non autorisée' });
       const ids = (await redis('SMEMBERS', 'idx:' + path)) || []; if (!ids.length) return res.json({ items: [] });
       const vals = await redis('MGET', ...ids.slice(0, 2000).map(id => 'cc:' + path + '/' + id));
       return res.json({ items: ids.slice(0, 2000).map((id, i) => [path + '/' + id, vals[i] ? JSON.parse(vals[i]) : null]).filter(x => x[1]) });

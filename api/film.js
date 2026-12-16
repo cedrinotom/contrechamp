@@ -24,7 +24,7 @@ async function find(t, y, k, fr) {
 }
 async function tmdb(t, y, k, fr) {
   if (!tm()) return null; const F = await find(t, y, k, fr); if (!F) return null; const { type } = F;
-  const d = await tget(`${type}/${F.hit.id}`, '&append_to_response=credits,watch/providers,external_ids,recommendations,videos&include_video_language=fr,en'); if (!d) return null;
+  const d = await tget(`${type}/${F.hit.id}`, '&append_to_response=credits,watch/providers,external_ids,recommendations,videos,images&include_video_language=fr,en&include_image_language=null,fr,en'); if (!d) return null;
   const P = d['watch/providers']?.results?.FR || {};
   const names = a => (a || []).filter(p => p.provider_name).map(p => ({ n: p.provider_name, logo: IMG(p.logo_path, 'w154') }));
   const uniq = a => { const s = new Set(); return a.filter(x => !s.has(x.n) && s.add(x.n)); };
@@ -36,13 +36,23 @@ async function tmdb(t, y, k, fr) {
     poster: IMG(d.poster_path, 'w500'), backdrop: IMG(d.backdrop_path, 'w1280'),
     duree: d.runtime || (d.episode_run_time && d.episode_run_time[0]) || null, saisons: d.number_of_seasons || null,
     resume: d.overview || '', tagline: d.tagline || '', tmdbNote: d.vote_average || null,
-    backdrops: [],
+    backdrops: shots(d),
+    prod: { studios: (d.production_companies || []).map(c => c.name).slice(0, 4), sortie: d.release_date || d.first_air_date || null, langue: d.original_language || null, budget: d.budget > 0 ? d.budget : null, recettes: d.revenue > 0 ? d.revenue : null, episodes: d.number_of_episodes || null, statut: d.status || null },
     film: { ...toFilm(d, type), co: (d.production_countries || []).map(c => c.iso_3166_1).slice(0, 3).concat(d.origin_country || []).slice(0, 3) },
     dirs, cast: (d.credits?.cast || []).slice(0, 12).map(c => ({ n: c.name, role: c.character || '', photo: IMG(c.profile_path, 'w185') })),
     reco: (d.recommendations?.results || []).slice(0, 12).map(x => toFilm(x, type)),
     trailer: vid ? 'https://www.youtube.com/watch?v=' + vid.key : null,
     abonnement: names(P.flatrate), gratuit: uniq([...names(P.free), ...names(P.ads)]), location: uniq([...names(P.rent), ...names(P.buy)]), lien: P.link || null
   };
+}
+/* Photographies du film sans texte (iso_639_1 nul) : utilisées pour les fonds, aperçus et jeux visuels */
+function shots(d) { const b = d.images?.backdrops || []; const clean = b.filter(x => !x.iso_639_1); return (clean.length >= 3 ? clean : b).slice(0, 12).map(x => IMG(x.file_path, 'w1280')); }
+/* Version légère (TMDB seul) pour les aperçus au survol et les jeux */
+async function lite(t, y, k, fr) {
+  if (!tm()) return null; const F = await find(t, y, k, fr); if (!F) return null;
+  const d = await tget(`${F.type}/${F.hit.id}`, '&append_to_response=credits,videos,images&include_video_language=fr,en&include_image_language=null,fr,en'); if (!d) return null;
+  const vid = (d.videos?.results || []).filter(v => v.site === 'YouTube' && /Trailer|Teaser/.test(v.type)).sort((a, b) => (b.iso_639_1 === 'fr') - (a.iso_639_1 === 'fr'))[0];
+  return { resume: d.overview || '', duree: d.runtime || (d.episode_run_time && d.episode_run_time[0]) || null, poster: IMG(d.poster_path, 'w500'), backdrop: IMG(d.backdrop_path, 'w1280'), backdrops: shots(d), cast: (d.credits?.cast || []).slice(0, 8).map(c => ({ n: c.name, role: c.character || '', photo: IMG(c.profile_path, 'w185') })), trailer: vid ? 'https://www.youtube.com/watch?v=' + vid.key : null };
 }
 async function person(n) {
   const s = await tget('search/person', '&query=' + encodeURIComponent(n)); const h = s?.results?.[0]; if (!h) return null;
@@ -83,10 +93,12 @@ async function letterboxd(tmdbId, type) {
 }
 
 export default async function handler(req, res) {
-  const { op = 'film', t, y, k = 'f', fr = '', n } = req.query || {};
+  const q = req.query || {}; const clip = (v, n) => String(v ?? '').slice(0, n);
+  const op = clip(q.op || 'film', 10), t = clip(q.t, 200), y = /^\d{0,4}$/.test(q.y || '') ? q.y : '', k = ['f', 's', 'd'].includes(q.k) ? q.k : 'f', fr = clip(q.fr, 200), n = clip(q.n, 120);
   try {
     if (op === 'status') { return res.json({ claude: !!process.env.ANTHROPIC_API_KEY, tmdb: !!process.env.TMDB_API_KEY, omdb: !!process.env.OMDB_API_KEY, store: !!((process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL) && (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN)) }); }
     if (op === 'img') { if (!t) return res.status(400).json({ error: 't manquant' }); const F = await find(t, y, k, fr); res.setHeader('Cache-Control', 's-maxage=2592000, stale-while-revalidate=2592000'); return res.json({ poster: F ? IMG(F.hit.poster_path) : null, backdrop: F ? IMG(F.hit.backdrop_path, 'w1280') : null }); }
+    if (op === 'lite') { if (!t) return res.status(400).json({ error: 't manquant' }); const L = await lite(t, y, k, fr); res.setHeader('Cache-Control', 's-maxage=604800, stale-while-revalidate=2592000'); return L ? res.json(L) : res.status(404).json({ error: 'introuvable' }); }
     if (op === 'person') { if (!n) return res.status(400).json({ error: 'n manquant' }); const P = await person(n); res.setHeader('Cache-Control', 's-maxage=604800'); return P ? res.json(P) : res.status(404).json({ error: 'introuvable' }); }
     if (!t) return res.status(400).json({ error: 't manquant' });
     const T = await tmdb(t, y, k, fr).catch(() => null);
