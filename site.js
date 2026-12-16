@@ -47,7 +47,7 @@ if (!window.claude) {
   window.sitePerson = async n => { const r = await fetch('/api/film?op=person&n=' + encodeURIComponent(n)); if (!r.ok) throw new Error('personne'); return r.json(); };
   /* Affiches réelles : chargées au fil de l'eau pour les cartes visibles */
   const queue = [], busy = new Set(); let running = 0;
-  const pump = () => { while (running < 5 && queue.length) { const f = queue.shift(); running++; fetch(`/api/film?op=img&t=${encodeURIComponent(f.t)}&y=${f.y || ''}&k=${f.k || 'f'}&fr=${encodeURIComponent(f.fr || '')}`).then(r => r.ok ? r.json() : {}).then(j => { if (j.poster) window.ccPosterFound?.(f.id, j.poster); else window.ccPosterMissing?.(f.id); }).catch(() => { }).finally(() => { running--; pump(); }); } };
+  const pump = () => { while (running < 5 && queue.length) { const f = queue.shift(); running++; fetch(`/api/film?op=img&t=${encodeURIComponent(f.t)}&y=${f.y || ''}&k=${f.k || 'f'}&fr=${encodeURIComponent(f.fr || '')}`).then(r => r.ok ? r.json() : {}).then(j => { if (j.poster) window.ccPosterFound?.(f.id, j.poster, j.backdrop); else window.ccPosterMissing?.(f.id); }).catch(() => { }).finally(() => { running--; pump(); }); } };
   const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); const id = e.target.dataset.need; const f = window.S?.byId?.get(id); if (f && !busy.has(id)) { busy.add(id); queue.push(f); pump(); } } }, { rootMargin: '300px' }) : null;
   new MutationObserver(() => { if (!io) return; document.querySelectorAll('[data-need]:not([data-obs])').forEach(el => { el.dataset.obs = 1; io.observe(el); }); }).observe(document.documentElement, { childList: true, subtree: true });
 
@@ -55,3 +55,6 @@ if (!window.claude) {
   window.siteFilm = async f => { const u = `/api/film?t=${encodeURIComponent(f.t)}&y=${f.y || ''}&k=${f.k || 'f'}&fr=${encodeURIComponent(f.fr || '')}`; const r = await fetch(u); if (!r.ok) throw new Error('film'); return r.json(); };
   window.siteLetterboxd = async pseudo => { const r = await fetch('/api/letterboxd?u=' + encodeURIComponent(pseudo)); const j = await r.json().catch(() => ({})); if (!r.ok) throw new Error(j.error || 'letterboxd'); return j; };
 }
+
+/* Image de fond d'un film précis (héros) */
+if (window.CC_SITE) window.siteImg = async f => { const r = await fetch(`/api/film?op=img&t=${encodeURIComponent(f.t)}&y=${f.y || ''}&k=${f.k || 'f'}&fr=${encodeURIComponent(f.fr || '')}`); return r.ok ? r.json() : {}; };
