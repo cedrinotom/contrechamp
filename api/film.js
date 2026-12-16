@@ -5,26 +5,51 @@ const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWe
 const num = s => { const n = parseFloat(String(s ?? '').replace(',', '.')); return isNaN(n) ? null : n; };
 const get = async (u, opt = {}) => { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000); try { return await fetch(u, { ...opt, signal: ctl.signal }); } finally { clearTimeout(t); } };
 
-async function tmdb(t, y, k, fr) {
-  const key = process.env.TMDB_API_KEY; if (!key) return null;
-  const auth = key.length > 60 ? { headers: { Authorization: 'Bearer ' + key } } : {};
-  const q = key.length > 60 ? '' : '&api_key=' + key;
+const GEN = { 28: 'ac', 12: 'av', 16: 'an', 35: 'co', 80: 'cr', 99: 'do', 18: 'dr', 10751: 'fm', 14: 'fa', 36: 'hi', 27: 'ho', 10402: 'mu', 9648: 'th', 10749: 'ro', 878: 'sf', 53: 'th', 10752: 'gu', 37: 'we', 10759: 'ac', 10765: 'sf', 10768: 'gu', 10762: 'fm', 10764: 'do', 10767: 'co', 10763: 'do', 10766: 'dr' };
+const IMG = (p, w = 'w342') => p ? 'https://image.tmdb.org/t/p/' + w + p : null;
+const latin = s => /^[\p{Script=Latin}\p{N}\p{P}\p{Zs}\p{S}]+$/u.test(String(s || ''));
+function tm() { const key = process.env.TMDB_API_KEY; if (!key) return null; const bearer = key.length > 60; return { opt: bearer ? { headers: { Authorization: 'Bearer ' + key } } : {}, q: bearer ? '' : '&api_key=' + key }; }
+async function tget(path, params = '') { const T = tm(); if (!T) return null; const r = await get(`https://api.themoviedb.org/3/${path}?language=fr-FR${params}${T.q}`, T.opt); return r.ok ? r.json() : null; }
+function toFilm(x, type) {
+  const tv = (x.media_type || type) === 'tv'; const y = parseInt(String(x.release_date || x.first_air_date || '').slice(0, 4)) || 0;
+  const orig = x.original_title || x.original_name || ''; const fr = x.title || x.name || '';
+  return { t: latin(orig) ? orig : fr, fr: fr !== orig ? fr : '', o: latin(orig) ? '' : orig, y, k: tv ? 's' : ((x.genre_ids || []).includes(99) ? 'd' : 'f'), g: [...new Set((x.genre_ids || (x.genres || []).map(g => g.id)).map(i => GEN[i]).filter(Boolean))].slice(0, 3), co: (x.origin_country || []).slice(0, 3), poster: IMG(x.poster_path), pop: x.popularity || 0 };
+}
+async function find(t, y, k, fr) {
   const type = k === 's' ? 'tv' : 'movie';
-  const search = async (title, withYear) => { const yp = withYear && y ? (type === 'tv' ? '&first_air_date_year=' : '&year=') + y : ''; const r = await get(`https://api.themoviedb.org/3/search/${type}?query=${encodeURIComponent(title)}${yp}&language=fr-FR${q}`, auth); const j = await r.json(); return j.results || []; };
-  let res = await search(t, true); if (!res.length && fr) res = await search(fr, true); if (!res.length) res = await search(t, false);
+  const search = async (title, withYear) => { const yp = withYear && y ? (type === 'tv' ? '&first_air_date_year=' : '&year=') + y : ''; const j = await tget('search/' + type, '&query=' + encodeURIComponent(title) + yp); return j?.results || []; };
+  let res = await search(t, true); if (!res.length && fr) res = await search(fr, true); if (!res.length) res = await search(t, false); if (!res.length && fr) res = await search(fr, false);
   if (!res.length) return null;
-  const pickR = res.find(x => String(x.release_date || x.first_air_date || '').startsWith(String(y))) || res[0];
-  const r = await get(`https://api.themoviedb.org/3/${type}/${pickR.id}?language=fr-FR&append_to_response=credits,watch/providers,external_ids${q}`, auth); const d = await r.json();
+  return { type, hit: res.find(x => String(x.release_date || x.first_air_date || '').startsWith(String(y))) || res[0] };
+}
+async function tmdb(t, y, k, fr) {
+  if (!tm()) return null; const F = await find(t, y, k, fr); if (!F) return null; const { type } = F;
+  const d = await tget(`${type}/${F.hit.id}`, '&append_to_response=credits,watch/providers,external_ids,recommendations,videos&include_video_language=fr,en'); if (!d) return null;
   const P = d['watch/providers']?.results?.FR || {};
   const names = a => (a || []).map(p => p.provider_name).filter(Boolean);
+  const crew = d.credits?.crew || [];
+  const dirs = type === 'tv' ? (d.created_by || []).map(c => ({ n: c.name, photo: IMG(c.profile_path, 'w185') })) : crew.filter(c => c.job === 'Director').map(c => ({ n: c.name, photo: IMG(c.profile_path, 'w185') }));
+  const vid = (d.videos?.results || []).filter(v => v.site === 'YouTube' && /Trailer|Teaser/.test(v.type)).sort((a, b) => (b.iso_639_1 === 'fr') - (a.iso_639_1 === 'fr'))[0];
   return {
     tmdb: d.id, type, imdb: d.imdb_id || d.external_ids?.imdb_id || null,
-    poster: d.poster_path ? 'https://image.tmdb.org/t/p/w500' + d.poster_path : null,
-    backdrop: d.backdrop_path ? 'https://image.tmdb.org/t/p/w1280' + d.backdrop_path : null,
+    poster: IMG(d.poster_path, 'w500'), backdrop: IMG(d.backdrop_path, 'w1280'),
     duree: d.runtime || (d.episode_run_time && d.episode_run_time[0]) || null, saisons: d.number_of_seasons || null,
     resume: d.overview || '', tagline: d.tagline || '', tmdbNote: d.vote_average || null,
+    film: { ...toFilm(d, type), co: (d.production_countries || []).map(c => c.iso_3166_1).slice(0, 3).concat(d.origin_country || []).slice(0, 3) },
+    dirs, cast: (d.credits?.cast || []).slice(0, 12).map(c => ({ n: c.name, role: c.character || '', photo: IMG(c.profile_path, 'w185') })),
+    reco: (d.recommendations?.results || []).slice(0, 12).map(x => toFilm(x, type)),
+    trailer: vid ? 'https://www.youtube.com/watch?v=' + vid.key : null,
     abonnement: names(P.flatrate), gratuit: [...names(P.free), ...names(P.ads)], location: [...new Set([...names(P.rent), ...names(P.buy)])], lien: P.link || null
   };
+}
+async function person(n) {
+  const s = await tget('search/person', '&query=' + encodeURIComponent(n)); const h = s?.results?.[0]; if (!h) return null;
+  const d = await tget('person/' + h.id, '&append_to_response=combined_credits'); if (!d) return null;
+  let bio = d.biography || ''; if (!bio) { const T = tm(); const r = await get(`https://api.themoviedb.org/3/person/${h.id}?language=en-US${T.q}`, T.opt); bio = r.ok ? ((await r.json()).biography || '') : ''; }
+  const dir = /Directing|Writing|Creator/.test(d.known_for_department || '');
+  const cc = d.combined_credits || {}; const L = dir ? (cc.crew || []).filter(c => c.job === 'Director' || c.job === 'Creator') : (cc.cast || []);
+  const seen = new Set(); const works = L.filter(x => (x.release_date || x.first_air_date) && !seen.has(x.id) && seen.add(x.id)).map(x => ({ ...toFilm(x), role: x.character || '' })).sort((a, b) => b.pop - a.pop).slice(0, 40).sort((a, b) => a.y - b.y);
+  return { n: d.name, photo: IMG(d.profile_path, 'h632'), bio, naissance: d.birthday || null, deces: d.deathday || null, lieu: d.place_of_birth || '', metier: d.known_for_department || '', works, dir };
 }
 async function omdb(imdb) {
   const key = process.env.OMDB_API_KEY; if (!key || !imdb) return {};
@@ -56,9 +81,12 @@ async function letterboxd(tmdbId, type) {
 }
 
 export default async function handler(req, res) {
-  const { t, y, k = 'f', fr = '' } = req.query || {};
-  if (!t) return res.status(400).json({ error: 't manquant' });
+  const { op = 'film', t, y, k = 'f', fr = '', n } = req.query || {};
   try {
+    if (op === 'status') { return res.json({ claude: !!process.env.ANTHROPIC_API_KEY, tmdb: !!process.env.TMDB_API_KEY, omdb: !!process.env.OMDB_API_KEY, store: !!((process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL) && (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN)) }); }
+    if (op === 'img') { if (!t) return res.status(400).json({ error: 't manquant' }); const F = await find(t, y, k, fr); res.setHeader('Cache-Control', 's-maxage=2592000, stale-while-revalidate=2592000'); return res.json({ poster: F ? IMG(F.hit.poster_path) : null }); }
+    if (op === 'person') { if (!n) return res.status(400).json({ error: 'n manquant' }); const P = await person(n); res.setHeader('Cache-Control', 's-maxage=604800'); return P ? res.json(P) : res.status(404).json({ error: 'introuvable' }); }
+    if (!t) return res.status(400).json({ error: 't manquant' });
     const T = await tmdb(t, y, k, fr).catch(() => null);
     const [O, A, L] = await Promise.all([omdb(T?.imdb).catch(() => ({})), allocine(fr || t, y), letterboxd(T?.tmdb, T?.type)]);
     res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800');
