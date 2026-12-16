@@ -1,0 +1,273 @@
+/* Contrechamp — quiz et mode soirée */
+const LEVELS = [[1, 'Débutant', 'Les classiques, les stars, les grands succès'], [2, 'Amateur', 'Les auteurs, les musiques, les coulisses connues'], [3, 'Connaisseur', 'Chefs opérateurs, festivals, histoire du cinéma'], [4, 'Averti', 'Pour les mordus : critique, cinéma du monde, raretés'], [0, 'Mélange', 'Un peu de tout, de plus en plus dur']];
+const QZ = { mode: 'solo', lvl: 1, th: 'Tous', src: 'mix', n: 10, t: 20, topic: '', players: ls.get('players', ['', '']) };
+let QG = null;
+function viewQuiz() {
+  const themes = ['Tous', ...new Set(S.content.quiz.map(q => q.th))];
+  const best = S.state.quiz || {};
+  setView(`<div class="qz"><section class="sec" style="margin-top:28px"><h1 style="font-size:clamp(44px,7vw,84px)">Quiz entre mordus</h1><p class="mut" style="font-size:18px">Une banque de questions vérifiées, et un Critique qui en invente à l'infini sur le sujet de votre choix.</p>
+   <div class="chips" id="qm" style="margin:22px 0">${[['solo', 'Solo'], ['screen', 'Un seul écran'], ...(window.CC_SITE ? [] : [['live', 'En direct sur vos téléphones']])].map(([v, n]) => `<button class="chip" data-v="${v}" aria-pressed="${QZ.mode === v}">${n}</button>`).join('')}</div>
+   <div id="qset"></div></section></div>`, { col: '#2b2bd0', g: 'co', tex: 'dots' });
+  $$('#qm .chip').forEach(b => b.onclick = () => { QZ.mode = b.dataset.v; $$('#qm .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); drawSet(); });
+  function drawSet() {
+    const live = QZ.mode === 'live';
+    $('#qset').innerHTML = `${live ? `<div class="two" style="margin-bottom:24px"><div class="panel"><h3 style="font-size:24px">Rejoindre une partie</h3><label class="f" for="jc">Code</label><input type="text" id="jc" maxlength="4" placeholder="ABCD" style="text-transform:uppercase;font-size:24px;letter-spacing:.2em"><label class="f" for="jn">Votre nom</label><input type="text" id="jn" value="${esc(ls.get('name', ''))}"><button class="btn" id="jgo" style="margin-top:12px">Rejoindre</button></div><div class="panel"><h3 style="font-size:24px">Ou créer la partie</h3><p class="mut">Réglez le quiz ci-dessous, puis lancez : un code s'affiche, chacun le tape sur son téléphone. Idéal sur la télé ou un ordinateur.</p></div></div>` : ''}
+    <h3 style="font-size:24px;margin:8px 0 12px">Niveau</h3><div class="lvls">${LEVELS.map(([v, n, d]) => `<button class="lvl" data-l="${v}" aria-pressed="${QZ.lvl === v}"><b>${n}</b><span class="mut sm">${d}</span>${best[v] ? `<span class="sm" style="display:block;margin-top:6px;font-weight:700">Record : ${best[v]} %</span>` : ''}</button>`).join('')}</div>
+    <h3 style="font-size:24px;margin:24px 0 12px">Sujet</h3><div class="chips" id="qth">${themes.map(t => `<button class="chip" data-t="${esc(t)}" aria-pressed="${QZ.th === t}">${esc(t)}</button>`).join('')}<button class="chip" data-t="__free" aria-pressed="${QZ.th === '__free'}">Sujet libre…</button></div>
+    <input type="text" id="qtopic" placeholder="Ex. Wong Kar-wai, les films d'horreur des années 80, Studio Ghibli…" value="${esc(QZ.topic)}" style="margin-top:10px" ${QZ.th === '__free' ? '' : 'hidden'}>
+    <h3 style="font-size:24px;margin:24px 0 12px">Questions</h3><div class="chips" id="qsrc">${[['bank', 'Banque vérifiée'], ['mix', 'Banque + Critique'], ['ai', 'Inventées par le Critique']].map(([v, n]) => `<button class="chip" data-v="${v}" aria-pressed="${QZ.src === v}" ${v !== 'bank' && !S.sample ? 'disabled' : ''}>${n}</button>`).join('')}</div>
+    <div class="two" style="margin-top:16px"><div><label class="f" for="qn">Nombre</label><select id="qn">${[5, 10, 15, 20].map(n => `<option ${QZ.n === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="f" for="qt">Chrono par question</label><select id="qt">${[[0, 'Sans chrono'], [15, '15 secondes'], [20, '20 secondes'], [30, '30 secondes']].map(([v, n]) => `<option value="${v}" ${QZ.t === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
+    ${QZ.mode === 'screen' ? `<h3 style="font-size:24px;margin:24px 0 12px">Joueurs</h3><div id="pl" style="display:grid;gap:8px">${QZ.players.map((n, i) => `<input type="text" data-p="${i}" value="${esc(n)}" placeholder="Joueur ${i + 1}">`).join('')}</div><button class="btn gh sm" id="padd" style="margin-top:8px">+ Joueur</button>` : ''}
+    <div style="margin-top:28px"><button class="btn" id="qgo" style="min-height:56px;font-size:18px;padding:0 28px">${live ? 'Créer la partie' : 'Lancer le quiz'}</button></div>`;
+    $$('.lvl').forEach(b => b.onclick = () => { QZ.lvl = +b.dataset.l; $$('.lvl').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    $$('#qth .chip').forEach(b => b.onclick = () => { QZ.th = b.dataset.t; $$('#qth .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); $('#qtopic').hidden = QZ.th !== '__free'; if (QZ.th === '__free') { $('#qtopic').focus(); if (QZ.src === 'bank') { QZ.src = 'ai'; drawSet(); } } });
+    $$('#qsrc .chip').forEach(b => b.onclick = () => { QZ.src = b.dataset.v; $$('#qsrc .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); });
+    $('#qn').onchange = e => QZ.n = +e.target.value; $('#qt').onchange = e => QZ.t = +e.target.value; $('#qtopic').oninput = e => QZ.topic = e.target.value;
+    const pa = $('#padd'); if (pa) pa.onclick = () => { QZ.players.push(''); drawSet(); };
+    $$('#pl input').forEach(i => i.oninput = () => { QZ.players[+i.dataset.p] = i.value; ls.set('players', QZ.players); });
+    $('#qgo').onclick = startQuiz;
+    const jg = $('#jgo'); if (jg) jg.onclick = () => joinLive($('#jc').value.trim().toUpperCase(), $('#jn').value.trim() || 'Invité');
+  }
+  drawSet();
+}
+async function buildQuestions() {
+  const lv = QZ.lvl; const free = QZ.th === '__free' && QZ.topic.trim();
+  let bank = S.content.quiz.filter(q => (!lv || q.l === lv) && (QZ.th === 'Tous' || QZ.th === '__free' || q.th === QZ.th));
+  if (!bank.length) bank = S.content.quiz.filter(q => !lv || q.l === lv);
+  bank = shuffle(bank).map(q => ({ ...q, src: 'bank' }));
+  if (!lv) bank.sort((a, b) => a.l - b.l);
+  const nAI = QZ.src === 'bank' || !S.sample ? 0 : QZ.src === 'ai' || free ? QZ.n : Math.ceil(QZ.n / 2);
+  let ai = [];
+  if (nAI) {
+    const used = S.content.quiz.map(q => q.q).slice(0, 60).join(' | ');
+    try {
+      const r = await askJSON(`${CRITIC}\n\nCrée ${nAI} questions de quiz cinéma à choix multiples, en français, niveau « ${lv ? LEVELS.find(l => l[0] === lv)[1] : 'progressif, du débutant à l\'averti'} »${free ? `, sur le sujet : « ${QZ.topic} »` : QZ.th !== 'Tous' ? `, thème : ${QZ.th}` : ', thèmes variés (réalisateurs, acteurs, musique, festivals, coulisses, cinéma du monde, séries)'}.${S.me && !free ? ' Glisse 2 questions sur des films que ce joueur a vus : ' + S.me.films.filter(x => x.r >= 4).slice(0, 25).map(x => x.n).join(', ') + '.' : ''}\nExigences : uniquement des faits sûrs et vérifiables, une seule bonne réponse, 3 leurres plausibles, pas de question piège sur des chiffres approximatifs. N'utilise pas ces questions déjà posées : ${used}.\nRéponds en JSON : [{"q": question, "a": [bonne réponse, leurre, leurre, leurre], "x": explication courte et intéressante}]`, { cache: false });
+      ai = (Array.isArray(r) ? r : []).filter(x => x?.q && Array.isArray(x.a) && x.a.length >= 3).map(x => ({ q: String(x.q), a: x.a.slice(0, 4).map(String), x: String(x.x || ''), src: 'ai', l: lv }));
+    } catch (e) { toast(aiMsg(e) + ' Questions de la banque à la place.'); }
+  }
+  const out = shuffle([...ai, ...bank.slice(0, QZ.n - ai.length)]).slice(0, QZ.n);
+  if (!lv) out.sort((a, b) => (a.l || 2) - (b.l || 2));
+  return out.map(q => { const o = shuffle(q.a.map((t, i) => ({ t, ok: i === 0 }))); return { ...q, o: o.map(x => x.t), k: o.findIndex(x => x.ok) }; });
+}
+async function startQuiz() {
+  const b = $('#qgo'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Préparation…';
+  const qs = await buildQuestions();
+  if (!qs.length) { toast('Pas de questions disponibles'); b.disabled = false; return; }
+  if (QZ.mode === 'live') return hostLive(qs);
+  const players = QZ.mode === 'screen' ? QZ.players.map(x => x.trim()).filter(Boolean) : ['Vous'];
+  if (QZ.mode === 'screen' && players.length < 2) { toast('Ajoutez au moins deux joueurs'); b.disabled = false; b.textContent = 'Lancer le quiz'; return; }
+  QG = { qs, i: 0, players, scores: players.map(() => 0), streak: 0, good: 0 };
+  playQ();
+}
+let qTimer;
+function playQ() {
+  const g = QG; const q = g.qs[g.i]; const pi = g.i % g.players.length; clearInterval(qTimer);
+  $('#qset').innerHTML = `<div class="qcard">
+   <div style="display:flex;justify-content:space-between;gap:10px;font-weight:700"><span>Question ${g.i + 1}/${g.qs.length}${q.src === 'ai' ? ' · <span class="mut">par le Critique</span>' : ''}</span><span>${g.players.length > 1 ? 'À toi, ' + esc(g.players[pi]) : 'Score : ' + g.scores[0]}${g.streak > 1 ? ' · série ×' + g.streak : ''}</span></div>
+   ${QZ.t ? '<div class="timer" style="margin-top:12px"><i id="tb"></i></div>' : ''}
+   <h2>${esc(q.q)}</h2><div class="opts">${q.o.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div>
+   <div id="qx" style="margin-top:16px"></div></div>
+   ${g.players.length > 1 ? `<div class="board" style="margin-top:16px">${g.players.map((p, i) => `<div><span>${esc(p)}</span><span>${g.scores[i]}</span></div>`).join('')}</div>` : ''}`;
+  const t0 = Date.now(); const T = QZ.t * 1000;
+  if (T) qTimer = setInterval(() => { const r = 1 - (Date.now() - t0) / T; const tb = $('#tb'); if (tb) tb.style.width = Math.max(0, r * 100) + '%'; if (r <= 0) { clearInterval(qTimer); answer(-1); } }, 100);
+  $$('.opt').forEach(b => b.onclick = () => answer(+b.dataset.i));
+  function answer(i) {
+    clearInterval(qTimer); const ok = i === q.k; $$('.opt').forEach((b, j) => { b.disabled = true; if (j === q.k) b.classList.add('ok'); else if (j === i) b.classList.add('ko'); });
+    if (ok) { const bonus = T ? Math.round(500 * Math.max(0, 1 - (Date.now() - t0) / T)) : 0; g.streak++; g.good++; g.scores[pi] += 1000 + bonus + (g.streak > 2 ? 200 : 0); } else g.streak = 0;
+    $('#qx').innerHTML = `<p style="font-weight:800;font-size:20px;margin:0 0 6px">${ok ? pick(['Exact !', 'Bien vu !', 'Parfait.', 'Bravo !']) : i < 0 ? 'Temps écoulé.' : 'Raté.'}</p><p style="margin:0 0 14px">${esc(q.x || '')}</p><button class="btn" id="qn2">${g.i + 1 < g.qs.length ? 'Question suivante' : 'Voir le résultat'}</button>`;
+    $('#qn2').onclick = () => { g.i++; g.i < g.qs.length ? playQ() : endQuiz(); }; $('#qn2').focus();
+  }
+}
+function endQuiz() {
+  const g = QG; const pct = Math.round(g.good / g.qs.length * 100);
+  if (g.players.length === 1 && QZ.src === 'bank' || g.players.length === 1) { const k = QZ.lvl; S.state.quiz = S.state.quiz || {}; if (!S.state.quiz[k] || pct > S.state.quiz[k]) { S.state.quiz[k] = pct; saveState(); } }
+  const rank = g.players.map((p, i) => [p, g.scores[i]]).sort((a, b) => b[1] - a[1]);
+  const lvName = LEVELS.find(l => l[0] === QZ.lvl)[1];
+  $('#qset').innerHTML = `<div class="qcard" style="text-align:center">${g.players.length > 1 ? `<p class="mut" style="font-weight:700">Victoire de</p><div class="score">${esc(rank[0][0])}</div><div class="board" style="margin-top:20px;text-align:left">${rank.map(([p, s], i) => `<div><span>${i + 1}. ${esc(p)}</span><span>${s}</span></div>`).join('')}</div>` : `<div class="score">${pct} %</div><p style="font-size:20px;font-weight:700">${g.good}/${g.qs.length} bonnes réponses · ${g.scores[0]} points</p><p class="mut">${pct >= 80 ? (QZ.lvl && QZ.lvl < 4 ? `Niveau ${lvName} maîtrisé : passez au niveau supérieur.` : 'Impressionnant.') : pct >= 50 ? 'Solide. Encore un effort pour maîtriser ce niveau.' : 'Les parcours vous aideront à progresser.'}</p>`}
+   <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:20px"><button class="btn" id="qagain">Rejouer</button>${pct >= 80 && QZ.lvl && QZ.lvl < 4 && g.players.length === 1 ? '<button class="btn gh" id="qup">Niveau supérieur</button>' : ''}<a class="btn gh" href="#parcours">Parcours</a></div></div>`;
+  $('#qagain').onclick = () => { current = ''; route(); };
+  const up = $('#qup'); if (up) up.onclick = () => { QZ.lvl++; current = ''; route(); };
+}
+
+/* ---------- quiz en direct (room) ---------- */
+let LIVE = null;
+async function hostLive(qs) {
+  if (!S.room) { toast('Le direct n\'est pas disponible dans cette vue.'); current = ''; route(); return; }
+  const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
+  let R; try { R = await S.room.join('quiz-' + code.toLowerCase()); } catch (e) { toast('Impossible de créer la salle.'); current = ''; route(); return; }
+  LIVE = { R, code, qs, i: -1, host: true, scores: new Map(), ans: new Map(), names: new Map(), un: [] };
+  R.presence({ role: 'host', name: ls.get('name', 'Hôte') });
+  const draw = () => {
+    if (LIVE.i >= 0) return; const ps = R.peers().filter(p => p.presence?.role === 'player');
+    $('#qset').innerHTML = `<div class="qcard" style="text-align:center"><p class="mut" style="font-weight:700">Rejoignez sur Contrechamp → Quiz → En direct, avec le code</p><div class="code">${code}</div><p style="font-weight:700;margin-top:18px">${plural(ps.length, 'joueur')} prêt${ps.length > 1 ? 's' : ''}</p><div class="chips" style="justify-content:center">${ps.map(p => `<span class="chip">${esc(String(p.presence.name || 'Invité').slice(0, 24))}</span>`).join('')}</div><button class="btn" id="lgo" style="margin-top:20px" ${ps.length ? '' : 'disabled'}>Commencer</button><p class="note" style="margin-top:14px">Les joueurs doivent avoir accès à cette page en tant que contributeurs.</p></div>`;
+    const b = $('#lgo'); if (b) b.onclick = () => nextLive();
+  };
+  LIVE.un.push(R.onPeers(draw));
+  LIVE.un.push(R.on('a', m => { const d = m.data || {}; if (d.i !== LIVE.i || LIVE.ans.has(m.peer)) return; LIVE.ans.set(m.peer, { c: +d.c, t: Date.now() }); LIVE.names.set(m.peer, String(d.name || 'Invité').slice(0, 24)); const n = $('#lcount'); if (n) n.textContent = LIVE.ans.size; const ps = R.peers().filter(p => p.presence?.role === 'player'); if (LIVE.ans.size >= ps.length) revealLive(); }));
+  draw();
+}
+let lT;
+function nextLive() {
+  const L = LIVE; L.i++; L.ans = new Map(); clearInterval(lT);
+  if (L.i >= L.qs.length) { const sc = [...L.scores.entries()].map(([p, s]) => [L.names.get(p) || 'Invité', s]).sort((a, b) => b[1] - a[1]); L.R.emit('end', { sc: sc.slice(0, 30) }); $('#qset').innerHTML = `<div class="qcard" style="text-align:center"><p class="mut" style="font-weight:700">Victoire de</p><div class="score">${esc(sc[0]?.[0] || '—')}</div><div class="board" style="margin-top:20px;text-align:left">${sc.map(([n, s], i) => `<div><span>${i + 1}. ${esc(n)}</span><span>${s}</span></div>`).join('')}</div><button class="btn" style="margin-top:18px" onclick="LIVE.R.leave();LIVE=null;current='';route()">Terminer</button></div>`; return; }
+  const q = L.qs[L.i]; const T = (QZ.t || 20) * 1000; L.t0 = Date.now(); L.T = T;
+  L.R.emit('q', { i: L.i, n: L.qs.length, q: q.q.slice(0, 600), o: q.o.map(x => x.slice(0, 160)), d: T });
+  $('#qset').innerHTML = `<div class="qcard"><div style="display:flex;justify-content:space-between;font-weight:700"><span>Question ${L.i + 1}/${L.qs.length} · code ${L.code}</span><span><span id="lcount">0</span> réponses</span></div><div class="timer" style="margin-top:12px"><i id="tb"></i></div><h2>${esc(q.q)}</h2><div class="opts">${q.o.map(o => `<div class="opt">${esc(o)}</div>`).join('')}</div><div id="qx" style="margin-top:14px"><button class="btn gh sm" id="lskip">Révéler</button></div></div>`;
+  $('#lskip').onclick = revealLive;
+  lT = setInterval(() => { const r = 1 - (Date.now() - L.t0) / T; const tb = $('#tb'); if (tb) tb.style.width = Math.max(0, r * 100) + '%'; if (r <= 0) revealLive(); }, 100);
+}
+function revealLive() {
+  const L = LIVE; if (!L || L.revealed === L.i) return; L.revealed = L.i; clearInterval(lT);
+  const q = L.qs[L.i];
+  for (const [p, a] of L.ans) { if (a.c === q.k) L.scores.set(p, (L.scores.get(p) || 0) + 1000 + Math.round(500 * Math.max(0, 1 - (a.t - L.t0) / L.T))); else if (!L.scores.has(p)) L.scores.set(p, 0); }
+  const sc = [...L.scores.entries()].map(([p, s]) => [L.names.get(p) || 'Invité', s]).sort((a, b) => b[1] - a[1]);
+  L.R.emit('r', { i: L.i, k: q.k, x: String(q.x || '').slice(0, 400), sc: sc.slice(0, 20) });
+  $$('#qset .opt').forEach((b, j) => b.classList.toggle('ok', j === q.k));
+  $('#qx').innerHTML = `<p style="margin:0 0 12px">${esc(q.x || '')}</p><div class="board">${sc.slice(0, 8).map(([n, s], i) => `<div><span>${i + 1}. ${esc(n)}</span><span>${s}</span></div>`).join('')}</div><button class="btn" id="lnext" style="margin-top:14px">${L.i + 1 < L.qs.length ? 'Question suivante' : 'Podium'}</button>`;
+  $('#lnext').onclick = nextLive;
+}
+async function joinLive(code, name) {
+  if (!/^[A-Z]{4}$/.test(code)) { toast('Code à 4 lettres'); return; }
+  if (!S.room) { toast('Le direct n\'est pas disponible dans cette vue.'); return; }
+  ls.set('name', name);
+  let R; try { R = await S.room.join('quiz-' + code.toLowerCase()); } catch { toast('Salle introuvable'); return; }
+  LIVE = { R, host: false, my: 0, cur: -1 };
+  R.presence({ role: 'player', name: name.slice(0, 24) });
+  $('#qset').innerHTML = `<div class="qcard" style="text-align:center"><div class="code">${esc(code)}</div><p style="font-weight:700">Connecté. En attente de la première question…</p></div>`;
+  let T0 = 0;
+  R.on('q', m => { const d = m.data || {}; LIVE.cur = d.i; T0 = Date.now(); const D = +d.d || 20000; $('#qset').innerHTML = `<div class="qcard"><div style="font-weight:700">Question ${(+d.i) + 1}/${+d.n}</div><div class="timer" style="margin-top:12px"><i id="tb"></i></div><h2>${esc(d.q)}</h2><div class="opts">${(d.o || []).map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="qx" style="margin-top:12px"></div></div>`; clearInterval(lT); lT = setInterval(() => { const r = 1 - (Date.now() - T0) / D; const tb = $('#tb'); if (tb) tb.style.width = Math.max(0, r * 100) + '%'; if (r <= 0) { clearInterval(lT); $$('.opt').forEach(b => b.disabled = true); } }, 100); $$('.opt').forEach(b => b.onclick = () => { $$('.opt').forEach(x => x.disabled = true); b.style.borderColor = 'var(--acc)'; LIVE.pick = +b.dataset.i; R.emit('a', { i: d.i, c: +b.dataset.i, name }); $('#qx').innerHTML = '<p class="mut">Réponse envoyée.</p>'; }); });
+  R.on('r', m => { const d = m.data || {}; if (d.i !== LIVE.cur) return; clearInterval(lT); $$('.opt').forEach((b, j) => { b.disabled = true; if (j === d.k) b.classList.add('ok'); else if (j === LIVE.pick) b.classList.add('ko'); }); const me = (d.sc || []).findIndex(x => x[0] === name); $('#qx').innerHTML = `<p style="font-weight:800;font-size:20px">${LIVE.pick === d.k ? 'Bonne réponse !' : 'Raté.'}</p><p>${esc(d.x || '')}</p>${me >= 0 ? `<p style="font-weight:700">Vous êtes ${me + 1}e avec ${d.sc[me][1]} points.</p>` : ''}`; LIVE.pick = -1; });
+  R.on('end', m => { const sc = m.data?.sc || []; $('#qset').innerHTML = `<div class="qcard" style="text-align:center"><p class="mut" style="font-weight:700">Victoire de</p><div class="score">${esc(sc[0]?.[0] || '—')}</div><div class="board" style="margin-top:20px;text-align:left">${sc.map(([n, s], i) => `<div><span>${i + 1}. ${esc(n)}</span><span>${s}</span></div>`).join('')}</div></div>`; });
+}
+
+/* ---------- mode soirée ---------- */
+const PARTY = { guests: [], tab: 'debats', deck: [], di: 0 };
+async function viewSoiree() {
+  setView(`<section class="sec" style="margin-top:28px"><h1 style="font-size:clamp(44px,7vw,84px)">Mode soirée</h1><p class="mut" style="font-size:18px;max-width:62ch">Réunissez les Letterboxd de vos invités : le Critique repère les désaccords, les notes qui font scandale et les sujets qui vont animer la soirée.</p>
+   <div class="panel" style="margin-top:22px"><h3 style="font-size:24px;margin-bottom:10px">Qui est là ?</h3><div class="guests" id="gl"><span class="mut"><span class="spin"></span> Chargement des profils…</span></div>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${window.CC_SITE ? '<form id="gpf" style="display:flex;gap:8px"><input type="text" id="gpu" placeholder="Pseudo Letterboxd d\'un invité" style="min-width:200px"><button class="btn sm">Ajouter</button></form>' : ''}<button class="btn gh sm" id="gadd">+ Invité avec son export Letterboxd</button></div>
+    <p class="note" style="margin-top:10px">Les amis qui ont importé leur Letterboxd dans Contrechamp apparaissent ici. Un invité sans compte peut déposer son export, sans qu'il soit enregistré.</p></div>
+   <div id="party" style="margin-top:22px"></div></section>`, { col: '#d4224a', g: 'mu', tex: 'none' });
+  const L = await listProfiles();
+  const all = L.filter(x => x.id !== S.uid);
+  if (S.me && !PARTY.guests.some(g => g.me)) PARTY.guests.unshift({ me: true, id: 'me', name: S.me.name || 'Moi', p: S.me });
+  const gl = $('#gl'); if (!gl) return;
+  const draw = () => {
+    gl.innerHTML = [...PARTY.guests.filter(g => g.me || g.local).map(g => `<button class="chip" aria-pressed="true" data-x="${esc(g.id)}">${esc(g.name)}${g.me ? ' (vous)' : ''} ✕</button>`), ...all.map(x => `<button class="chip" data-id="${esc(x.id)}" aria-pressed="${PARTY.guests.some(g => g.id === x.id)}">${esc(String(x.name || x.pseudo || 'Ami').slice(0, 30))} <span class="mut">${x.n || ''}</span></button>`)].join('') || '<span class="mut">Aucun profil pour l\'instant. Importez le vôtre dans Profil, ou ajoutez un invité.</span>';
+    $$('[data-id]', gl).forEach(b => b.onclick = async () => { const id = b.dataset.id; const i = PARTY.guests.findIndex(g => g.id === id); if (i >= 0) { PARTY.guests.splice(i, 1); draw(); party(); return; } b.innerHTML += ' <span class="spin"></span>'; const p = await loadProfile(id); if (p) PARTY.guests.push({ id, name: p.name, p }); S.others = PARTY.guests.filter(g => !g.me).map(g => g.p); draw(); party(); });
+    $$('[data-x]', gl).forEach(b => b.onclick = () => { PARTY.guests = PARTY.guests.filter(g => g.id !== b.dataset.x); draw(); party(); });
+  };
+  draw(); party();
+  const gpf = $('#gpf'); if (gpf) gpf.onsubmit = async e => { e.preventDefault(); const u = $('#gpu').value.trim().replace(/^@/, ''); if (!u) return; toast('Lecture de @' + u + '…'); try { const raw = await window.siteLetterboxd(u); const p = indexProfile({ ...raw, name: u }); PARTY.guests.push({ id: 'l' + Date.now(), local: true, name: u, p }); S.others = PARTY.guests.filter(g => !g.me).map(g => g.p); $('#gpu').value = ''; draw(); party(); toast('@' + u + ' a rejoint la soirée'); } catch (er) { toast(er.message || 'Profil illisible'); } };
+  $('#gadd').onclick = () => dialog(`<h2 style="font-size:30px;margin-bottom:8px">Ajouter un invité</h2><label class="f" for="gn">Prénom</label><input type="text" id="gn" placeholder="Ex. Léa"><label class="dz" id="gdz" style="margin-top:12px"><input type="file" id="gf" accept=".zip,.csv" multiple hidden><b>Son export Letterboxd (.zip)</b><div class="mut sm">Letterboxd → Settings → Import &amp; Export → Export your data</div></label><div id="go" style="margin-top:10px"></div><button class="btn gh" data-close style="margin-top:12px">Fermer</button>`, d => {
+    const inp = $('#gf', d); const go = async files => { const n = $('#gn', d).value.trim(); if (!n) { $('#go', d).textContent = 'Indiquez un prénom.'; return; } $('#go', d).innerHTML = '<span class="spin"></span>'; try { const raw = await readLetterboxd([...files]); const p = indexProfile({ ...raw, name: n }); PARTY.guests.push({ id: 'l' + Date.now(), local: true, name: n, p }); S.others = PARTY.guests.filter(g => !g.me).map(g => g.p); d.remove(); draw(); party(); toast(n + ' a rejoint la soirée'); } catch (e) { $('#go', d).textContent = 'Fichier illisible.'; } };
+    inp.onchange = () => inp.files.length && go(inp.files); const dz = $('#gdz', d); dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); }); dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); go(e.dataTransfer.files); });
+  });
+}
+function gaps() {
+  const G = PARTY.guests; const M = new Map();
+  G.forEach((g, gi) => g.p.films.forEach(x => { if (!x.r) return; const k = norm(x.n) + '|' + x.y; const e = M.get(k) || { n: x.n, y: x.y, r: [] }; e.r.push([gi, x.r]); M.set(k, e); }));
+  return [...M.values()].filter(e => e.r.length >= 2).map(e => { const v = e.r.map(x => x[1]); return { ...e, sp: Math.max(...v) - Math.min(...v), f: findFilm(e.n, e.y) }; }).filter(e => e.sp >= 2).sort((a, b) => b.sp - a.sp || b.r.length - a.r.length);
+}
+function party() {
+  const el = $('#party'); if (!el) return; const G = PARTY.guests;
+  if (G.length < 2) { el.innerHTML = `<div class="deb"><h2>Il faut au moins deux cinéphiles pour un vrai débat.</h2><p style="margin:14px 0 0;font-weight:600">En attendant, tirez un grand débat au sort.</p><div class="act"><button class="btn" id="rnd">Tirer un sujet</button></div><div id="rndo"></div></div>`; $('#rnd').onclick = () => { $('#rndo').innerHTML = `<h2 style="margin-top:20px">${esc(pick(S.content.debats))}</h2>`; }; return; }
+  el.innerHTML = `<div class="chips" id="pt">${[['debats', 'Débats'], ['qui', 'Qui a mis cette note ?'], ['tournoi', 'Tournoi des favoris'], ['defends', "Défends l'indéfendable"], ['accords', 'Vos accords']].map(([v, n]) => `<button class="chip" data-v="${v}" aria-pressed="${PARTY.tab === v}">${n}</button>`).join('')}</div><div id="pb" style="margin-top:12px"></div>`;
+  $$('#pt .chip').forEach(b => b.onclick = () => { PARTY.tab = b.dataset.v; $$('#pt .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); tab(); });
+  tab();
+}
+function filmLabel(e) { return e.f ? `<a href="#film-${esc(e.f.id)}" style="color:inherit">${esc(title(e.f))}</a>` : esc(e.n); }
+function tab() {
+  const pb = $('#pb'); const G = PARTY.guests; const T = PARTY.tab;
+  if (T === 'debats') {
+    const g = gaps();
+    const cards = [...g.slice(0, 15).map(e => { const hi = e.r.reduce((a, b) => b[1] > a[1] ? b : a), lo = e.r.reduce((a, b) => b[1] < a[1] ? b : a); return { k: 'gap', h: `${G[hi[0]].name} a mis ${stars(hi[1])} à ${filmLabel(e)}. ${G[lo[0]].name} : ${stars(lo[1])}.`, s: 'Qui a raison ? Chacun a deux minutes pour convaincre.', e }; }), ...shuffle(S.content.debats).slice(0, 6).map(d => ({ k: 'gen', h: esc(d), s: 'Grand débat' }))];
+    PARTY.deck = cards; PARTY.di = 0;
+    pb.innerHTML = `<p class="mut">${g.length ? plural(g.length, 'film') + ' vous divisent d\'au moins deux étoiles.' : 'Aucun gros désaccord dans vos notes communes : le Critique va en trouver ailleurs.'}</p><div id="deck"></div><div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:16px"><button class="btn gh" id="dvs" ${S.sample ? '' : 'disabled'}>Vos notes contre la critique</button><button class="btn gh" id="dgen" ${S.sample ? '' : 'disabled'}>Sujets sur mesure par le Critique</button></div><div id="dex" style="margin-top:16px"></div>`;
+    drawDeck();
+    $('#dvs').onclick = () => critVs(); $('#dgen').onclick = () => critTopics();
+  } else if (T === 'qui') whoRated();
+  else if (T === 'tournoi') tournament();
+  else if (T === 'defends') defend();
+  else if (T === 'accords') accords();
+}
+function drawDeck() {
+  const d = $('#deck'); const c = PARTY.deck[PARTY.di]; if (!d || !c) return;
+  d.innerHTML = `<div class="deb"><div style="font-weight:700;opacity:.85">${PARTY.di + 1}/${PARTY.deck.length} · ${c.k === 'gap' ? 'Le grand écart' : c.k === 'vs' ? 'Contre la critique' : c.k === 'ai' ? 'Proposé par le Critique' : 'Grand débat'}</div><h2 style="margin-top:12px">${c.h}</h2><div class="who">${esc(c.s || '')}</div>
+   <div class="act"><button class="btn gh" id="dp">Précédent</button><button class="btn" id="dn">Sujet suivant</button>${S.sample ? '<button class="btn gh" id="dv">Le Critique tranche</button>' : ''}</div><div id="dvo" class="prose" style="margin-top:14px"></div></div>`;
+  $('#dp').onclick = () => { PARTY.di = (PARTY.di - 1 + PARTY.deck.length) % PARTY.deck.length; drawDeck(); };
+  $('#dn').onclick = () => { PARTY.di = (PARTY.di + 1) % PARTY.deck.length; drawDeck(); };
+  const dv = $('#dv'); if (dv) dv.onclick = async () => { dv.disabled = true; const o = $('#dvo'); o.innerHTML = '<span class="spin"></span>'; const plain = c.h.replace(/<[^>]+>/g, ''); try { await ask(`${CRITIC}\n\nEn soirée, des amis débattent : « ${plain} » ${c.s || ''}.\nDonne ton verdict de critique en 5 phrases maximum : tranche franchement, avec un argument de mise en scène précis et une pointe d'humour, puis relance le débat avec une question piquante.`, { cache: false, onText: ({ text }) => { o.innerHTML = md(text); } }); } catch (e) { o.textContent = aiMsg(e); } dv.disabled = false; };
+}
+async function critVs() {
+  const o = $('#dex'); o.innerHTML = '<p><span class="spin"></span> Le Critique compare vos notes au consensus…</p>';
+  try {
+    const r = await askJSON(`${CRITIC}\n\nVoici les notes marquantes de plusieurs amis (sur 5) :\n${PARTY.guests.map(g => `${g.name} : ` + g.p.films.filter(x => x.r).sort((a, b) => b.r - a.r).filter((x, i, a) => i < 25 || i > a.length - 20).map(x => `${x.n} (${x.y}) ${x.r}`).join('; ')).join('\n')}\n\nRepère 6 cas où une personne contredit nettement le consensus critique ou public (adore un film mal aimé, ou démolit un chef-d'œuvre reconnu). Réponds en JSON : [{"qui": prénom, "t": titre, "y": année, "note": sa note, "consensus": le consensus en une phrase, "q": une question de débat provocante}]`, { cache: false });
+    const cards = (Array.isArray(r) ? r : []).map(x => ({ k: 'vs', h: `${esc(x.qui)} a mis ${esc(x.note)}/5 à ${esc(x.t)} (${esc(x.y)}). ${esc(x.consensus)}`, s: String(x.q || '') }));
+    if (cards.length) { PARTY.deck.splice(PARTY.di + 1, 0, ...cards); PARTY.di++; drawDeck(); o.innerHTML = `<p class="mut">${cards.length} sujets ajoutés au paquet.</p>`; } else o.innerHTML = '<p class="mut">Rien de scandaleux : vous êtes tous très consensuels.</p>';
+  } catch (e) { o.innerHTML = `<p class="mut">${esc(aiMsg(e))}</p>`; }
+}
+async function critTopics() {
+  const o = $('#dex'); o.innerHTML = '<p><span class="spin"></span> Le Critique prépare des sujets sur mesure…</p>';
+  try {
+    const r = await askJSON(`${CRITIC}\n\nInvente 6 sujets de débat de soirée pour ce groupe d'amis cinéphiles, à partir de leurs goûts. Des sujets concrets, drôles ou clivants, qui obligent à prendre position (pas de questions vagues).\n${PARTY.guests.map(g => profileDigest(g.p, 15)).join('\n\n')}\nRéponds en JSON : [{"h": le sujet, "s": une consigne ou une contrainte de jeu}]`, { cache: false });
+    const cards = (Array.isArray(r) ? r : []).map(x => ({ k: 'ai', h: esc(x.h), s: String(x.s || '') }));
+    PARTY.deck.splice(PARTY.di + 1, 0, ...cards); PARTY.di++; drawDeck(); o.innerHTML = `<p class="mut">${cards.length} sujets ajoutés.</p>`;
+  } catch (e) { o.innerHTML = `<p class="mut">${esc(aiMsg(e))}</p>`; }
+}
+function whoRated() {
+  const pb = $('#pb'); const G = PARTY.guests;
+  const pool = []; G.forEach((g, gi) => g.p.films.forEach(x => { if (x.r && (x.r >= 4.5 || x.r <= 2)) pool.push({ gi, x }); }));
+  if (!pool.length) { pb.innerHTML = '<div class="empty">Pas assez de notes tranchées pour jouer.</div>'; return; }
+  const sc = G.map(() => 0); let it;
+  const next = () => {
+    it = pick(pool); const f = findFilm(it.x.n, it.x.y);
+    pb.innerHTML = `<div class="deb"><div style="font-weight:700;opacity:.85">Qui a mis cette note ?</div><div class="duel" style="grid-template-columns:minmax(0,200px) 1fr;margin-top:14px">${f ? `<div style="aspect-ratio:2/3;border-radius:10px;overflow:hidden">${poster(f)}</div>` : '<div></div>'}<div><h2>${f ? esc(title(f)) : esc(it.x.n)} <span style="opacity:.7">${it.x.y}</span></h2><div class="score" style="margin-top:10px">${stars(it.x.r)}</div></div></div><div class="act" id="wr">${G.map((g, i) => `<button class="btn gh" data-i="${i}">${esc(g.name)}</button>`).join('')}</div><div id="wro" style="margin-top:12px;font-weight:700"></div></div><div class="board" style="margin-top:14px">${G.map((g, i) => `<div><span>${esc(g.name)}</span><span>${sc[i]}</span></div>`).join('')}</div><p class="note">Les joueurs devinent à voix haute ; tapez sur la réponse de la table pour révéler.</p>`;
+    $$('#wr [data-i]').forEach(b => b.onclick = () => { const ok = +b.dataset.i === it.gi; $('#wro').innerHTML = `${ok ? 'Bien vu' : 'Non'} : c'était ${esc(G[it.gi].name)}. <button class="btn sm" id="wn" style="margin-left:10px">Suivant</button>`; if (ok) sc[it.gi]++; $('#wn').onclick = next; $$('#wr button').forEach(x => x.disabled = true); });
+  };
+  next();
+}
+function tournament() {
+  const pb = $('#pb'); const G = PARTY.guests; const picks = [];
+  G.forEach(g => { g.p.films.filter(x => x.r >= 4).sort((a, b) => b.r - a.r || (b.l - a.l)).slice(0, 12).forEach(x => { const f = findFilm(x.n, x.y); if (f && !picks.includes(f)) picks.push(f); }); });
+  let round = shuffle(picks).slice(0, picks.length >= 16 ? 16 : 8);
+  if (round.length < 4) { pb.innerHTML = '<div class="empty">Pas assez de favoris en commun dans le catalogue pour un tournoi.</div>'; return; }
+  if (round.length % 2) round.pop();
+  let nx = [], i = 0;
+  const draw = () => {
+    if (i >= round.length) { if (nx.length === 1) { const w = nx[0]; pb.innerHTML = `<div class="deb" style="text-align:center"><div style="font-weight:700">Le film de la soirée</div><div style="max-width:240px;margin:16px auto;aspect-ratio:2/3;border-radius:12px;overflow:hidden">${poster(w)}</div><h2>${esc(title(w))}</h2><div class="act" style="justify-content:center"><a class="btn" href="#film-${esc(w.id)}">Voir la fiche</a><button class="btn gh" id="tr">Nouveau tournoi</button></div></div>`; $('#tr').onclick = tournament; return; } round = nx; nx = []; i = 0; }
+    const a = round[i], b = round[i + 1]; const stage = { 16: 'Huitièmes', 8: 'Quarts de finale', 4: 'Demi-finales', 2: 'Finale' }[round.length] || 'Tour';
+    pb.innerHTML = `<div class="deb"><div style="font-weight:700">${stage} · duel ${i / 2 + 1}/${round.length / 2}</div><p style="margin:6px 0 18px">Votez à main levée, puis touchez le gagnant.</p><div class="duel"><button data-w="0"><div class="po">${poster(a)}</div>${esc(title(a))}</button><div class="vs">VS</div><button data-w="1"><div class="po">${poster(b)}</div>${esc(title(b))}</button></div></div>`;
+    $$('[data-w]', pb).forEach(btn => btn.onclick = () => { nx.push(btn.dataset.w === '0' ? a : b); i += 2; draw(); });
+  };
+  draw();
+}
+function defend() {
+  const pb = $('#pb'); const G = PARTY.guests; const low = [];
+  G.forEach((g, gi) => g.p.films.filter(x => x.r && x.r <= 1.5).forEach(x => low.push({ gi, x })));
+  if (!low.length) { pb.innerHTML = '<div class="empty">Personne n\'a détesté de film. Suspect.</div>'; return; }
+  const go = () => {
+    const it = pick(low); const others = G.map((g, i) => i).filter(i => i !== it.gi); const def = G[pick(others.length ? others : [it.gi])]; const f = findFilm(it.x.n, it.x.y);
+    let left = 90; clearInterval(window._dT);
+    pb.innerHTML = `<div class="deb"><div style="font-weight:700">Défends l'indéfendable</div><h2 style="margin-top:12px">${esc(def.name)}, tu as 90 secondes pour défendre ${f ? esc(title(f)) : esc(it.x.n)} (${it.x.y}).</h2><div class="who">${esc(G[it.gi].name)} lui a mis ${stars(it.x.r)}. Convaincs la table.</div><div class="score" id="dc" style="margin-top:14px">90</div><div class="act"><button class="btn" id="ds">Top chrono</button><button class="btn gh" id="dn2">Autre film</button>${S.sample ? '<button class="btn gh" id="dh">Un argument du Critique</button>' : ''}</div><div id="dho" class="prose" style="margin-top:12px"></div></div>`;
+    $('#ds').onclick = () => { clearInterval(window._dT); left = 90; window._dT = setInterval(() => { left--; const c = $('#dc'); if (!c) return clearInterval(window._dT); c.textContent = left; if (left <= 0) { clearInterval(window._dT); c.textContent = 'Temps !'; } }, 1000); };
+    $('#dn2').onclick = go;
+    const dh = $('#dh'); if (dh) dh.onclick = async () => { dh.disabled = true; try { await ask(`${CRITIC}\n\nDonne UN argument fort, inattendu et précis pour défendre ${it.x.n} (${it.x.y}) face à quelqu'un qui l'a détesté. 3 phrases maximum.`, { cache: false, onText: ({ text }) => { $('#dho').innerHTML = md(text); } }); } catch (e) { $('#dho').textContent = aiMsg(e); } };
+  };
+  go();
+}
+function accords() {
+  const pb = $('#pb'); const G = PARTY.guests;
+  const M = new Map(); G.forEach((g, gi) => g.p.films.forEach(x => { const k = norm(x.n) + '|' + x.y; const e = M.get(k) || { n: x.n, y: x.y, r: [], seen: new Set() }; e.seen.add(gi); if (x.r) e.r.push(x.r); M.set(k, e); }));
+  const common = [...M.values()].filter(e => e.seen.size === G.length);
+  const loved = common.filter(e => e.r.length === G.length && Math.min(...e.r) >= 4).map(e => findFilm(e.n, e.y)).filter(Boolean);
+  const wl = new Map(); G.forEach(g => g.p.wl.forEach(x => { const k = norm(x.n) + '|' + x.y; wl.set(k, (wl.get(k) || 0) + 1); }));
+  const watchTogether = [...wl.entries()].filter(([, n]) => n >= 2).map(([k]) => { const [n, y] = k.split('|'); const g = G.flatMap(x => x.p.wl).find(x => norm(x.n) === n && String(x.y) === y); return g && findFilm(g.n, g.y); }).filter(Boolean);
+  const nobody = recos(40).filter(f => G.every(g => !g.p.map.has(f.id))).slice(0, 14);
+  const pairs = []; for (let i = 0; i < G.length; i++) for (let j = i + 1; j < G.length; j++) { let s = 0, n = 0; for (const [id, x] of G[i].p.map) { const y = G[j].p.map.get(id); if (x.r && y?.r) { s += Math.abs(x.r - y.r); n++; } } if (n >= 3) pairs.push([G[i].name, G[j].name, Math.round(100 - s / n / 4.5 * 100), n]); }
+  pairs.sort((a, b) => b[2] - a[2]);
+  pb.innerHTML = `${pairs.length ? `<div class="panel"><h3 style="font-size:24px;margin-bottom:10px">Affinités</h3><div class="bars">${pairs.map(([a, b, p, n]) => `<div class="b"><span>${esc(a)} &amp; ${esc(b)}</span><span class="t"><i style="width:${Math.max(4, p)}%"></i></span><span class="mut">${p} % · ${n} films</span></div>`).join('')}</div></div>` : ''}
+   <div class="sec"><div class="sech"><div><h2>Vous l'avez tous adoré</h2><p>${plural(common.length, 'film')} vus par toute la table.</p></div></div>${rowOf(loved.slice(0, 20), 'Pas encore de coup de cœur unanime.')}</div>
+   <div class="sec"><div class="sech"><div><h2>Dans plusieurs watchlists</h2><p>Le film à lancer ce soir ?</p></div></div>${rowOf(watchTogether.slice(0, 20), 'Aucun film commun dans vos watchlists.')}</div>
+   <div class="sec"><div class="sech"><div><h2>Personne ne l'a vu</h2><p>De quoi découvrir ensemble.</p></div></div>${rowOf(nobody)}</div>`;
+}

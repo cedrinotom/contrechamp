@@ -1,0 +1,8 @@
+{
+  "name": "contrechamp",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Contrechamp, la plateforme des cinéphiles",
+  "engines": { "node": ">=20" }
+}
