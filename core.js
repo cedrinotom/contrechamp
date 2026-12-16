@@ -51,7 +51,7 @@ const today = () => { const d = new Date(); return d.getFullYear() + '-' + Strin
 const frDate = s => { try { const [y, m, d] = String(s).slice(0, 10).split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' }); } catch { return s; } };
 const ls = { get(k, d) { try { const v = localStorage.getItem('cc:' + k); return v == null ? d : JSON.parse(v); } catch { return d; } }, set(k, v) { try { localStorage.setItem('cc:' + k, JSON.stringify(v)); } catch { } } };
 const safeUrl = u => /^https:\/\//i.test(String(u || '')) ? String(u) : null;
-function toast(msg, ms = 2800) { const t = document.createElement('div'); t.className = 'toast glass'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), ms); }
+function toast(msg, ms = 2800) { const t = document.createElement('div'); t.className = 'toast'; t.textContent = msg; document.body.append(t); setTimeout(() => t.remove(), ms); }
 function dialog(html, onMount) { const d = document.createElement('div'); d.className = 'dlg'; d.innerHTML = '<div class="glass" role="dialog" aria-modal="true">' + html + '</div>'; d.addEventListener('click', e => { if (e.target === d || e.target.closest('[data-close]')) d.remove(); }); document.body.append(d); onMount && onMount(d); const f = d.querySelector('input,textarea,button'); f && f.focus(); return d; }
 const plural = (n, s, p) => n + ' ' + (n > 1 ? (p || s + 's') : s);
 
@@ -111,26 +111,81 @@ function hex2hsl(hex) {
   return [Math.round(h), Math.round(s * 100), Math.round(l * 100)];
 }
 const hsl = (h, s, l) => `hsl(${h} ${Math.max(0, Math.min(100, s))}% ${Math.max(0, Math.min(100, l))}%)`;
-function palette(col) {
-  const [h, s, l] = hex2hsl(col || '#555555');
-  const grey = s < 12;
-  if (l > 70) return { bg: hsl(h, Math.min(s, 30), 95), sur: hsl(h, Math.min(s, 28), 89), sur2: hsl(h, Math.min(s, 25), 82), ink: hsl(h, Math.min(s, 35), 9), mut: hsl(h, 12, 30), acc: grey ? '#111111' : hsl(h, Math.max(s, 55), 34), aink: '#ffffff', line: hsl(h, 15, 78), dark: false };
-  return { bg: hsl(h, grey ? 0 : Math.min(s, 50), 7), sur: hsl(h, grey ? 0 : Math.min(s, 42), 12), sur2: hsl(h, grey ? 0 : Math.min(s, 35), 18), ink: hsl(h, grey ? 0 : 25, 95), mut: hsl(h, grey ? 0 : 14, 72), acc: grey ? '#eeeeee' : hsl(h, Math.min(95, Math.max(s + 18, 55)), Math.max(58, Math.min(66, l + 20))), aink: grey ? '#111111' : '#0b0b0b', line: hsl(h, grey ? 0 : 20, 22), dark: true };
+/* ---------- palettes cinématographiques (7 teintes par film) ----------
+   dom dominante · sec secondaire · acc accent · surf surface · ink texte · light tonalité lumineuse · deep tonalité profonde
+   Ordre de priorité : palette éditoriale > palette extraite des photographies (cache) > palette dérivée de la couleur clé. */
+const hex = (h, s, l) => { s /= 100; l /= 100; const k = n => (n + h / 30) % 12, a = s * Math.min(l, 1 - l), f = n => l - a * Math.max(-1, Math.min(k(n) - 3, Math.min(9 - k(n), 1))); return '#' + [f(0), f(8), f(4)].map(x => Math.round(Math.max(0, Math.min(1, x)) * 255).toString(16).padStart(2, '0')).join(''); };
+const clampL = (c, lo, hi, smax = 100) => { const [h, s, l] = hex2hsl(c); return hex(h, Math.min(s, smax), Math.max(lo, Math.min(hi, l))); };
+const PAL_ED = {
+  'dune-2021': ['#c8995a', '#8a5a32', '#f0b45a', '#2a1d14', '#f6e7cf', '#1a120c'],
+  'her-2013': ['#d9644f', '#c9918a', '#f2a48c', '#2e1b19', '#f7e4da', '#1c1110'],
+  'interstellar-2014': ['#3d5a78', '#8d939a', '#e39a4c', '#161d26', '#e6e9ec', '#0d1117'],
+  'nocturnal-animals-2016': ['#6e1f2b', '#3a1418', '#2f6a74', '#1e1214', '#efe2df', '#120b0c'],
+  'la-la-land-2016': ['#2b3a7a', '#6a3f8a', '#f2c94c', '#181a33', '#f5eede', '#0f1024'],
+  'call-me-by-your-name-2017': ['#6b7a3a', '#2f6f9a', '#f2c14e', '#1f2414', '#f4efd8', '#141a0f'],
+  'aftersun-2022': ['#3e9fb0', '#d9c98a', '#f2d26a', '#14262b', '#f1ecd8', '#0c171a'],
+  'the-grand-budapest-hotel-2014': ['#d98fa0', '#7a1f2e', '#8c6bb0', '#2a1a22', '#f7e6ea', '#1a1015'],
+  'challengers-2024': ['#7fa83a', '#2f5fd0', '#f2f0e6', '#18200f', '#f4f2e8', '#0e140a'],
+  'in-the-mood-for-love-2000': ['#a3172c', '#1f5a46', '#e0a84a', '#24100f', '#f3e3cf', '#150a09']
+};
+function palDerive(col) {
+  const [h, s0, l0] = hex2hsl(col || '#7a2f24'); const grey = s0 < 10; const s = grey ? 8 : s0;
+  const violetish = h >= 235 && h <= 290; // pas de violet/bleu générique : on réchauffe et on désature
+  const sd = violetish ? Math.min(s, 38) : s;
+  return { dom: hex(h, Math.min(sd, 62), Math.max(30, Math.min(48, l0))), sec: hex((h + (grey ? 30 : 32)) % 360, Math.min(sd, 34), 36), acc: grey ? '#d9a441' : hex((h + 18) % 360, Math.min(88, Math.max(52, sd + 10)), 64), surf: hex(h, Math.min(sd, 26), 14), ink: '#f4eee4', light: hex(h, Math.min(sd, 40), 90), deep: hex(h, Math.max(14, Math.min(sd, 30)), 8) };
 }
-function loadFont() { }
-/* La teinte du film éclaire l'ambiance (deux halos de couleur), le reste du design reste constant */
+function palFrom(arr) { const [dom, sec, acc, surf, light, deep] = arr; return { dom, sec, acc: clampL(acc, 56, 78), surf: clampL(surf, 10, 18), ink: '#f4eee4', light, deep: clampL(deep, 5, 10) }; }
+let PALS = null;
+function palOf(f) {
+  if (!f) return null; if (PAL_ED[f.id]) return palFrom(PAL_ED[f.id]);
+  PALS = PALS || ls.get('pals', {}); if (PALS[f.id]) return palFrom(PALS[f.id]);
+  return palDerive(f.col);
+}
+function applyPal(p) {
+  const r = document.documentElement.style; p = p || { dom: '#7a2f24', sec: '#4a5a52', acc: '#d9a441', surf: '#221c17', ink: '#f4eee4', light: '#efe6d6', deep: '#16120f' };
+  for (const k of ['dom', 'sec', 'acc', 'surf', 'light', 'deep']) r.setProperty('--' + k, p[k]);
+  document.querySelector('meta[name=theme-color]')?.setAttribute('content', p.deep);
+}
+/* Extraction des couleurs d'une photographie (si le serveur d'images l'autorise), avec cache local */
+const palBusy = new Set();
+function extractPal(f, url) {
+  if (!f || !url || PAL_ED[f.id] || palBusy.has(f.id)) return; PALS = PALS || ls.get('pals', {}); if (PALS[f.id]) return;
+  palBusy.add(f.id); const im = new Image(); im.crossOrigin = 'anonymous'; im.decoding = 'async';
+  im.onload = () => {
+    try {
+      const W = 64, H = 36, c = document.createElement('canvas'); c.width = W; c.height = H; const x = c.getContext('2d', { willReadFrequently: true }); x.drawImage(im, 0, 0, W, H);
+      const d = x.getImageData(0, 0, W, H).data; const B = Array.from({ length: 12 }, () => ({ w: 0, r: 0, g: 0, b: 0 })); let dk = [0, 0, 0, 0], lt = [0, 0, 0, 0], best = [0, '#d9a441'];
+      for (let i = 0; i < d.length; i += 4) {
+        const hx = '#' + [d[i], d[i + 1], d[i + 2]].map(v => v.toString(16).padStart(2, '0')).join(''); const [h, s, l] = hex2hsl(hx);
+        if (l < 22) { dk[0] += d[i]; dk[1] += d[i + 1]; dk[2] += d[i + 2]; dk[3]++; } if (l > 70) { lt[0] += d[i]; lt[1] += d[i + 1]; lt[2] += d[i + 2]; lt[3]++; }
+        const w = (s / 100) * (l > 12 && l < 88 ? 1 : .15); const bk = B[Math.floor(h / 30) % 12]; bk.w += w; bk.r += d[i] * w; bk.g += d[i + 1] * w; bk.b += d[i + 2] * w;
+        const pop = s * (l > 35 && l < 75 ? 1 : .3); if (pop > best[0]) best = [pop, hx];
+      }
+      const toHex = (r, g, b) => '#' + [r, g, b].map(v => Math.round(v).toString(16).padStart(2, '0')).join('');
+      const ranked = B.map((b, k) => ({ ...b, k })).filter(b => b.w > 0).sort((a, b) => b.w - a.w);
+      const c1 = ranked[0], c2 = ranked.find(b => Math.min(Math.abs(b.k - c1.k), 12 - Math.abs(b.k - c1.k)) >= 2) || ranked[1] || c1;
+      const dom = c1 ? toHex(c1.r / c1.w, c1.g / c1.w, c1.b / c1.w) : f.col, sec = c2 ? toHex(c2.r / c2.w, c2.g / c2.w, c2.b / c2.w) : dom;
+      const [h1, s1] = hex2hsl(dom);
+      const deep = dk[3] > 20 ? clampL(toHex(dk[0] / dk[3], dk[1] / dk[3], dk[2] / dk[3]), 5, 9) : hex(h1, Math.min(s1, 30), 8);
+      const light = lt[3] > 20 ? clampL(toHex(lt[0] / lt[3], lt[1] / lt[3], lt[2] / lt[3]), 86, 93) : hex(h1, Math.min(s1, 35), 90);
+      const arr = [clampL(dom, 28, 52), clampL(sec, 26, 48), best[1], hex(h1, Math.min(s1, 28), 14), light, deep];
+      PALS[f.id] = arr; const keys = Object.keys(PALS); if (keys.length > 600) delete PALS[keys[0]]; ls.set('pals', PALS);
+      if (S.daFilm === f.id) applyPal(palFrom(arr));
+    } catch { /* image sans autorisation de lecture : palette de secours conservée */ }
+  };
+  im.src = url;
+}
 function applyDA(opt) {
-  const r = document.documentElement.style;
-  if (!opt || !opt.col) { r.setProperty('--tint', '#5b4bd6'); r.setProperty('--tint2', '#c2410c'); return; }
-  const [h, s, l] = hex2hsl(opt.col); const grey = s < 12;
-  r.setProperty('--tint', grey ? 'hsl(220 8% 40%)' : hsl(h, Math.max(55, s), Math.min(55, Math.max(38, l))));
-  r.setProperty('--tint2', grey ? 'hsl(40 30% 30%)' : hsl((h + 38) % 360, Math.max(50, s - 5), Math.min(50, Math.max(32, l - 4))));
+  S.daFilm = opt?.id || null;
+  if (opt?.id && S.byId.has(opt.id)) { const f = S.byId.get(opt.id); applyPal(palOf(f)); const b = backUrl(f.id); if (b) extractPal(f, b); return; }
+  if (opt?.col) { applyPal(palDerive(opt.col)); return; }
+  applyPal(null);
 }
-function daFilm(f) { return { col: f.col }; }
+function daFilm(f) { return f; }
 
 /* ---------- affiches génératives (version Claude, ou en attendant les vraies) ---------- */
 function wrap(t, n) { const w = String(t).split(/\s+/); const L = []; let c = ''; for (const x of w) { if ((c + ' ' + x).trim().length > n && c) { L.push(c); c = x; } else c = (c + ' ' + x).trim(); } if (c) L.push(c); return L; }
-function poster(f, big) {
+function poster(f, big, bare) {
   const r = rng(hash(f.id)); const [h, s, l] = hex2hsl(f.col || '#555555'); const g = f.g?.[0] || 'dr';
   const c1 = f.col, c2 = hsl(h, s, Math.max(5, l - 30)), c3 = hsl((h + 30 + Math.floor(r() * 40)) % 360, Math.min(100, s + 20), Math.min(78, l + 22));
   const ink = l > 64 ? '#111' : '#fff'; const ac = l > 64 ? hsl(h, Math.max(50, s), 26) : (s < 12 ? '#fff' : hsl(h, Math.min(95, s + 25), 72));
@@ -147,7 +202,7 @@ function poster(f, big) {
   }
   const tl = wrap(title(f).toUpperCase(), 12).slice(0, 4); const fs = tl.length > 3 ? 20 : tl.length > 2 ? 23 : 27;
   const ty = 300 - 28 - tl.length * (fs + 1);
-  return `<svg viewBox="0 0 200 300" role="img" aria-label="${esc(title(f))}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="${r() > .5 ? 1 : 0}" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${l > 64 ? 0 : .7}"/></linearGradient></defs><rect width="200" height="300" fill="url(#${id})"/>${m}<rect width="200" height="300" fill="url(#${id}f)"/><text x="12" y="22" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="${ink}" opacity=".8" letter-spacing="1.5">${esc(String(f.y || ''))}${f.k === 's' ? ' · SÉRIE' : f.k === 'd' ? ' · DOC' : ''}</text>${tl.map((x, i) => `<text x="12" y="${ty + (i + 1) * (fs + 1)}" font-family="Anton,Impact,sans-serif" font-size="${fs}" fill="${ink}">${esc(x)}</text>`).join('')}<text x="12" y="288" font-family="Inter,sans-serif" font-size="8.5" font-weight="600" fill="${ink}" opacity=".75">${esc((f.d?.[0] || '').toUpperCase().slice(0, 34))}</text></svg>`;
+  return `<svg viewBox="0 0 200 300" role="img" aria-label="${esc(title(f))}" preserveAspectRatio="xMidYMid slice"><defs><linearGradient id="${id}" x1="0" y1="0" x2="${r() > .5 ? 1 : 0}" y2="1"><stop offset="0" stop-color="${c1}"/><stop offset="1" stop-color="${c2}"/></linearGradient><linearGradient id="${id}f" x1="0" y1="0" x2="0" y2="1"><stop offset=".4" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity="${l > 64 ? 0 : .7}"/></linearGradient></defs><rect width="200" height="300" fill="url(#${id})"/>${m}<rect width="200" height="300" fill="url(#${id}f)"/>${bare ? '' : `<text x="12" y="22" font-family="Inter,sans-serif" font-size="9" font-weight="700" fill="${ink}" opacity=".8" letter-spacing="1.5">${esc(String(f.y || ''))}${f.k === 's' ? ' · SÉRIE' : f.k === 'd' ? ' · DOC' : ''}</text>${tl.map((x, i) => `<text x="12" y="${ty + (i + 1) * (fs + 1)}" font-family="Anton,Impact,sans-serif" font-size="${fs}" fill="${ink}">${esc(x)}</text>`).join('')}<text x="12" y="288" font-family="Inter,sans-serif" font-size="8.5" font-weight="600" fill="${ink}" opacity=".75">${esc((f.d?.[0] || '').toUpperCase().slice(0, 34))}</text>`}</svg>`;
 }
 
 /* ---------- vraies images (site) ---------- */
@@ -172,31 +227,22 @@ function setPoster(id, u) { if (!u || !/^https:\/\/image\.tmdb\.org\//.test(u)) 
 function setBack(id, u) { if (!u || !/^https:\/\/image\.tmdb\.org\//.test(u)) return; BACKS = BACKS || ls.get('backs', {}); if (BACKS[id] !== u) { BACKS[id] = u; ls.set('backs', BACKS); } }
 function posterHTML(f, big) { const u = posterUrl(f.id); return u ? imgTag(u, title(f)) : (window.CC_SITE && !NOPOSTER.has(f.id) ? `<div data-need="${esc(f.id)}">${poster(f, big)}</div>` : poster(f, big)); }
 /* Image de fond : la vraie image du film si connue, sinon son affiche (floutée par le CSS) */
-function backHTML(f) { const b = backUrl(f.id); if (b) return imgTag(b, ''); const u = posterUrl(f.id); if (u) return imgTag(u, ''); return window.CC_SITE && !NOPOSTER.has(f.id) ? `<div data-need="${esc(f.id)}" data-needb="${esc(f.id)}">${poster(f, 1)}</div>` : poster(f, 1); }
+function backHTML(f) { const b = backUrl(f.id); if (b) return imgTag(b, ''); const u = posterUrl(f.id); if (u) return imgTag(u, ''); return window.CC_SITE && !NOPOSTER.has(f.id) ? `<div data-need="${esc(f.id)}" data-needb="${esc(f.id)}">${poster(f, 1, true)}</div>` : poster(f, 1, true); }
 function hasBack(f) { return !!backUrl(f.id); }
 
 /* ---------- cartes, rangées, carrousels 3D ---------- */
 function card(f, extra = '') {
   const si = seenInfo(f);
   const b = si.seen ? `<span class="badge">${si.r ? stars(si.r) : 'VU'}</span>` : si.wl ? '<span class="badge wl">À VOIR</span>' : '';
-  return `<a class="card" href="#film-${esc(f.id)}" data-tilt><div class="po">${posterHTML(f)}</div>${b}<div class="ct">${tt(f)}</div><div class="cm">${esc(f.y || '')}${f.d[0] ? ' · ' + esc(f.d[0]) : ''}</div>${extra}</a>`;
+  return `<a class="card" href="#film-${esc(f.id)}" data-pv="${esc(f.id)}"><div class="po" data-vt="${esc(f.id)}">${posterHTML(f)}</div>${b}<button class="pvb" data-pvb="${esc(f.id)}" aria-label="Aperçu de ${esc(title(f))}">i</button><div class="ct">${tt(f)}</div><div class="cm">${esc(f.y || '')}${f.d[0] ? ' · ' + esc(f.d[0]) : ''}</div>${extra}</a>`;
 }
 const ARW = d => `<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="${d === 'l' ? 'M15 5l-7 7 7 7' : 'M9 5l7 7-7 7'}"/></svg>`;
 function rowOf(films, empty = '') {
   if (!films.length) return empty ? `<div class="empty">${empty}</div>` : '';
-  return `<div class="rowwrap"><button class="nx l glass" aria-label="Précédent" data-sc="-1">${ARW('l')}</button><div class="row">${films.map(f => card(f)).join('')}</div><button class="nx r glass" aria-label="Suivant" data-sc="1">${ARW('r')}</button></div>`;
+  return `<div class="rowwrap"><button class="nx l" aria-label="Précédent" data-sc="-1">${ARW('l')}</button><div class="row">${films.map(f => card(f)).join('')}</div><button class="nx r" aria-label="Suivant" data-sc="1">${ARW('r')}</button></div>`;
 }
 document.addEventListener('click', e => { const b = e.target.closest('[data-sc]'); if (!b) return; const row = b.parentElement.querySelector('.row'); row.scrollBy({ left: +b.dataset.sc * row.clientWidth * .8, behavior: 'smooth' }); });
-/* Inclinaison 3D + reflet sur toutes les affiches */
 const RM = matchMedia('(prefers-reduced-motion:reduce)');
-document.addEventListener('pointermove', e => {
-  if (RM.matches || e.pointerType !== 'mouse') return;
-  const c = e.target.closest?.('[data-tilt] .po'); if (!c) return;
-  const b = c.getBoundingClientRect(); const x = (e.clientX - b.left) / b.width - .5, y = (e.clientY - b.top) / b.height - .5;
-  c.style.transform = `rotateY(${x * 18}deg) rotateX(${-y * 18}deg) translateZ(20px) scale(1.04)`;
-  c.style.setProperty('--gx', (x + .5) * 100 + '%'); c.style.setProperty('--gy', (y + .5) * 100 + '%');
-});
-document.addEventListener('pointerout', e => { const c = e.target.closest?.('[data-tilt] .po'); if (c && !c.contains(e.relatedTarget)) c.style.transform = ''; });
 /* Parallaxe 3D d'un bloc entier selon le pointeur (ou l'inclinaison du téléphone) */
 function tilt3d(el, target, amp = 10) {
   if (!el || RM.matches) return;
@@ -305,7 +351,7 @@ async function saveProfile(p, name) {
   for (let i = 0; i < Math.max(1, lines.length); i += size) chunks.push({ f: lines.slice(i, i + size).join('\n'), w: i === 0 ? pk.w : '' });
   const meta = { pseudo: p.pseudo, name: name || p.pseudo || 'Moi', at: p.at, n: p.films.length, chunks: chunks.length, uid: S.uid };
   ls.set('me', { meta, chunks });
-  if (S.db && S.uid) {
+  if (S.db && S.uid && S.state.shareProfile === true) {
     for (let i = 0; i < chunks.length; i++) await S.db.doc('profiles/' + S.uid + '/chunks/c' + i).set(chunks[i]);
     await S.db.doc('profiles/' + S.uid).set(meta);
   }
@@ -313,7 +359,7 @@ async function saveProfile(p, name) {
 }
 async function loadMyProfile() {
   const loc = ls.get('me', null);
-  if (S.db && S.uid) {
+  if (S.db && S.uid && S.state.shareProfile === true) {
     const m = await S.db.doc('profiles/' + S.uid).get();
     if (m.exists) { const meta = structuredClone(m.data()); const parts = []; for (let i = 0; i < (meta.chunks || 1); i++) { const c = await S.db.doc('profiles/' + S.uid + '/chunks/c' + i).get(); if (c.exists) parts.push(structuredClone(c.data())); } S.me = indexProfile(unpackProfile(meta, parts)); return; }
   }
@@ -354,6 +400,12 @@ function culture() {
   const gens = Object.keys(GENRES).map(g => { const all = S.films.filter(f => f.g.includes(g) && f.src === 'base'); return { g, n: GENRES[g].n, p: pct(all), tot: all.length, miss: all.filter(f => !isSeen(f.id)).sort((a, b) => b.cn - a.cn) }; }).filter(x => x.tot >= 6);
   const score = pct(canon);
   return { score, canonN: canon.length, seenCanon: canon.filter(f => isSeen(f.id)).length, eras, regs, gens };
+}
+/* Partage du profil (désactivé par défaut) : l'historique ne quitte l'appareil que sur demande explicite */
+async function setShare(on) {
+  S.state.shareProfile = !!on; saveState(); if (!S.db || !S.uid) return;
+  if (on) { const loc = ls.get('me', null); if (loc) { for (let i = 0; i < loc.chunks.length; i++) await S.db.doc('profiles/' + S.uid + '/chunks/c' + i).set(loc.chunks[i]); await S.db.doc('profiles/' + S.uid).set(loc.meta); } }
+  else { try { const m = await S.db.doc('profiles/' + S.uid).get(); const n = m.exists ? (m.data().chunks || 1) : 0; for (let i = 0; i < n; i++) await S.db.doc('profiles/' + S.uid + '/chunks/c' + i).delete(); await S.db.doc('profiles/' + S.uid).delete(); } catch { } }
 }
 function recos(n = 24, pool = S.films) {
   const p = S.me; if (!p || !p.map.size) return shuffle(pool.filter(f => f.cn && !isSeen(f.id))).slice(0, n);

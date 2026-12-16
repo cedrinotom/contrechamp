@@ -43,48 +43,64 @@ async function sendChat(text) {
 
 /* ---------- profil ---------- */
 async function viewProfile() {
-  const p = S.me;
-  if (!p) {
-    const wallF = shuffle(S.films.filter(f => f.cn)).slice(0, 40);
-    setView(`<section class="hero" style="min-height:min(78vh,720px)"><div class="wall">${mosaic(wallF, 40)}</div><div class="hin" style="grid-template-columns:1fr"><div><div class="lab">Votre profil</div><h1>Branchez votre Letterboxd</h1><p class="lead">Films vus, notes, coups de cœur, watchlist : tout s'adapte ensuite. Badges sur les affiches, recommandations, indice de culture, débats de soirée${S.sample ? ', et un Critique qui vous connaît' : ''}.</p></div></div></section>
-    <div class="wrap"><section class="sec two">
-     <div class="glass panel">${importBox()}</div>
-     <div class="glass panel"><div class="lab">Avec l'export, en 2 minutes</div><ol class="steps"><li>Sur <a class="fl" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com → Settings → Import &amp; Export</a>, cliquez sur <b>Export your data</b>.</li><li>Letterboxd télécharge un fichier <b>.zip</b>. Ne le décompressez pas.</li><li>Déposez-le ici. Pour actualiser, refaites l'export.</li></ol><p class="note">${window.CC_SITE ? 'Le pseudo suffit si votre profil est public. L\'export reste la méthode la plus complète.' : 'Letterboxd n\'ouvre pas son accès par pseudo sans validation : l\'export est la méthode officielle et complète.'} Vos données sont visibles par vos amis pour le mode soirée.</p></div></section></div>`, { col: '#ff8000' });
-    wireImport(); return;
-  }
-  const t = tasteStats(p); const cu = culture();
-  const dist = [.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5].map(r => [r, p.films.filter(x => x.r === r).length]); const dmax = Math.max(1, ...dist.map(x => x[1]));
+  const p = S.me; const man = S.state.manual = S.state.manual || { love: [], hate: [], moods: {}, genres: {} };
+  const t = p ? tasteStats(p) : null; const cu = culture();
+  const fav = [...(p ? p.films.filter(x => x.r >= 4.5 || x.l).map(x => findFilm(x.n, x.y)) : []), ...man.love.map(id => S.byId.get(id))].filter((x, i, a) => x && a.indexOf(x) === i).slice(0, 24);
+  const wl = S.films.filter(f => seenInfo(f).wl && !isSeen(f.id));
+  const saved = (window.UNIVERS.length ? window.UNIVERS : (buildUnivers(), window.UNIVERS)).filter(u => S.state.uniSaved?.[u.id]);
   const bars = (L, max) => `<div class="bars">${L.map(([n, v, sub]) => `<div class="b"><span>${n}</span><span class="t"><i style="width:${Math.round(v / max * 100)}%"></i></span><span class="mut">${sub ?? v}</span></div>`).join('')}</div>`;
-  const weak = [...cu.eras.map(x => ({ ...x, kind: 'époque' })), ...cu.regs.map(x => ({ ...x, kind: 'région' })), ...cu.gens.map(x => ({ ...x, kind: 'genre' }))].filter(x => x.tot >= 4).sort((a, b) => a.p - b.p).slice(0, 4);
-  const fav = p.films.filter(x => x.r >= 4.5 || x.l).map(x => findFilm(x.n, x.y)).filter(Boolean).slice(0, 24);
-  const seenF = [...p.map.keys()].map(id => S.byId.get(id));
-  const wallF = (fav.length >= 12 ? fav : fav.concat(shuffle(seenF))).filter((x, i, a) => a.indexOf(x) === i).slice(0, 40);
-  setView(`<section class="hero" style="min-height:min(86vh,800px)"><div class="wall">${mosaic(wallF, 40)}</div><div class="hin" style="grid-template-columns:1fr">
-    <div><div class="lab">Profil${p.pseudo ? ' Letterboxd · @' + esc(p.pseudo) : ''} · mis à jour le ${esc(frDate(p.at))}</div>
-    <h1>${esc(p.name || p.pseudo || 'Moi')}</h1>
-    <div style="display:flex;gap:12px;flex-wrap:wrap;margin:8px 0 24px">${[[p.n, 'films vus'], [p.nr, 'notés'], [p.avg ? p.avg.toFixed(2).replace('.', ',') : '—', 'moyenne'], [p.wl.length, 'à voir'], [cu.score + ' %', 'des incontournables']].map(([v, l]) => `<div class="score glass"><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>
-    <div class="acts"><button class="btn" id="prUp">Actualiser mon Letterboxd</button><a class="btn gl ai-only" href="#critique" id="prAsk">Discuter avec le Critique</a></div></div>
-   </div></section>
+  const heroF = fav[0] || S.byId.get('cinema-paradiso-1988') || S.films[0];
+  setView(`<section class="hero" style="min-height:min(70vh,660px)">${heroBd(heroF, true)}<div class="hin one"><div class="stg">
+    <div class="t-meta">Votre profil${p?.pseudo ? ' · Letterboxd @' + esc(p.pseudo) + ' · mis à jour le ' + esc(frDate(p.at)) : ''}</div>
+    <h1 class="t-film" style="--fit:9vw;margin-top:12px">${esc(p?.name || ls.get('name', '') || 'Vos goûts')}</h1>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;margin:18px 0 6px">${[...(p ? [[p.n, 'films vus'], [p.nr, 'notés'], [p.avg ? p.avg.toFixed(2).replace('.', ',') : '—', 'moyenne']] : []), [Object.keys(S.state.seen || {}).length, 'marqués « Déjà vu »'], [wl.length, 'dans ma liste'], [cu.score + ' %', 'des incontournables']].map(([v, l]) => `<div class="score"><small>${l}</small><b>${esc(v)}</b></div>`).join('')}</div>
+    <div class="acts">${p ? '<button class="btn" id="prUp">Actualiser mon Letterboxd</button>' : '<a class="btn" href="#prLb">Importer Letterboxd</a>'}<a class="btn ghost" href="#prMan">Indiquer mes goûts</a><a class="btn ghost ai-only" href="#critique">Discuter avec le Critique</a></div></div></div></section>
    <div class="wrap">
-   ${fav.length ? `<section class="sec"><div class="sech"><div><div class="lab">Notés 4,5 et plus, ou aimés</div><h2>Vos coups de cœur</h2></div></div><div id="favf"></div></section>` : ''}
-   <section class="sec two ai-only"><div class="glass panel"><div class="lab">Portrait par le Critique</div><div id="portrait" class="prose" style="margin-top:12px"></div></div>
-    <div class="glass panel"><div class="lab">Votre plan de route</div><p class="mut sm">Douze œuvres, dans l'ordre, pour aller plus loin à partir de vos goûts.</p><div id="plan"></div></div></section>
-   <section class="sec"><div class="sech"><div><div class="lab">${cu.seenCanon} sur ${cu.canonN} incontournables vus</div><h2>Indice de culture ciné</h2></div><div class="big gold">${cu.score} %</div></div>
-    <div class="two"><div class="glass panel"><div class="lab">Époques</div>${bars(cu.eras.map(x => [x.n, x.p, x.p + ' %']), 100)}</div><div class="glass panel"><div class="lab">Régions</div>${bars(cu.regs.map(x => [x.n, x.p, x.p + ' %']), 100)}</div><div class="glass panel"><div class="lab">Genres</div>${bars(cu.gens.map(x => [x.n, x.p, x.p + ' %']), 100)}</div></div></section>
-   <section class="sec"><div class="sech"><div><div class="lab">Là où votre culture a le plus à gagner</div><h2>Vos angles morts</h2></div></div>
-    ${weak.map(w => `<div class="lab" style="margin:26px 0 4px"><b>${esc(w.n)}</b> · ${w.kind} · ${w.p} %</div>${rowOf(w.miss.slice(0, 14))}`).join('')}</section>
-   <section class="sec two"><div class="glass panel"><div class="lab">Vos notes</div><div style="display:flex;align-items:flex-end;gap:6px;height:150px;margin-top:14px">${dist.map(([r, n]) => `<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><span class="sm mut">${n}</span><i style="display:block;width:100%;height:${Math.round(n / dmax * 100)}%;min-height:2px;background:linear-gradient(0deg,var(--tint),var(--gold));border-radius:6px 6px 2px 2px"></i><span class="sm">${String(r).replace('.', ',')}</span></div>`).join('')}</div></div>
-    <div class="glass panel"><div class="lab">Cinéastes les plus vus</div><div class="chips" style="margin-top:12px">${t.dirs.slice(0, 18).map(([d, n]) => `<a class="chip" href="#personne-${slug(d)}">${esc(d)} <span class="mut">${n}</span></a>`).join('')}</div></div>
-    <div class="glass panel"><div class="lab">Décennies</div>${bars(t.decades.map(([d, n]) => [d.replace('s', '') + 's', n]), Math.max(1, ...t.decades.map(x => x[1])))}</div>
-    <div class="glass panel"><div class="lab">Mes abonnements</div><p class="mut sm">Pour savoir d'un coup d'œil ce qui est inclus.</p><div class="chips" id="subs">${PLATFORMS.map(x => `<button class="chip" data-p="${esc(x)}" aria-pressed="${S.state.subs.includes(x)}">${esc(x)}</button>`).join('')}</div></div></section>
-   <section class="sec"><p class="note">${p.unmatched.length} films de votre historique ne sont pas dans le catalogue de base. <button class="btn gl sm" id="prDel" style="margin-left:8px">Retirer mon profil</button></p></section></div>`, fav[0] ? daFilm(fav[0]) : { col: '#ff8000' });
+    <section class="sec rv" id="prDna">${dnaBlock()}</section>
+    <section class="sec rv ivory panel" id="prMan" style="padding:clamp(22px,4vw,48px)"><div class="t-meta">Profil manuel</div><h2 class="t-col" style="margin:8px 0">Vos goûts, sans Letterboxd</h2><p class="mut">Quelques films aimés, les ambiances que vous recherchez ou fuyez : les recommandations, le Concierge et le film du jour en tiennent compte immédiatement.</p>
+     <label class="f" for="mI">Des films que vous aimez</label><form id="mF" style="display:flex;gap:10px"><input id="mI" list="mL" placeholder="Commencez à taper un titre…" style="background:#fff;color:#1b1714"><button class="btn">Ajouter</button></form><datalist id="mL">${S.films.map(f => `<option value="${esc(title(f))} (${f.y})"></option>`).join('')}</datalist>
+     <div id="mLove" class="chips" style="margin-top:12px"></div>
+     <label class="f">Ambiances <span class="dim">(une fois : j'aime · deux fois : j'évite)</span></label><div class="chips" id="mMo">${Object.entries(MOODS).map(([k, n]) => triChip('mo', k, n, man.moods[k])).join('')}</div>
+     <label class="f">Genres</label><div class="chips" id="mG">${Object.entries(GENRES).map(([k, g]) => triChip('g', k, g.n, man.genres[k])).join('')}</div>
+    </section>
+    <section class="sec rv split" id="prLb">
+     <div class="panel">${p ? `<div class="t-meta">Letterboxd</div><h3 class="t-col" style="font-size:32px;margin:8px 0 12px">${plural(p.map.size, 'film reconnu')} sur ${p.n}</h3><p class="mut sm">${p.unmatched.length} films de votre historique ne sont pas dans le catalogue de base.</p><button class="btn ghost sm" id="prDel">Retirer mon profil Letterboxd</button>` : importBox()}</div>
+     <div class="panel"><div class="t-meta">Confidentialité</div><h3 class="t-col" style="font-size:32px;margin:8px 0 12px">Partager avec mes amis</h3><label class="toggle"><input type="checkbox" id="prShare" ${S.state.shareProfile === true ? 'checked' : ''}> Rendre mon profil Letterboxd visible dans le mode Soirée</label><p class="t-ann" style="margin-top:10px">Désactivé par défaut : votre historique reste sur cet appareil. Activé, il est enregistré ${window.CC_SITE ? 'sur le serveur du site' : 'dans le stockage de cette application'} et visible des personnes qui utilisent Contrechamp avec vous. Vous pouvez le retirer à tout moment.</p>${p ? '' : `<ol class="steps"><li>Sur <a class="fl" href="https://letterboxd.com/settings/data/" target="_blank" rel="noopener">letterboxd.com → Settings → Import &amp; Export</a>, cliquez sur <b>Export your data</b>.</li><li>Déposez le fichier .zip ci-contre, sans le décompresser.</li></ol>`}</div>
+    </section>
+    ${fav.length ? `<section class="sec rv">${secH('Notés 4,5 et plus, aimés, ou choisis par vous', 'Vos coups de cœur')}<div id="favf"></div></section>` : ''}
+    ${wl.length ? `<section class="sec rv">${secH('À voir', 'Ma liste')}${rowOf(wl.slice(0, 30))}</section>` : ''}
+    ${saved.length ? `<section class="sec rv">${secH('Enregistrés', 'Mes univers')}<div class="tiles">${saved.map(uniTile).join('')}</div></section>` : ''}
+    <section class="sec rv">${secH(cu.seenCanon + ' sur ' + cu.canonN + ' incontournables vus', 'Indice de culture ciné', '', `<div class="big acc">${cu.score} %</div>`)}
+     <div class="two"><div class="panel"><div class="t-meta">Époques</div>${bars(cu.eras.map(x => [x.n, x.p, x.p + ' %']), 100)}</div><div class="panel"><div class="t-meta">Régions</div>${bars(cu.regs.map(x => [x.n, x.p, x.p + ' %']), 100)}</div></div></section>
+    ${p ? `<section class="sec rv two"><div class="panel"><div class="t-meta">Cinéastes les plus vus</div><div class="chips" style="margin-top:12px">${t.dirs.slice(0, 18).map(([d, n]) => `<a class="chip" href="#personne-${slug(d)}">${esc(d)} <span class="mut">${n}</span></a>`).join('')}</div></div><div class="panel"><div class="t-meta">Décennies</div>${bars(t.decades.map(([d, n]) => [d.replace('s', '') + 's', n]), Math.max(1, ...t.decades.map(x => x[1])))}</div></section>
+    <section class="sec rv two ai-only"><div class="panel"><div class="t-meta">Portrait par le Critique</div><div id="portrait" class="prose" style="margin-top:12px"></div><p class="t-ann">Un résumé de vos notes est envoyé au fournisseur IA (Anthropic) lorsque vous lancez la demande.</p></div><div class="panel"><div class="t-meta">Votre plan de route</div><p class="mut sm">Douze œuvres, dans l'ordre, pour aller plus loin.</p><div id="plan"></div></div></section>` : ''}
+    <section class="sec rv"><div class="panel"><div class="t-meta">Mes abonnements</div><p class="mut sm">Pour savoir d'un coup d'œil ce qui est inclus.</p><div class="chips" id="subs">${PLATFORMS.map(x => `<button class="chip" data-p="${esc(x)}" aria-pressed="${S.state.subs.includes(x)}">${esc(x)}</button>`).join('')}</div></div></section>
+   </div>`, heroF);
   if (fav.length) coverflow($('#favf'), fav);
-  $('#prUp').onclick = () => dialog(`<div class="lab">Actualiser</div><h2 style="font-size:34px;margin:6px 0 14px">Votre Letterboxd</h2>${importBox()}<button class="btn gl" data-close style="margin-top:14px">Fermer</button>`, wireImport);
-  $('#prAsk').onclick = () => { pendingAsk = 'Fais mon portrait de cinéphile, puis dis-moi mes trois plus gros angles morts et un film pour combler chacun.'; };
+  drawLove(); wireImport();
+  $('#mF').onsubmit = e => { e.preventDefault(); const v = $('#mI').value; const m = v.match(/^(.*)\s\((\d{4})\)$/); const f = m ? (S.films.find(x => title(x) === m[1] && x.y === +m[2]) || findFilm(m[1], +m[2])) : findFilm(v); if (!f) return toast('Choisissez un titre dans la liste'); if (!man.love.includes(f.id)) man.love.push(f.id); saveState(); $('#mI').value = ''; drawLove(); refreshDna(); };
+  viewProfileRewire();
+  $('#prShare').onchange = async e => { await setShare(e.target.checked); toast(e.target.checked ? 'Profil partagé avec vos amis' : 'Profil retiré du partage'); };
+  $('#prUp') && ($('#prUp').onclick = () => dialog(`<div class="t-meta">Actualiser</div><h2 class="t-col" style="font-size:34px;margin:6px 0 14px">Votre Letterboxd</h2>${importBox()}<button class="btn ghost" data-close style="margin-top:14px">Fermer</button>`, wireImport));
   $$('#subs .chip').forEach(b => b.onclick = () => { const v = b.dataset.p; const i = S.state.subs.indexOf(v); i >= 0 ? S.state.subs.splice(i, 1) : S.state.subs.push(v); b.setAttribute('aria-pressed', i < 0); saveState(); });
-  $('#prDel').onclick = async () => { if (S.db && S.uid) { try { await S.db.doc('profiles/' + S.uid).delete(); } catch { } } try { localStorage.removeItem('cc:me'); } catch { } S.me = null; toast('Profil retiré'); current = ''; route(); };
-  aiBlock('portrait', 'portrait', `${CRITIC}\n\n${profileDigest(p, 60)}\n\nFais le portrait de ce cinéphile en 3 paragraphes, en le tutoyant : ce que ses notes révèlent de sa sensibilité, ses obsessions, ses contradictions. Sois fin, drôle par moments, jamais flatteur gratuitement. Écris chaque titre [[Titre|année]].`);
-  aiBlock('plan', 'plan', `${CRITIC}\n\n${profileDigest(p, 60)}\n\nPropose à cette personne un plan de route de 12 œuvres qu'elle n'a PAS vues, dans un ordre progressif, pour élargir sa culture à partir de ses goûts : mêle classiques indispensables, cinéma du monde et pépites méconnues. Format : une liste à puces, chaque ligne « [[Titre|année]] — pourquoi maintenant, en une phrase ».`);
+  $('#prDel') && ($('#prDel').onclick = async () => { await setShare(false); try { localStorage.removeItem('cc:me'); } catch { } S.me = null; toast('Profil Letterboxd retiré'); current = ''; route(); });
+  if (p) { aiBlock('portrait', 'portrait', `${CRITIC}\n\n${profileDigest(p, 60)}\n\nFais le portrait de ce cinéphile en 3 paragraphes : ce que ses notes révèlent de sa sensibilité, ses obsessions, ses contradictions. Sois fin, jamais flatteur gratuitement. Écris chaque titre [[Titre|année]].`);
+    aiBlock('plan', 'plan', `${CRITIC}\n\n${profileDigest(p, 60)}\n\nPropose un plan de route de 12 œuvres qu'elle n'a PAS vues, dans un ordre progressif. Format : une liste à puces, chaque ligne « [[Titre|année]] — pourquoi maintenant, en une phrase ».`); }
+}
+function viewProfileRewire() { $$('[data-tri]').forEach(b => { if (b._w) return; b._w = 1; b.onclick = () => { const man = S.state.manual; const [kind, k] = b.dataset.tri.split(':'); const box = kind === 'mo' ? man.moods : man.genres; const v = box[k] || 0; const nv = v === 0 ? 1 : v === 1 ? -1 : 0; if (nv) box[k] = nv; else delete box[k]; const tmp = document.createElement('div'); tmp.innerHTML = triChip(kind, k, kind === 'mo' ? MOODS[k] : GENRES[k].n, nv); b.replaceWith(tmp.firstChild); saveState(); refreshDna(); viewProfileRewire(); }; }); }
+function triChip(kind, k, n, v) { return `<button class="chip ${v === -1 ? 'neg' : ''}" data-tri="${kind}:${k}" aria-pressed="${!!v}" aria-label="${esc(n)} : ${v === 1 ? 'aimé' : v === -1 ? 'évité' : 'neutre'}">${v === 1 ? '♥ ' : v === -1 ? '✕ ' : ''}${esc(n)}</button>`; }
+function drawLove() { const man = S.state.manual; const el = $('#mLove'); if (!el) return; el.innerHTML = man.love.map(id => S.byId.get(id)).filter(Boolean).map(f => `<button class="chip" data-un="${esc(f.id)}" style="background:#fff;color:#1b1714">${esc(title(f))} <span class="x">✕</span></button>`).join('') || '<span class="mut sm">Aucun film pour l\'instant.</span>'; $$('[data-un]', el).forEach(b => b.onclick = () => { man.love = man.love.filter(x => x !== b.dataset.un); saveState(); drawLove(); refreshDna(); }); }
+function refreshDna() { TASTE = null; const el = $('#prDna'); if (el) el.innerHTML = dnaBlock(); }
+/* ADN cinéma : synthèse de vos goûts (notes Letterboxd, profil manuel, réactions) */
+function dnaBlock() {
+  const W = taste(); if (!W.n) return `${secH('Votre ADN cinéma', 'À compléter', 'Indiquez quelques films aimés ou importez Letterboxd : votre signature de spectateur apparaîtra ici.')}`;
+  const mo = Object.entries(W.mo).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, 6); const anti = Object.entries(W.mo).filter(x => x[1] < 0).sort((a, b) => a[1] - b[1]).slice(0, 3);
+  const loved = [...(S.me?.map ? [...S.me.map.entries()].filter(([, x]) => x.r >= 4 || x.l).map(([id]) => S.byId.get(id)) : []), ...(S.state.manual?.love || []).map(id => S.byId.get(id))].filter(f => f?.m);
+  const avg = DIMS.map((n, i) => loved.length ? loved.reduce((a, f) => a + f.m.d[i], 0) / loved.length : 0);
+  const sig = avg.map((v, i) => [DIMS[i], v]).sort((a, b) => b[1] - a[1]).slice(0, 3).map(x => x[0].toLowerCase());
+  return `${secH('Calculé à partir de vos notes et de vos choix', 'Votre ADN cinéma', loved.length ? `Les films que vous aimez ont en commun : ${esc(sig.join(', '))}.` : '')}
+   <div class="split"><div>${loved.length ? `<div class="dims">${DIMS.map((n, i) => `<div class="dim"><span>${n}</span><span class="bar">${[1, 2, 3].map(k => `<i class="${avg[i] >= k - .5 ? 'on' : ''}"></i>`).join('')}</span></div>`).join('')}</div><p class="t-ann" style="margin-top:10px">Moyenne des profils émotionnels (estimations éditoriales) de ${plural(loved.length, 'film aimé')}.</p>` : ''}</div>
+   <div>${mo.length ? `<div class="t-meta" style="margin-bottom:10px">Ce qui vous attire</div><div class="chips">${mo.map(([k]) => `<span class="tag" style="padding:8px 14px;font-size:15px">${esc(MOODS[k])}</span>`).join('')}</div>` : ''}${anti.length ? `<div class="t-meta" style="margin:18px 0 10px">Ce que vous évitez</div><div class="chips">${anti.map(([k]) => `<span class="tag">${esc(MOODS[k])}</span>`).join('')}</div>` : ''}</div></div>`;
 }
 async function aiBlock(elId, key, prompt) {
   const el = $('#' + elId); if (!el) return; const k = 'ai:' + key + ':' + (S.me?.n || 0);

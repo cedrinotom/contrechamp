@@ -1,0 +1,1982 @@
+{
+"accroches": [
+{
+"f": "Eternal Sunshine of the Spotless Mind@2004",
+"t": "Et si vous pouviez effacer de votre mémoire la personne que vous avez le plus aimée ?"
+},
+{
+"f": "Parasite@2019",
+"t": "Une famille entière s'installe chez les riches. Il suffit de ne jamais se croiser au mauvais moment."
+},
+{
+"f": "Interstellar@2014",
+"t": "Pour sauver l'humanité, un père doit accepter de manquer toute l'enfance de ses enfants."
+},
+{
+"f": "Inception@2010",
+"t": "Voler un secret dans un rêve, c'est son métier. Y en déposer un, c'est une autre histoire."
+},
+{
+"f": "The Truman Show@1998",
+"t": "Toute sa vie, il a été le seul à ne pas savoir qu'on le regardait."
+},
+{
+"f": "Her@2013",
+"t": "Et si la personne qui vous comprend le mieux n'avait pas de corps ?"
+},
+{
+"f": "In the Mood for Love@2000",
+"t": "Deux voisins découvrent qu'ils sont trompés. Ils se promettent de ne pas faire pareil."
+},
+{
+"f": "Whiplash@2014",
+"t": "Un batteur de dix-neuf ans, un professeur tyrannique, et une seule question : jusqu'où aller pour être grand ?"
+},
+{
+"f": "La La Land@2016",
+"t": "Deux rêveurs à Los Angeles, et une ville qui oblige à choisir entre l'amour et l'ambition."
+},
+{
+"f": "Call Me by Your Name@2017",
+"t": "Un été en Italie, une maison pleine de livres, et le premier amour qui change tout."
+},
+{
+"f": "Aftersun@2022",
+"t": "Vingt ans plus tard, elle revoit les vidéos de ses vacances avec son père, et cherche l'homme qu'elle n'avait pas su voir."
+},
+{
+"f": "The Grand Budapest Hotel@2014",
+"t": "Un concierge, un garçon d'étage, un tableau volé, et un palace au bord du gouffre de l'Histoire."
+},
+{
+"f": "Spirited Away@2001",
+"t": "Ses parents ont été changés en cochons. Pour les sauver, une fillette doit travailler chez les esprits."
+},
+{
+"f": "Psycho@1960",
+"t": "Une secrétaire en fuite s'arrête pour la nuit dans un motel tenu par un jeune homme très attentionné."
+},
+{
+"f": "Jaws@1975",
+"t": "Un été, une plage bondée, et un chef de la police qui a peur de l'eau."
+},
+{
+"f": "Back to the Future@1985",
+"t": "Coincé en 1955, un adolescent doit s'assurer que ses propres parents tombent amoureux."
+},
+{
+"f": "The Shining@1980",
+"t": "Un hiver entier dans un hôtel vide : l'endroit idéal pour écrire, croit-il."
+},
+{
+"f": "Alien@1979",
+"t": "Sept membres d'équipage, un signal de détresse, et quelque chose qui est remonté à bord."
+},
+{
+"f": "The Matrix@1999",
+"t": "Et si le monde que vous voyez n'était qu'un décor ?"
+},
+{
+"f": "Fight Club@1999",
+"t": "Un employé insomniaque rencontre un vendeur de savon qui va lui apprendre à vivre. Ou à peu près."
+},
+{
+"f": "Pulp Fiction@1994",
+"t": "Deux tueurs, un boxeur, la femme d'un caïd, et une mallette dont personne ne dit ce qu'elle contient."
+},
+{
+"f": "The Godfather@1972",
+"t": "Il ne voulait rien avoir à faire avec les affaires de la famille."
+},
+{
+"f": "Le Fabuleux Destin d'Amélie Poulain@2001",
+"t": "Une serveuse de Montmartre décide de réparer la vie des autres, en oubliant la sienne."
+},
+{
+"f": "Intouchables@2011",
+"t": "Un aristocrate tétraplégique choisit comme aide à domicile le candidat le moins qualifié."
+},
+{
+"f": "Titanic@1997",
+"t": "Elle était fiancée à un héritier. Lui avait gagné son billet au poker."
+},
+{
+"f": "The Social Network@2010",
+"t": "Une nuit, dans une chambre d'étudiant, un site est né. Les procès sont arrivés ensuite."
+},
+{
+"f": "Get Out@2017",
+"t": "Un week-end chez les parents de sa petite amie. Ils sont si accueillants que c'en devient inquiétant."
+},
+{
+"f": "Gone Girl@2014",
+"t": "Le matin de leur anniversaire de mariage, sa femme disparaît. Et tout le monde le regarde."
+},
+{
+"f": "Arrival@2016",
+"t": "Douze vaisseaux, une linguiste, et une langue qui change la façon de penser."
+},
+{
+"f": "Mad Max: Fury Road@2015",
+"t": "Un camion-citerne, cinq évadées, et deux heures de poursuite sans jamais freiner."
+},
+{
+"f": "Toy Story@1995",
+"t": "Un cow-boy en plastique voit arriver un nouveau jouet persuadé d'être un vrai héros de l'espace."
+},
+{
+"f": "Ratatouille@2007",
+"t": "Un rat rêve de devenir chef. À Paris. Dans un grand restaurant."
+},
+{
+"f": "My Neighbor Totoro@1988",
+"t": "Deux sœurs s'installent à la campagne et découvrent que la forêt d'à côté est habitée."
+},
+{
+"f": "Groundhog Day@1993",
+"t": "Un présentateur météo grincheux est condamné à revivre la même journée."
+},
+{
+"f": "Les Quatre Cents Coups@1959",
+"t": "Un garçon de douze ans que personne n'écoute, et Paris comme seule échappée."
+},
+{
+"f": "12 Angry Men@1957",
+"t": "Onze jurés sont sûrs de la culpabilité. Le douzième voudrait juste en parler."
+},
+{
+"f": "Rear Window@1954",
+"t": "Immobilisé par une jambe cassée, un photographe observe ses voisins. Il croit avoir vu un crime."
+},
+{
+"f": "Before Sunrise@1995",
+"t": "Deux inconnus descendent d'un train à Vienne. Ils ont jusqu'au lendemain matin."
+},
+{
+"f": "Lost in Translation@2003",
+"t": "Une star sur le retour, une jeune femme qui s'ennuie, et Tokyo qui ne dort jamais."
+},
+{
+"f": "Drive@2011",
+"t": "Cascadeur le jour, chauffeur pour braqueurs la nuit. Il ne parle presque pas."
+},
+{
+"f": "Portrait de la jeune fille en feu@2019",
+"t": "Une peintre doit faire le portrait d'une femme qui refuse de poser."
+},
+{
+"f": "Anatomie d'une chute@2023",
+"t": "Un homme meurt au pied de son chalet. Sa femme est la seule suspecte."
+},
+{
+"f": "Oldboy@2003",
+"t": "Enfermé quinze ans sans savoir pourquoi, un homme est soudain relâché. Il a cinq jours pour comprendre."
+},
+{
+"f": "Everything Everywhere All at Once@2022",
+"t": "En plein contrôle fiscal, une gérante de laverie découvre qu'elle doit sauver le multivers."
+},
+{
+"f": "Forrest Gump@1994",
+"t": "Assis sur un banc, un homme simple raconte sa vie à des inconnus."
+},
+{
+"f": "The Shawshank Redemption@1994",
+"t": "Condamné pour un crime qu'il jure ne pas avoir commis, un banquier apprend à survivre en prison."
+},
+{
+"f": "Moonlight@2016",
+"t": "Trois âges, trois prénoms, un seul garçon qui cherche à devenir lui-même."
+},
+{
+"f": "Past Lives@2023",
+"t": "Deux amis d'enfance séparés par un continent se retrouvent vingt-quatre ans plus tard."
+},
+{
+"f": "Shoplifters@2018",
+"t": "Une famille qui vole pour vivre recueille une fillette trouvée dans le froid."
+},
+{
+"f": "No Country for Old Men@2007",
+"t": "Un chasseur trouve deux millions de dollars dans le désert. Quelqu'un vient les reprendre."
+}
+],
+"malresume": [
+{
+"f": "Interstellar@2014",
+"l": 1,
+"t": "Un homme traverse la moitié de la galaxie parce qu'il a promis à sa fille de rentrer à la maison."
+},
+{
+"f": "Inception@2010",
+"l": 1,
+"t": "Un homme est obligé de continuer à travailler alors qu'il est déjà en train de dormir."
+},
+{
+"f": "The Dark Knight@2008",
+"l": 1,
+"t": "Un milliardaire traumatisé passe ses nuits déguisé en chauve-souris à courir après un homme très mal maquillé.",
+"alias": [
+"batman"
+]
+},
+{
+"f": "Parasite@2019",
+"l": 1,
+"t": "Une famille réussit à se faire embaucher en entier chez les mêmes patrons sans dire qu'elle se connaît."
+},
+{
+"f": "Titanic@1997",
+"l": 1,
+"t": "Des chercheurs de trésor fouillent une épave pour retrouver un bijou. Une vieille dame leur raconte surtout une histoire d'amour."
+},
+{
+"f": "The Lord of the Rings: The Fellowship of the Ring@2001",
+"l": 1,
+"t": "Neuf randonneurs font un très long détour pour aller jeter un bijou à la poubelle.",
+"alias": [
+"le seigneur des anneaux",
+"seigneur des anneaux"
+]
+},
+{
+"f": "Jaws@1975",
+"l": 1,
+"t": "Un policier qui n'aime pas l'eau essaie de faire fermer une plage en plein été. Le maire n'est pas d'accord."
+},
+{
+"f": "Toy Story@1995",
+"l": 1,
+"t": "Un cow-boy jaloux fait tomber son rival par la fenêtre, puis passe tout le film à essayer de le ramener à la maison."
+},
+{
+"f": "Ratatouille@2007",
+"l": 1,
+"t": "Un jeune homme sans aucun talent devient chef grâce aux conseils d'un rongeur caché sous sa toque."
+},
+{
+"f": "Back to the Future@1985",
+"l": 1,
+"t": "Un adolescent remonte le temps et doit empêcher sa propre mère de tomber amoureuse de lui."
+},
+{
+"f": "E.T. the Extra-Terrestrial@1982",
+"l": 1,
+"t": "Un enfant cache dans son placard un visiteur qui veut seulement passer un coup de fil."
+},
+{
+"f": "Jurassic Park@1993",
+"l": 1,
+"t": "Un milliardaire fait visiter son parc animalier avant l'ouverture. Les clôtures tombent en panne."
+},
+{
+"f": "The Shining@1980",
+"l": 2,
+"t": "Un écrivain accepte un poste de gardien d'hôtel pour avoir le calme. Il n'écrit pas beaucoup."
+},
+{
+"f": "Psycho@1960",
+"l": 2,
+"t": "Une femme vole de l'argent et choisit le pire motel de Californie pour se reposer."
+},
+{
+"f": "The Wizard of Oz@1939",
+"l": 2,
+"t": "Une jeune fille du Kansas tue accidentellement une femme, lui prend ses chaussures et part en voyage avec trois inconnus."
+},
+{
+"f": "Forrest Gump@1994",
+"l": 1,
+"t": "Un homme court beaucoup, joue au ping-pong et se retrouve par hasard partout dans l'histoire américaine."
+},
+{
+"f": "Groundhog Day@1993",
+"l": 1,
+"t": "Un présentateur météo doit couvrir la même fête de village. Encore. Et encore. Et encore."
+},
+{
+"f": "The Matrix@1999",
+"l": 1,
+"t": "Un informaticien avale une pilule rouge et découvre qu'il dormait depuis toujours."
+},
+{
+"f": "Spirited Away@2001",
+"l": 1,
+"t": "Une fillette trouve un job d'été dans des bains publics fréquentés par des clients très particuliers."
+},
+{
+"f": "My Neighbor Totoro@1988",
+"l": 2,
+"t": "Deux sœurs attendent le bus sous la pluie à côté d'un très gros voisin."
+},
+{
+"f": "Star Wars@1977",
+"l": 1,
+"t": "Un jeune fermier découvre que son avenir dépend de deux robots et d'un message enregistré par une princesse."
+},
+{
+"f": "Raiders of the Lost Ark@1981",
+"l": 1,
+"t": "Un professeur d'archéologie sèche tous ses cours pour retrouver une vieille boîte avant les nazis."
+},
+{
+"f": "Die Hard@1988",
+"l": 1,
+"t": "Un policier venu passer Noël avec sa femme se retrouve pieds nus dans un immeuble de bureaux."
+},
+{
+"f": "Gladiator@2000",
+"l": 1,
+"t": "Un général romain perd son emploi, sa famille, puis devient une star du sport."
+},
+{
+"f": "The Truman Show@1998",
+"l": 1,
+"t": "Un assureur très souriant commence à trouver que sa ville est un peu trop parfaite."
+},
+{
+"f": "Le Fabuleux Destin d'Amélie Poulain@2001",
+"l": 1,
+"t": "Une serveuse s'occupe de la vie de tout son quartier et tombe amoureuse d'un collectionneur de photos d'identité ratées."
+},
+{
+"f": "Intouchables@2011",
+"l": 1,
+"t": "Un homme très riche embauche un aide-soignant qui était juste venu faire signer un papier pour le chômage."
+},
+{
+"f": "La Grande Vadrouille@1966",
+"l": 1,
+"t": "Deux Français qui ne se supportent pas traversent la France occupée pour rendre service à des aviateurs anglais."
+},
+{
+"f": "Le Dîner de cons@1998",
+"l": 1,
+"t": "Un éditeur veut inviter un homme à dîner pour se moquer de lui. Il se bloque le dos, et ses ennuis commencent."
+},
+{
+"f": "Les Tontons flingueurs@1963",
+"l": 2,
+"t": "Un ancien truand rangé hérite des affaires d'un ami mourant, et de l'éducation de sa fille."
+},
+{
+"f": "Some Like It Hot@1959",
+"l": 2,
+"t": "Deux musiciens témoins d'un règlement de comptes se cachent dans un orchestre de femmes."
+},
+{
+"f": "Singin' in the Rain@1952",
+"l": 2,
+"t": "Une star du muet a un gros problème avec l'arrivée du parlant : la voix de sa partenaire."
+},
+{
+"f": "Alien@1979",
+"l": 1,
+"t": "Un équipage répond à un appel au secours et ramène un passager clandestin qui grandit très vite."
+},
+{
+"f": "The Terminator@1984",
+"l": 2,
+"t": "Un visiteur venu du futur cherche une serveuse qui s'appelle Sarah Connor. Il n'est pas le seul."
+},
+{
+"f": "Edward Scissorhands@1990",
+"l": 2,
+"t": "Un jeune homme aux mains très peu pratiques devient le coiffeur préféré de toute la banlieue."
+},
+{
+"f": "Pulp Fiction@1994",
+"l": 2,
+"t": "Deux employés passent la journée à transporter une mallette en discutant de hamburgers."
+},
+{
+"f": "The Godfather@1972",
+"l": 2,
+"t": "Un vieil homme qui aime les chats et les oranges prépare la transmission de son entreprise familiale."
+},
+{
+"f": "Taxi Driver@1976",
+"l": 3,
+"t": "Un chauffeur de nuit insomniaque décide de faire le ménage dans sa ville."
+},
+{
+"f": "Seven Samurai@1954",
+"l": 3,
+"t": "Des paysans embauchent sept chômeurs armés pour protéger leur récolte."
+},
+{
+"f": "Inglourious Basterds@2009",
+"l": 2,
+"t": "Une soirée de cinéma à Paris se passe très mal pour certains spectateurs."
+},
+{
+"f": "Gone Girl@2014",
+"l": 2,
+"t": "Un homme a quelques problèmes de communication avec sa femme. Surtout depuis qu'elle a disparu."
+},
+{
+"f": "WALL·E@2008",
+"l": 1,
+"t": "Un robot éboueur tombe amoureux et suit sa bien-aimée jusque dans l'espace."
+},
+{
+"f": "Mad Max: Fury Road@2015",
+"l": 2,
+"t": "Des gens font un aller-retour en camion dans le désert."
+},
+{
+"f": "La La Land@2016",
+"l": 1,
+"t": "Un pianiste de jazz et une actrice se disputent sur la meilleure façon de réaliser leurs rêves."
+},
+{
+"f": "Whiplash@2014",
+"l": 2,
+"t": "Un étudiant prend des cours de batterie avec un professeur qui a un léger souci de pédagogie."
+},
+{
+"f": "Get Out@2017",
+"l": 2,
+"t": "Un jeune homme rencontre enfin ses beaux-parents. Ils lui proposent d'arrêter de fumer grâce à l'hypnose."
+},
+{
+"f": "Everything Everywhere All at Once@2022",
+"l": 2,
+"t": "Une femme doit boucler sa déclaration d'impôts et sauver tous les univers possibles le même jour."
+},
+{
+"f": "Oppenheimer@2023",
+"l": 2,
+"t": "Un physicien passe trois heures à se justifier pour un projet qui a pas mal explosé."
+},
+{
+"f": "Dune@2021",
+"l": 2,
+"t": "Une famille déménage sur une planète désertique pour reprendre l'exploitation d'une épice. L'accueil est froid."
+},
+{
+"f": "Rear Window@1954",
+"l": 3,
+"t": "Un homme immobilisé passe ses journées à espionner ses voisins avec un téléobjectif."
+},
+{
+"f": "Le Salaire de la peur@1953",
+"l": 4,
+"t": "Quatre hommes acceptent un travail de livreur très bien payé. La marchandise est un peu fragile."
+},
+{
+"f": "Playtime@1967",
+"l": 4,
+"t": "Un homme cherche un rendez-vous dans un Paris entièrement en verre et se perd dans un restaurant qui s'effondre petit à petit."
+}
+],
+"pitch": [
+{
+"f": "Titanic@1997",
+"m": [
+"bateau",
+"iceberg",
+"Jack",
+"Rose",
+"naufrage"
+]
+},
+{
+"f": "Jaws@1975",
+"m": [
+"requin",
+"plage",
+"mer",
+"Spielberg",
+"dents"
+]
+},
+{
+"f": "Star Wars@1977",
+"m": [
+"étoile",
+"Jedi",
+"Dark Vador",
+"sabre",
+"Luke"
+]
+},
+{
+"f": "Toy Story@1995",
+"m": [
+"jouet",
+"Woody",
+"Buzz",
+"cow-boy",
+"Pixar"
+]
+},
+{
+"f": "Jurassic Park@1993",
+"m": [
+"dinosaure",
+"parc",
+"île",
+"Spielberg",
+"T-rex"
+]
+},
+{
+"f": "Back to the Future@1985",
+"m": [
+"futur",
+"DeLorean",
+"temps",
+"Marty",
+"voiture"
+]
+},
+{
+"f": "The Matrix@1999",
+"m": [
+"pilule",
+"Neo",
+"réalité",
+"Keanu",
+"ordinateur"
+]
+},
+{
+"f": "Inception@2010",
+"m": [
+"rêve",
+"toupie",
+"DiCaprio",
+"Nolan",
+"dormir"
+]
+},
+{
+"f": "Interstellar@2014",
+"m": [
+"espace",
+"trou noir",
+"planète",
+"Nolan",
+"temps"
+]
+},
+{
+"f": "Forrest Gump@1994",
+"m": [
+"courir",
+"plume",
+"Tom Hanks",
+"chocolat",
+"banc"
+]
+},
+{
+"f": "The Shining@1980",
+"m": [
+"hôtel",
+"hiver",
+"Nicholson",
+"labyrinthe",
+"hache"
+]
+},
+{
+"f": "Psycho@1960",
+"m": [
+"motel",
+"douche",
+"mère",
+"Hitchcock",
+"couteau"
+]
+},
+{
+"f": "Spirited Away@2001",
+"m": [
+"bains",
+"Ghibli",
+"cochons",
+"esprits",
+"Chihiro"
+]
+},
+{
+"f": "Ratatouille@2007",
+"m": [
+"rat",
+"cuisine",
+"chef",
+"Paris",
+"Pixar"
+]
+},
+{
+"f": "The Godfather@1972",
+"m": [
+"mafia",
+"famille",
+"Corleone",
+"Brando",
+"Sicile"
+]
+},
+{
+"f": "Pulp Fiction@1994",
+"m": [
+"Tarantino",
+"mallette",
+"danse",
+"Travolta",
+"gangsters"
+]
+},
+{
+"f": "Le Fabuleux Destin d'Amélie Poulain@2001",
+"m": [
+"Montmartre",
+"Tautou",
+"café",
+"nain",
+"photos"
+]
+},
+{
+"f": "Intouchables@2011",
+"m": [
+"fauteuil",
+"Omar Sy",
+"handicap",
+"riche",
+"aide"
+]
+},
+{
+"f": "Gladiator@2000",
+"m": [
+"Rome",
+"arène",
+"empereur",
+"combat",
+"Russell Crowe"
+]
+},
+{
+"f": "Parasite@2019",
+"m": [
+"famille",
+"riches",
+"sous-sol",
+"Corée",
+"pluie"
+]
+},
+{
+"f": "La La Land@2016",
+"m": [
+"Los Angeles",
+"jazz",
+"danse",
+"chanter",
+"Emma Stone"
+]
+},
+{
+"f": "E.T. the Extra-Terrestrial@1982",
+"m": [
+"extraterrestre",
+"vélo",
+"maison",
+"téléphone",
+"doigt"
+]
+},
+{
+"f": "Groundhog Day@1993",
+"m": [
+"jour",
+"marmotte",
+"répéter",
+"météo",
+"réveil"
+]
+},
+{
+"f": "The Truman Show@1998",
+"m": [
+"télévision",
+"caméra",
+"émission",
+"Jim Carrey",
+"ville"
+]
+},
+{
+"f": "Mad Max: Fury Road@2015",
+"m": [
+"désert",
+"camion",
+"guitare",
+"poursuite",
+"Furiosa"
+]
+},
+{
+"f": "Die Hard@1988",
+"m": [
+"Noël",
+"immeuble",
+"Bruce Willis",
+"terroristes",
+"pieds"
+]
+},
+{
+"f": "Alien@1979",
+"m": [
+"espace",
+"monstre",
+"vaisseau",
+"Ripley",
+"ventre"
+]
+},
+{
+"f": "WALL·E@2008",
+"m": [
+"robot",
+"déchets",
+"espace",
+"Pixar",
+"plante"
+]
+},
+{
+"f": "Le Dîner de cons@1998",
+"m": [
+"dîner",
+"con",
+"Villeret",
+"allumettes",
+"dos"
+]
+},
+{
+"f": "La Grande Vadrouille@1966",
+"m": [
+"Bourvil",
+"de Funès",
+"guerre",
+"Allemands",
+"parachute"
+]
+},
+{
+"f": "The Lord of the Rings: The Fellowship of the Ring@2001",
+"m": [
+"anneau",
+"Frodon",
+"hobbit",
+"Gandalf",
+"Mordor"
+]
+},
+{
+"f": "Raiders of the Lost Ark@1981",
+"m": [
+"Indiana",
+"fouet",
+"archéologue",
+"arche",
+"chapeau"
+]
+},
+{
+"f": "Whiplash@2014",
+"m": [
+"batterie",
+"jazz",
+"professeur",
+"tempo",
+"musique"
+]
+},
+{
+"f": "Les Tontons flingueurs@1963",
+"m": [
+"Ventura",
+"Audiard",
+"cuisine",
+"truands",
+"tontons"
+]
+},
+{
+"f": "My Neighbor Totoro@1988",
+"m": [
+"Ghibli",
+"forêt",
+"chat",
+"bus",
+"sœurs"
+]
+},
+{
+"f": "Get Out@2017",
+"m": [
+"hypnose",
+"beaux-parents",
+"thé",
+"week-end",
+"Peele"
+]
+}
+],
+"mime": [
+{
+"f": "Titanic@1997",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "Jaws@1975",
+"v": "Mimez le personnage principal"
+},
+{
+"f": "Star Wars@1977",
+"v": "Mimez un objet du film"
+},
+{
+"f": "Edward Scissorhands@1990",
+"v": "Mimez le personnage principal"
+},
+{
+"f": "Singin' in the Rain@1952",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "Psycho@1960",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "The Matrix@1999",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "E.T. the Extra-Terrestrial@1982",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "Forrest Gump@1994",
+"v": "Mimez ce que fait le héros"
+},
+{
+"f": "Ratatouille@2007",
+"v": "Mimez le métier du héros"
+},
+{
+"f": "Toy Story@1995",
+"v": "Mimez le personnage principal"
+},
+{
+"f": "Raiders of the Lost Ark@1981",
+"v": "Mimez le métier du héros"
+},
+{
+"f": "Kill Bill: Vol. 1@2003",
+"v": "Mimez le personnage principal"
+},
+{
+"f": "The Shining@1980",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "Jurassic Park@1993",
+"v": "Mimez les vedettes du film"
+},
+{
+"f": "Back to the Future@1985",
+"v": "Mimez la situation générale"
+},
+{
+"f": "Whiplash@2014",
+"v": "Mimez le métier du héros"
+},
+{
+"f": "Black Swan@2010",
+"v": "Mimez le métier du héros"
+},
+{
+"f": "La La Land@2016",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "Gladiator@2000",
+"v": "Mimez le métier du héros"
+},
+{
+"f": "The Godfather@1972",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "Pulp Fiction@1994",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "The Wizard of Oz@1939",
+"v": "Mimez un geste célèbre"
+},
+{
+"f": "Groundhog Day@1993",
+"v": "Mimez la situation générale"
+},
+{
+"f": "Godzilla@1954",
+"v": "Mimez le personnage principal"
+},
+{
+"f": "The Terminator@1984",
+"v": "Mimez le personnage principal"
+},
+{
+"f": "Mad Max: Fury Road@2015",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "Mission: Impossible – Fallout@2018",
+"v": "Mimez le métier du héros"
+},
+{
+"f": "Free Solo@2018",
+"v": "Mimez ce que fait le héros"
+},
+{
+"f": "The Exorcist@1973",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "Le Dîner de cons@1998",
+"v": "Mimez le passe-temps d'un personnage"
+},
+{
+"f": "Modern Times@1936",
+"v": "Mimez le métier du héros"
+},
+{
+"f": "Le Fabuleux Destin d'Amélie Poulain@2001",
+"v": "Mimez un petit plaisir de l'héroïne"
+},
+{
+"f": "The Lord of the Rings: The Fellowship of the Ring@2001",
+"v": "Mimez un objet du film"
+},
+{
+"f": "Spider-Man: Into the Spider-Verse@2018",
+"v": "Mimez le personnage principal"
+},
+{
+"f": "WALL·E@2008",
+"v": "Mimez le personnage principal"
+},
+{
+"f": "The Truman Show@1998",
+"v": "Mimez la situation générale"
+},
+{
+"f": "Free Solo@2018",
+"v": "Mimez une scène célèbre"
+},
+{
+"f": "Interstellar@2014",
+"v": "Mimez la situation générale"
+}
+],
+"dilemmes": [
+"Ne plus jamais découvrir de nouveaux films, ou ne plus jamais revoir un film déjà vu ?",
+"Pouvoir oublier un film pour le redécouvrir, ou connaître toutes les anecdotes de sa création ?",
+"Ne regarder que des films français, ou uniquement des films sortis avant 2000 ?",
+"Ne garder que les films d'un seul réalisateur pendant un an : lequel ?",
+"Voir tous les films au cinéma mais seul, ou tous chez vous mais entre amis ?",
+"Connaître la fin de chaque film avant de le voir, ou ne jamais pouvoir le finir ?",
+"Vivre dans l'univers de Wes Anderson ou dans celui de Miyazaki ?",
+"Ne regarder que des comédies, ou que des drames, pour le reste de votre vie ?",
+"Un film parfait de trois heures, ou un film très bon de quatre-vingt-dix minutes ?",
+"Ne plus voir que des films muets, ou que des films sans musique ?",
+"Être figurant dans votre film préféré, ou avoir le premier rôle dans un navet ?",
+"Supprimer les bandes-annonces, ou supprimer les génériques de fin ?",
+"Ne plus regarder que des séries, ou que des films ?",
+"Ne plus jamais voir de film d'horreur, ou ne plus jamais voir de comédie romantique ?",
+"Pouvoir parler à un personnage de film, ou au réalisateur de votre choix ?",
+"Revoir chaque année le même film de Noël, ou ne plus jamais regarder de film de Noël ?",
+"Ne voir que des films en version doublée, ou que des films sans sous-titres dans des langues que vous ne parlez pas ?",
+"Découvrir un chef-d'œuvre méconnu chaque semaine, ou revoir un de vos films préférés chaque semaine ?",
+"Ne garder qu'un seul genre de cinéma : lequel ?",
+"Avoir pu assister au tournage d'un film culte, ou à sa première projection ?"
+],
+"duels": [
+[
+"Le Parrain",
+"Les Affranchis"
+],
+[
+"Miyazaki",
+"Pixar"
+],
+[
+"Tarantino",
+"Nolan"
+],
+[
+"La trilogie Before",
+"La trilogie Trois couleurs"
+],
+[
+"Alien",
+"Aliens, le retour"
+],
+[
+"Breaking Bad",
+"Les Soprano"
+],
+[
+"Amélie Poulain",
+"Forrest Gump"
+],
+[
+"Les Tontons flingueurs",
+"Le Dîner de cons"
+],
+[
+"Kubrick",
+"Hitchcock"
+],
+[
+"Le Voyage de Chihiro",
+"Mon voisin Totoro"
+],
+[
+"Star Wars",
+"Le Seigneur des anneaux"
+],
+[
+"Matrix",
+"Inception"
+]
+],
+"communs": [
+{
+"f": [
+"Whiplash@2014",
+"Black Swan@2010",
+"The Prestige@2006"
+],
+"r": "L'obsession de la perfection et le sacrifice personnel",
+"k": [
+"obsession",
+"perfection",
+"sacrifice",
+"excellence",
+"folie"
+]
+},
+{
+"f": [
+"The Truman Show@1998",
+"The Matrix@1999",
+"Inception@2010"
+],
+"r": "La remise en question d'une réalité construite",
+"k": [
+"realite",
+"illusion",
+"fausse",
+"simulation",
+"decor",
+"reve"
+]
+},
+{
+"f": [
+"Her@2013",
+"Lost in Translation@2003",
+"Before Sunrise@1995"
+],
+"r": "La solitude et une rencontre qui change tout",
+"k": [
+"solitude",
+"rencontre",
+"conversation",
+"seul"
+]
+},
+{
+"f": [
+"Parasite@2019",
+"Shoplifters@2018",
+"Burning@2018"
+],
+"r": "Les inégalités sociales",
+"k": [
+"classe",
+"classes",
+"riche",
+"pauvre",
+"inegal",
+"social"
+]
+},
+{
+"f": [
+"Memento@2000",
+"Eternal Sunshine of the Spotless Mind@2004",
+"Mulholland Drive@2001"
+],
+"r": "La mémoire et l'identité",
+"k": [
+"memoire",
+"souvenir",
+"oubli",
+"identite",
+"amnesie"
+]
+},
+{
+"f": [
+"Jaws@1975",
+"Alien@1979",
+"The Thing@1982"
+],
+"r": "Un prédateur qui attaque un groupe isolé",
+"k": [
+"monstre",
+"predateur",
+"creature",
+"isole",
+"huis"
+]
+},
+{
+"f": [
+"The Godfather@1972",
+"Goodfellas@1990",
+"Scarface@1983"
+],
+"r": "Le crime organisé",
+"k": [
+"mafia",
+"gangster",
+"crime",
+"truand",
+"pegre"
+]
+},
+{
+"f": [
+"Paris, Texas@1984",
+"Nomadland@2020",
+"Badlands@1973"
+],
+"r": "La route et l'errance américaine",
+"k": [
+"route",
+"errance",
+"voyage",
+"nomade",
+"fuite"
+]
+},
+{
+"f": [
+"Groundhog Day@1993",
+"Run Lola Run@1998",
+"Primer@2004"
+],
+"r": "Revivre ou remonter le temps",
+"k": [
+"boucle",
+"temps",
+"revivre",
+"recommencer",
+"repet",
+"voyage"
+]
+},
+{
+"f": [
+"Get Out@2017",
+"Rosemary's Baby@1968",
+"Midsommar@2019"
+],
+"r": "Un entourage accueillant qui cache un piège",
+"k": [
+"piege",
+"secte",
+"famille",
+"accueil",
+"manipul",
+"communaute"
+]
+},
+{
+"f": [
+"The Social Network@2010",
+"Citizen Kane@1941",
+"There Will Be Blood@2007"
+],
+"r": "L'ambition qui finit par isoler",
+"k": [
+"ambition",
+"pouvoir",
+"solitude",
+"empire",
+"argent",
+"reussite"
+]
+},
+{
+"f": [
+"Amour@2012",
+"Ikiru@1952",
+"Tokyo Story@1953"
+],
+"r": "La vieillesse et la fin de vie",
+"k": [
+"vieillesse",
+"mort",
+"fin de vie",
+"age",
+"vieux"
+]
+},
+{
+"f": [
+"Toy Story@1995",
+"Ratatouille@2007",
+"WALL·E@2008"
+],
+"r": "Pixar",
+"k": [
+"pixar"
+],
+"obj": 1
+},
+{
+"f": [
+"Spirited Away@2001",
+"My Neighbor Totoro@1988",
+"Princess Mononoke@1997"
+],
+"r": "Hayao Miyazaki (studio Ghibli)",
+"k": [
+"miyazaki",
+"ghibli"
+],
+"obj": 1
+},
+{
+"f": [
+"Psycho@1960",
+"Vertigo@1958",
+"Rear Window@1954"
+],
+"r": "Alfred Hitchcock",
+"k": [
+"hitchcock"
+],
+"obj": 1
+},
+{
+"f": [
+"Inception@2010",
+"Interstellar@2014",
+"Memento@2000"
+],
+"r": "Christopher Nolan",
+"k": [
+"nolan"
+],
+"obj": 1
+}
+],
+"proces": [
+"Une belle photographie peut-elle sauver un mauvais scénario ?",
+"Un film doit-il être agréable à regarder pour être réussi ?",
+"Une fin incompréhensible est-elle forcément intelligente ?",
+"Peut-on considérer un film comme excellent si on ne souhaite jamais le revoir ?",
+"Les bandes-annonces en montrent-elles trop ?",
+"Le doublage trahit-il toujours un film ?",
+"Un remake peut-il être meilleur que l'original ?",
+"Un film trop long est-il toujours un film raté ?",
+"Faut-il voir un film en salle pour vraiment le juger ?",
+"Les suites sont-elles forcément moins bonnes ?",
+"Un acteur doit-il ressembler au personnage qu'il joue ?",
+"Le cinéma d'auteur est-il plus précieux que le cinéma populaire ?",
+"Un bon film doit-il avoir un message ?",
+"Les séries ont-elles dépassé le cinéma ?",
+"Peut-on aimer un film dont on déteste tous les personnages ?",
+"Une note sur cinq étoiles peut-elle résumer un film ?"
+],
+"qdlp": [
+"Qui dans la pièce pleure le plus facilement devant un film ?",
+"Qui s'endort toujours avant la fin ?",
+"Qui survivrait le plus longtemps dans un film d'horreur ?",
+"Qui a les goûts les plus imprévisibles ?",
+"Qui connaît le plus de répliques par cœur ?",
+"Qui choisirait le film le plus long pour une soirée ?",
+"Qui défendrait un navet jusqu'au bout ?",
+"Qui ferait le meilleur méchant de cinéma ?",
+"Qui ferait le critique le plus sévère ?",
+"Qui regarde son téléphone pendant les films ?",
+"Qui a la watchlist la plus longue sans jamais rien regarder ?",
+"Qui serait le premier à rire à un moment tragique ?",
+"Qui pourrait réaliser un film un jour ?",
+"Qui connaît le mieux les secrets de tournage ?"
+],
+"contrechamps": [
+{
+"a": "Whiplash@2014",
+"b": "Black Swan@2010",
+"t": "L'excellence comme un sacrifice : le batteur et la danseuse paient le même prix, l'un dans la sueur, l'autre dans la folie."
+},
+{
+"a": "Her@2013",
+"b": "Lost in Translation@2003",
+"t": "Deux solitudes dans des villes immenses, souvent lues comme un dialogue entre Spike Jonze et Sofia Coppola."
+},
+{
+"a": "Parasite@2019",
+"b": "Shoplifters@2018",
+"t": "Deux familles pauvres, deux Palmes d'or consécutives : l'une sort les griffes, l'autre invente sa propre tendresse."
+},
+{
+"a": "The Godfather@1972",
+"b": "Goodfellas@1990",
+"t": "La mafia vue d'en haut, comme une tragédie royale, puis d'en bas, comme l'ivresse des petites mains."
+},
+{
+"a": "Vertigo@1958",
+"b": "Mulholland Drive@2001",
+"t": "Une femme qui en devient une autre, et un regard qui fabrique ce qu'il désire."
+},
+{
+"a": "Before Sunrise@1995",
+"b": "In the Mood for Love@2000",
+"t": "L'amour qui parle toute une nuit, et l'amour qui se tait pendant des années."
+},
+{
+"a": "Taxi Driver@1976",
+"b": "Drive@2011",
+"t": "Deux conducteurs solitaires dans la nuit urbaine : l'un est un symptôme, l'autre un fantasme."
+},
+{
+"a": "Seven Samurai@1954",
+"b": "The Wild Bunch@1969",
+"t": "Des hommes d'armes engagés pour une dernière cause : chez Kurosawa ils protègent, chez Peckinpah ils se perdent."
+},
+{
+"a": "Les Quatre Cents Coups@1959",
+"b": "Boyhood@2014",
+"t": "L'enfance captée sur le vif : en un hiver pour Truffaut, en douze ans pour Linklater."
+},
+{
+"a": "Tokyo Story@1953",
+"b": "Yi Yi@2000",
+"t": "La famille comme une maison où chaque génération regarde ailleurs, de Tokyo à Taipei."
+},
+{
+"a": "Psycho@1960",
+"b": "Peeping Tom@1960",
+"t": "La même année, deux films font du spectateur le complice d'un voyeur meurtrier."
+},
+{
+"a": "2001: A Space Odyssey@1968",
+"b": "Solaris@1972",
+"t": "Tarkovski reprochait à Kubrick sa fascination technique : chez lui, l'espace n'est pas une conquête mais un miroir."
+},
+{
+"a": "Apocalypse Now@1979",
+"b": "Come and See@1985",
+"t": "La guerre comme hallucination : l'une au rythme des hélicoptères, l'autre à hauteur d'enfant."
+},
+{
+"a": "The Shining@1980",
+"b": "Hereditary@2018",
+"t": "Une famille, une maison, et une folie qui semble se transmettre."
+},
+{
+"a": "Get Out@2017",
+"b": "Rosemary's Baby@1968",
+"t": "L'horreur des gens trop gentils : un entourage bienveillant qui a des projets pour votre corps."
+},
+{
+"a": "Amour@2012",
+"b": "Ikiru@1952",
+"t": "Face à la fin : un couple qui se referme sur lui-même, un homme seul qui veut enfin servir à quelque chose."
+},
+{
+"a": "The Social Network@2010",
+"b": "Citizen Kane@1941",
+"t": "Un empire, une solitude au sommet, et un homme que personne ne parvient à cerner : le Kane de l'ère d'internet."
+},
+{
+"a": "There Will Be Blood@2007",
+"b": "Killers of the Flower Moon@2023",
+"t": "Le pétrole et l'avidité aux fondations de l'Amérique, vus du côté des prédateurs."
+},
+{
+"a": "Portrait de la jeune fille en feu@2019",
+"b": "Carol@2015",
+"t": "Deux amours empêchés qui naissent d'un regard : peindre l'une, photographier l'autre."
+},
+{
+"a": "Call Me by Your Name@2017",
+"b": "Aftersun@2022",
+"t": "Un été, une figure aimée, et un souvenir qui ne guérit pas : le premier amour, et l'amour d'un père."
+},
+{
+"a": "Moonlight@2016",
+"b": "Happy Together@1997",
+"t": "Désir, silence et masculinité, entre les nuits de Miami et celles de Buenos Aires."
+},
+{
+"a": "La La Land@2016",
+"b": "Les Parapluies de Cherbourg@1964",
+"t": "Damien Chazelle a souvent cité Jacques Demy : la comédie musicale où l'amour perd contre la vie."
+},
+{
+"a": "Memento@2000",
+"b": "Eternal Sunshine of the Spotless Mind@2004",
+"t": "La mémoire comme champ de bataille : l'un ne se souvient de rien, l'autre voudrait tout oublier."
+},
+{
+"a": "Blade Runner@1982",
+"b": "Ghost in the Shell@1995",
+"t": "Qu'est-ce qui fait un être humain ? Le néo-noir américain et l'anime japonais se répondent."
+},
+{
+"a": "Fight Club@1999",
+"b": "The Matrix@1999",
+"t": "La même année, deux employés de bureau se réveillent d'une vie qu'on leur a vendue."
+},
+{
+"a": "City of God@2002",
+"b": "La Haine@1995",
+"t": "Deux jeunesses de quartiers face à la violence : Rio en couleurs saturées, la banlieue en noir et blanc."
+},
+{
+"a": "Parasite@2019",
+"b": "Burning@2018",
+"t": "La lutte des classes coréenne en thriller : explosive chez Bong Joon-ho, insaisissable chez Lee Chang-dong."
+},
+{
+"a": "Jeanne Dielman, 23 quai du Commerce, 1080 Bruxelles@1975",
+"b": "Perfect Days@2023",
+"t": "Les gestes du quotidien filmés en entier : l'un comme une prison, l'autre comme une grâce."
+},
+{
+"a": "Nomadland@2020",
+"b": "Wanda@1970",
+"t": "Une femme seule sur les routes américaines, à cinquante ans d'écart."
+},
+{
+"a": "Wings of Desire@1987",
+"b": "Her@2013",
+"t": "Aimer sans corps : un ange qui voudrait ressentir, une voix qui voudrait exister."
+},
+{
+"a": "E.T. the Extra-Terrestrial@1982",
+"b": "My Neighbor Totoro@1988",
+"t": "L'enfance qui rencontre l'inconnu, pendant que les adultes ne voient rien."
+},
+{
+"a": "The Truman Show@1998",
+"b": "Synecdoche, New York@2008",
+"t": "La vie comme décor : un homme découvre la scène, un autre la reconstruit sans fin."
+},
+{
+"a": "Gone Girl@2014",
+"b": "Anatomie d'une chute@2023",
+"t": "Un couple passé au crible par le public et la justice : qui détient la vérité d'un mariage ?"
+},
+{
+"a": "No Country for Old Men@2007",
+"b": "Fargo@1996",
+"t": "Les frères Coen et l'argent qui tue : un hiver presque comique, un désert sans pitié."
+},
+{
+"a": "Inception@2010",
+"b": "Paprika@2006",
+"t": "Entrer dans les rêves des autres : deux films souvent rapprochés, l'un architecte, l'autre carnavalesque."
+},
+{
+"a": "Andrei Rublev@1966",
+"b": "The Color of Pomegranates@1969",
+"t": "La vie d'un artiste ancien sous un régime qui censure : la fresque russe, la poésie arménienne."
+},
+{
+"a": "Aftersun@2022",
+"b": "Petite Maman@2021",
+"t": "Rencontrer un parent à l'âge où l'on ne pouvait pas le connaître."
+},
+{
+"a": "The Zone of Interest@2023",
+"b": "Shoah@1985",
+"t": "Montrer l'horreur sans la reconstituer : le hors-champ et la parole comme seules réponses possibles."
+},
+{
+"a": "Persona@1966",
+"b": "Black Swan@2010",
+"t": "Deux femmes qui se dissolvent l'une dans l'autre, jusqu'à ne plus savoir qui regarde qui."
+},
+{
+"a": "Interstellar@2014",
+"b": "2001: A Space Odyssey@1968",
+"t": "Le voyage spatial comme odyssée métaphysique : Nolan revendique l'héritage de Kubrick, en y ajoutant un père et sa fille."
+}
+],
+"univers": [
+{
+"id": "vide-generique",
+"fam": "emo",
+"t": "Les films qui laissent un vide après le générique",
+"d": "On reste assis. Les lumières se rallument. Quelque chose manque, et c'est le film.",
+"f": [
+"Aftersun@2022",
+"In the Mood for Love@2000",
+"Paris, Texas@1984",
+"Past Lives@2023",
+"Lost in Translation@2003",
+"Drive My Car@2021",
+"Moonlight@2016",
+"Eternal Sunshine of the Spotless Mind@2004",
+"Cold War@2018",
+"Grave of the Fireflies@1988"
+]
+},
+{
+"id": "mauvais-moment",
+"fam": "emo",
+"t": "Les histoires d'amour qui arrivent au mauvais moment",
+"d": "Ils se sont trouvés. Ce n'était juste pas la bonne vie pour ça.",
+"f": [
+"In the Mood for Love@2000",
+"Past Lives@2023",
+"Cold War@2018",
+"Casablanca@1942",
+"Les Parapluies de Cherbourg@1964",
+"Brokeback Mountain@2005",
+"La La Land@2016",
+"Before Sunset@2004",
+"Carol@2015",
+"Call Me by Your Name@2017",
+"Happy Together@1997"
+]
+},
+{
+"id": "tout-recommencer",
+"fam": "emo",
+"t": "Les films qui donnent envie de tout recommencer",
+"d": "Changer de ville, de métier, de regard. Ou juste se lever plus tôt demain.",
+"f": [
+"Frances Ha@2012",
+"The Worst Person in the World@2021",
+"Paterson@2016",
+"Perfect Days@2023",
+"Le Rayon vert@1986",
+"Nomadland@2020",
+"Wild Strawberries@1957",
+"Ikiru@1952",
+"Groundhog Day@1993",
+"Another Round@2020"
+]
+},
+{
+"id": "jamais-remis",
+"fam": "emo",
+"t": "Les films dont on ne se remet jamais vraiment",
+"d": "Des œuvres immenses, et éprouvantes. À voir un soir où l'on est prêt.",
+"f": [
+"Come and See@1985",
+"Grave of the Fireflies@1988",
+"Dancer in the Dark@2000",
+"Breaking the Waves@1996",
+"Requiem for a Dream@2000",
+"The Zone of Interest@2023",
+"Son of Saul@2015",
+"Mouchette@1967",
+"Amour@2012",
+"Oldboy@2003"
+]
+},
+{
+"id": "aimer-la-vie",
+"fam": "emo",
+"t": "Les films qui vous font aimer la vie",
+"d": "Pas des films naïfs : des films qui ont vu le pire, et choisissent la lumière.",
+"f": [
+"It's a Wonderful Life@1946",
+"Le Fabuleux Destin d'Amélie Poulain@2001",
+"My Neighbor Totoro@1988",
+"Paterson@2016",
+"Singin' in the Rain@1952",
+"Les Demoiselles de Rochefort@1967",
+"Ikiru@1952",
+"Harold and Maude@1971",
+"Fallen Leaves@2023",
+"Cinema Paradiso@1988",
+"Perfect Days@2023"
+]
+},
+{
+"id": "nostalgie",
+"fam": "emo",
+"t": "La nostalgie d'une époque que l'on n'a pas connue",
+"d": "Des salles de quartier, des étés anciens, des villes disparues : des souvenirs empruntés.",
+"f": [
+"Cinema Paradiso@1988",
+"Roma@2018",
+"Boogie Nights@1997",
+"Once Upon a Time in America@1984",
+"Mirror@1975",
+"Fanny and Alexander@1982",
+"A Brighter Summer Day@1991",
+"Pain and Glory@2019",
+"The Artist@2011",
+"Babylon Berlin@2017"
+]
+},
+{
+"id": "nuits-la",
+"fam": "aes",
+"t": "Les nuits de Los Angeles",
+"d": "Néons, autoroutes vides et collines au loin : la ville du cinéma filmée quand elle rêve.",
+"f": [
+"Drive@2011",
+"Mulholland Drive@2001",
+"Heat@1995",
+"Blade Runner@1982",
+"La La Land@2016",
+"The Terminator@1984",
+"Boogie Nights@1997",
+"Chinatown@1974",
+"Double Indemnity@1944"
+]
+},
+{
+"id": "etes-med",
+"fam": "aes",
+"t": "Les étés méditerranéens",
+"d": "Villas blanches, eau trop bleue, siestes et passions : le soleil comme personnage.",
+"f": [
+"Call Me by Your Name@2017",
+"Le Mépris@1963",
+"L'Avventura@1960",
+"Pierrot le Fou@1965",
+"Death in Venice@1971",
+"Porco Rosso@1992",
+"Copie conforme@2010"
+]
+},
+{
+"id": "hotels",
+"fam": "aes",
+"t": "Les hôtels au cinéma",
+"d": "Couloirs sans fin, chambres numérotées, solitude de luxe : on n'y dort jamais vraiment.",
+"f": [
+"The Grand Budapest Hotel@2014",
+"The Shining@1980",
+"Lost in Translation@2003",
+"L'Année dernière à Marienbad@1961",
+"2046@2004",
+"Psycho@1960",
+"Death in Venice@1971"
+]
+},
+{
+"id": "luxe-decadence",
+"fam": "aes",
+"t": "Le luxe, l'ennui et la décadence",
+"d": "Des fêtes qui n'en finissent pas, des palais qui s'effritent, des riches qui s'ennuient magnifiquement.",
+"f": [
+"La Dolce Vita@1960",
+"The Great Beauty@2013",
+"The Leopard@1963",
+"Le Charme discret de la bourgeoisie@1972",
+"Barry Lyndon@1975",
+"Eyes Wide Shut@1999",
+"Phantom Thread@2017",
+"Succession@2018",
+"Belle de jour@1967"
+]
+},
+{
+"id": "tokyo",
+"fam": "aes",
+"t": "Les lumières de Tokyo",
+"d": "Une ville-monde filmée de nuit, de jour, en rêve et en cauchemar.",
+"f": [
+"Lost in Translation@2003",
+"Perfect Days@2023",
+"Tokyo Story@1953",
+"Akira@1988",
+"Paprika@2006",
+"Perfect Blue@1997",
+"Pulse@2001",
+"Your Name.@2016",
+"Sans soleil@1983",
+"Cure@1997"
+]
+},
+{
+"id": "pluie",
+"fam": "aes",
+"t": "Le cinéma sous la pluie",
+"d": "Des averses qui lavent, qui menacent, qui font danser : le temps qu'il fait comme émotion.",
+"f": [
+"Singin' in the Rain@1952",
+"Seven Samurai@1954",
+"Blade Runner@1982",
+"Rashomon@1950",
+"Se7en@1995",
+"Parasite@2019",
+"Les Parapluies de Cherbourg@1964",
+"Memories of Murder@2003",
+"Magnolia@1999"
+]
+},
+{
+"id": "encadre",
+"fam": "aes",
+"t": "Les films dont chaque plan pourrait être encadré",
+"d": "Lumière à la bougie, cadres au cordeau, couleurs peintes : le cinéma comme musée vivant.",
+"f": [
+"Barry Lyndon@1975",
+"Days of Heaven@1978",
+"In the Mood for Love@2000",
+"The Grand Budapest Hotel@2014",
+"Portrait de la jeune fille en feu@2019",
+"The Assassin@2015",
+"Lawrence of Arabia@1962",
+"Ran@1985",
+"The Color of Pomegranates@1969",
+"Playtime@1967",
+"Blade Runner 2049@2017"
+]
+},
+{
+"id": "rouge",
+"fam": "aes",
+"t": "Le cinéma en rouge",
+"d": "Passion, danger, sang et velours : une couleur qui ne laisse jamais indifférent.",
+"f": [
+"Suspiria@1977",
+"Cries and Whispers@1972",
+"Trois couleurs : Rouge@1994",
+"In the Mood for Love@2000",
+"Raise the Red Lantern@1991",
+"Don't Look Now@1973",
+"The Red Shoes@1948",
+"2046@2004",
+"Deep Red@1975"
+]
+},
+{
+"id": "apparences",
+"fam": "psy",
+"t": "Les apparences trompeuses",
+"d": "Rien n'est ce qu'il semble : les familles, les couples, les maisons, les images.",
+"f": [
+"Parasite@2019",
+"Gone Girl@2014",
+"The Handmaiden@2016",
+"Les Diaboliques@1955",
+"The Prestige@2006",
+"Vertigo@1958",
+"Caché@2005",
+"Anatomie d'une chute@2023",
+"The Truman Show@1998",
+"Get Out@2017"
+]
+},
+{
+"id": "manipulation",
+"fam": "psy",
+"t": "La manipulation",
+"d": "Ceux qui tirent les fils, ceux qui les sentent trop tard.",
+"f": [
+"Gone Girl@2014",
+"The Handmaiden@2016",
+"Notorious@1946",
+"All About Eve@1950",
+"The Master@2012",
+"Network@1976",
+"Sweet Smell of Success@1957",
+"Dogtooth@2009",
+"Ex Machina@2014",
+"Oldboy@2003"
+]
+},
+{
+"id": "narrateurs",
+"fam": "psy",
+"t": "Les narrateurs peu fiables",
+"d": "Celui qui raconte n'est peut-être pas celui qu'il faut croire.",
+"f": [
+"Rashomon@1950",
+"Fight Club@1999",
+"Memento@2000",
+"Mulholland Drive@2001",
+"Perfect Blue@1997",
+"The Prestige@2006",
+"Burning@2018",
+"L'Année dernière à Marienbad@1961"
+]
+},
+{
+"id": "descente",
+"fam": "psy",
+"t": "La descente aux enfers",
+"d": "Une première mauvaise décision, puis toutes les autres.",
+"f": [
+"Requiem for a Dream@2000",
+"Taxi Driver@1976",
+"Black Swan@2010",
+"Uncut Gems@2019",
+"Breaking Bad@2008",
+"Scarface@1983",
+"Raging Bull@1980",
+"The Lighthouse@2019",
+"Trainspotting@1996",
+"Apocalypse Now@1979"
+]
+},
+{
+"id": "ambigus",
+"fam": "psy",
+"t": "Les personnages moralement ambigus",
+"d": "On les comprend. On les juge. On ne sait plus très bien.",
+"f": [
+"There Will Be Blood@2007",
+"The Sopranos@1999",
+"Better Call Saul@2015",
+"TÁR@2022",
+"A Separation@2011",
+"The Godfather@1972",
+"Le Samouraï@1967",
+"Un prophète@2009",
+"Unforgiven@1992"
+]
+},
+{
+"id": "familles",
+"fam": "psy",
+"t": "Les familles dysfonctionnelles",
+"d": "Les repas qui tournent mal, les héritages empoisonnés, les secrets qu'on garde trop bien.",
+"f": [
+"Festen@1998",
+"The Royal Tenenbaums@2001",
+"Succession@2018",
+"Hereditary@2018",
+"Fanny and Alexander@1982",
+"Shoplifters@2018",
+"Dogtooth@2009",
+"Cries and Whispers@1972",
+"Toni Erdmann@2016",
+"Sentimental Value@2025"
+]
+},
+{
+"id": "obsession",
+"fam": "psy",
+"t": "L'obsession",
+"d": "Une idée fixe, et tout le reste qui disparaît autour.",
+"f": [
+"Vertigo@1958",
+"Whiplash@2014",
+"Black Swan@2010",
+"Phantom Thread@2017",
+"Zodiac@2007",
+"The Conversation@1974",
+"Fitzcarraldo@1982",
+"Memories of Murder@2003",
+"There Will Be Blood@2007",
+"Synecdoche, New York@2008"
+]
+},
+{
+"id": "revoir",
+"fam": "psy",
+"t": "Les films qui changent au deuxième visionnage",
+"d": "La seconde fois, vous voyez enfin ce qui était là depuis le début.",
+"f": [
+"Mulholland Drive@2001",
+"Memento@2000",
+"The Prestige@2006",
+"Fight Club@1999",
+"Primer@2004",
+"Burning@2018",
+"Arrival@2016",
+"Eternal Sunshine of the Spotless Mind@2004",
+"Psycho@1960",
+"Inception@2010",
+"Persona@1966"
+]
+},
+{
+"id": "lynch",
+"fam": "cul",
+"t": "Entrer dans l'univers de David Lynch",
+"d": "Le rêve, le cauchemar, et une Amérique qui sourit trop. Commencez par l'émotion, finissez par l'énigme.",
+"n": "Amateur",
+"f": [
+"The Elephant Man@1980",
+"Blue Velvet@1986",
+"Twin Peaks@1990",
+"Mulholland Drive@2001",
+"Eraserhead@1977",
+"Twin Peaks: The Return@2017"
+]
+},
+{
+"id": "italien",
+"fam": "cul",
+"t": "Comprendre le cinéma italien",
+"d": "Du néoréalisme à la grande bellezza, en passant par le western : le cinéma le plus inventif d'Europe.",
+"n": "Débutant",
+"f": [
+"Rome, Open City@1945",
+"Bicycle Thieves@1948",
+"La Strada@1954",
+"La Dolce Vita@1960",
+"L'Avventura@1960",
+"8½@1963",
+"The Leopard@1963",
+"The Good, the Bad and the Ugly@1966",
+"The Conformist@1970",
+"Deep Red@1975",
+"Cinema Paradiso@1988",
+"The Great Beauty@2013"
+]
+},
+{
+"id": "montage",
+"fam": "cul",
+"t": "Les films qui ont révolutionné le montage",
+"d": "Le cinéma s'invente dans les coupes : douze films qui ont changé la façon d'assembler les images.",
+"n": "Connaisseur",
+"f": [
+"Battleship Potemkin@1925",
+"Man with a Movie Camera@1929",
+"Citizen Kane@1941",
+"À bout de souffle@1960",
+"La Jetée@1962",
+"Bonnie and Clyde@1967",
+"The Godfather@1972",
+"Apocalypse Now@1979",
+"Koyaanisqatsi@1982",
+"Run Lola Run@1998",
+"Memento@2000",
+"Mad Max: Fury Road@2015"
+]
+}
+]
+}

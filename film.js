@@ -1,97 +1,167 @@
-/* Contrechamp — fiche d'une œuvre : chaque section n'apparaît que si elle a du contenu */
+/* Contrechamp — fiche d'une œuvre. Premier écran : photographie, titre, repères, accroche, synopsis visible, émotions, actions.
+   Chaque section suivante n'apparaît que si elle a un contenu réel. */
 async function viewFilm(id) {
   let f = S.byId.get(id);
   if (!f) {
-    setView(`<div class="wrap pt"><h1 style="font-size:64px">Un instant…</h1><p class="mut"><span class="spin"></span> Recherche de cette œuvre.</p></div>`);
+    setView(`<div class="wrap pt"><h1 class="t-col">Un instant…</h1><p class="mut"><span class="ld"><i></i><i></i></span> Recherche de cette œuvre.</p></div>`);
     const m = id.match(/^(.*)-(\d{4})$/); const guess = (m ? m[1] : id).replace(/-/g, ' ');
     try { f = S.sample ? await ensureFilm(guess, m ? +m[2] : 0) : (m ? addFilm({ t: guess.replace(/\b\w/g, c => c.toUpperCase()), y: +m[2], g: ['dr'], src: 'stub' }) : null); } catch (e) { }
-    if (!f) { setView(`<div class="wrap pt"><h1 style="font-size:64px">Œuvre introuvable</h1><p class="mut">Essayez la recherche.</p><a class="btn" href="#explorer">Découvrir</a></div>`); return; }
+    if (!f) { setView(`<div class="wrap pt"><h1 class="t-col">Œuvre introuvable</h1><p class="mut">Essayez la recherche.</p><a class="btn" href="#explorer">Découvrir</a></div>`); return; }
     if (f.id !== id) { history.replaceState(null, '', '#film-' + f.id); current = 'film-' + f.id; }
   }
-  const si = seenInfo(f);
+  S.state.recent = [f.id, ...(S.state.recent || []).filter(x => x !== f.id)].slice(0, 24); saveState();
+  const si = seenInfo(f); const acc = accroche(f); const syn = synopsisOf(f); const rt = durOf(f);
+  const alt = titleOpts(f).slice(1); const why = whyFor(f); const warn = beforeYouStart(f);
   const enc = encodeURIComponent;
   const links = [['Letterboxd', `https://letterboxd.com/search/films/${enc(f.t)}/`], ['IMDb', `https://www.imdb.com/find/?q=${enc(f.t + (f.y ? ' ' + f.y : ''))}`], ['AlloCiné', `https://www.allocine.fr/rechercher/?q=${enc(f.fr || f.t)}`], ['JustWatch', `https://www.justwatch.com/fr/recherche?q=${enc(f.fr || f.t)}`]];
+  const pair = (S.jeux?.contrechamps || []).map(c => [refFilm(c.a), refFilm(c.b), c.t]).find(([a, b]) => a === f || b === f);
+  const unis = (window.UNIVERS.length ? window.UNIVERS : (buildUnivers(), window.UNIVERS)).filter(u => u.films.includes(f));
   const friends = (S.others || []).map(p => [p, p.map.get(f.id)]).filter(x => x[1]);
-  const alt = titleOpts(f).slice(1);
+  const sim = similar(f, 16);
   setView(`
-  <section class="hero" style="min-height:min(96vh,900px)">${heroBd(f)}<div class="hin">
-   <div>${genreLine(f)}
-    <h1>${tt(f)}</h1>
-    ${alt.length ? `<div class="mut sm" style="margin:-6px 0 14px">${alt.map(esc).join(' · ')} <span class="note">· touchez le titre pour le traduire</span></div>` : ''}
-    ${metaLine(f)}
-    <div id="fRate" style="margin-top:14px"></div>
-    <p class="lead" id="fLead" hidden></p>
-    <div class="acts" style="margin-top:22px">
-     <button class="btn" id="fTr" hidden>${PLAY} Bande-annonce</button>
-     ${S.me?.map.has(f.id) ? `<span class="pill on">Vu sur Letterboxd${si.r ? ' · ' + stars(si.r) : ''}${si.liked ? ' · ♥' : ''}</span>` : `<button class="btn gl" id="fSeen">${S.state.seen[f.id] ? '✓ Vu' : 'J\'ai vu'}</button>`}
-     ${S.me?.wlset.has(f.id) ? '<span class="pill">Dans votre watchlist</span>' : `<button class="btn gl" id="fWl">${S.state.wl[f.id] ? '✓ À voir' : PLUS + ' À voir'}</button>`}
-     <a class="btn gl ai-only" href="#critique" id="fAsk">Le Critique</a>
+  <section class="hero" style="min-height:min(100vh,940px)">${heroBd(f)}<div class="hin">
+   <div class="stg">
+    ${genreLine(f)}
+    <h1 class="t-film" style="--fit:${fitTitle(title(f))};margin-top:14px">${tt(f)}</h1>
+    ${alt.length ? `<div class="mut sm" style="margin-top:10px">${alt.map(esc).join(' · ')} <span class="dim">· touchez le titre pour le traduire</span></div>` : ''}
+    <div class="t-meta seps" style="margin-top:16px"><span><b>${esc(f.y)}</b></span>${f.d.length ? `<span>${f.k === 's' ? 'Création' : 'Réalisation'} <b>${f.d.slice(0, 2).map(d => `<a href="#personne-${slug(d)}" style="text-decoration:none">${esc(d)}</a>`).join(', ')}</b></span>` : ''}<span id="fRt">${rt ? '<b>' + rtLabel(rt) + '</b>' + (f.k === 's' ? ' / épisode' : '') : ''}</span>${f.co.length ? `<span>${esc(f.co.map(c => COUNTRIES[c] || c).slice(0, 2).join(', '))}</span>` : ''}</div>
+    <p class="t-acc" id="fAcc" style="margin:22px 0 12px;max-width:30ch" ${acc ? '' : 'hidden'}>${esc(acc)}</p>
+    <p class="t-syn" id="fSyn" ${syn ? '' : 'hidden'}>${esc(syn)}</p>
+    <div class="t-ann" id="fSynSrc"></div>
+    ${f.m ? `<div class="moods">${moodsOf(f, 4).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
+    <div class="acts">
+     ${window.CC_SITE ? `<button class="btn" id="fTr">${PLAY} Bande-annonce</button>` : ''}
+     <button class="btn ${window.CC_SITE ? 'ghost' : ''}" id="fWl" aria-pressed="${si.wl}">${si.wl ? '✓ Dans ma liste' : PLUS + ' Ma liste'}</button>
+     ${S.me?.map.has(f.id) ? `<span class="tag" style="min-height:44px;padding:0 16px">Vu sur Letterboxd${si.r ? ' · ' + stars(si.r) : ''}${si.liked ? ' · ♥' : ''}</span>` : `<button class="btn ghost" id="fSeen" aria-pressed="${!!S.state.seen[f.id]}">${S.state.seen[f.id] ? '✓ Déjà vu' : 'Déjà vu'}</button>`}
+     <a class="btn ghost" href="#where-anchor" id="fWhereBtn">Où le regarder</a>
     </div>
-    <div class="chips" style="margin-top:18px">${links.map(([n, u]) => `<a class="chip" href="${u}" target="_blank" rel="noopener" style="min-height:34px;font-size:13px">${n} ↗</a>`).join('')}</div>
+    <div id="fProvMini" style="margin-top:14px"></div>
    </div>
-   <div class="fposter" id="fPoWrap"><div class="po" id="fPo">${posterHTML(f, 1)}</div></div>
+   <a class="fposter" href="#where-anchor" tabindex="-1" aria-hidden="true"><div class="po" id="fPo" style="view-transition-name:poster">${posterHTML(f, 1)}</div></a>
   </div></section>
   <div class="wrap">
-   <section class="sec" id="notesS" hidden><div class="sech"><div><div class="lab" id="nDate">Notes</div><h2>Ce qu'on en pense</h2></div></div><div class="notes" id="notes"></div><div class="srcs" id="nSrc"></div></section>
-   <section class="sec" id="whereS" hidden><div class="sech"><div><div class="lab" id="wDate">En France</div><h2>Où le regarder</h2></div><a class="btn gl sm" href="${links[3][1]}" target="_blank" rel="noopener">JustWatch ↗</a></div><div class="prov" id="where"></div><p class="mut sm" id="wSubs" hidden></p></section>
-   <section class="sec" id="castS" hidden><div class="sech"><div><div class="lab">Devant et derrière la caméra</div><h2>Distribution</h2></div></div><div class="cast" id="cast"></div></section>
-   <section class="sec two" id="whyS" hidden><div id="edito"></div><div><div id="persoW" class="ai-only" hidden><div class="lab" style="margin-bottom:10px">Pour vous</div><div id="perso" class="glass panel"></div></div>
-     ${friends.length ? `<div style="margin-top:22px"><div class="lab" style="margin-bottom:10px">Vos amis</div><div class="friends">${friends.map(([p, x]) => `<span class="pill">${esc(p.name)} · ${x.r ? stars(x.r) : 'vu'}${x.l ? ' ♥' : ''}</span>`).join('')}</div></div>` : ''}
-     <div id="savoir"></div></div></section>
-   <div id="more"></div>
-  </div>`, daFilm(f));
+   ${why.length || warn ? `<section class="sec split rv">${why.length ? `<div class="panel"><div class="t-meta" style="margin-bottom:12px">Pourquoi ce film pourrait vous plaire</div><ul class="why">${why.map(w => `<li>${esc(w)}</li>`).join('')}</ul></div>` : ''}${warn ? `<div class="panel"><div class="t-meta" style="margin-bottom:12px">À savoir avant de commencer</div><p style="margin:0">${esc(warn)}</p></div>` : ''}</section>` : ''}
+   ${f.m ? `<section class="sec rv split"><div>${secH('L\'expérience', 'Profil émotionnel')}<div class="dims">${DIMS.map((n, i) => `<div class="dim"><span>${n}</span><span class="bar" role="img" aria-label="${n} : ${['nulle', 'faible', 'marquée', 'très forte'][f.m.d[i]]}">${[1, 2, 3].map(k => `<i class="${f.m.d[i] >= k ? 'on' : ''}"></i>`).join('')}</span></div>`).join('')}</div></div>
+     <div style="padding-top:clamp(0px,4vw,58px)"><div class="t-meta" style="margin:0 0 12px">Indications pratiques</div><div class="chips">${practical(f).map(x => `<span class="tag" style="padding:8px 14px;font-size:14px">${esc(x)}</span>`).join('')}</div>
+     ${f.m.mo.length ? `<div class="t-meta" style="margin:22px 0 12px">Ambiances</div><div class="chips">${f.m.mo.map(k => `<span class="tag">${esc(MOODS[k])}</span>`).join('')}</div>` : ''}
+     <p class="t-ann" style="margin-top:22px">Évaluation éditoriale Contrechamp (échelle de 0 à 3), et non une donnée communautaire.</p></div></section>` : ''}
+   <span id="where-anchor"></span>
+   <section class="sec rv" id="whereS" hidden>${secH('<span id="wDate">En France</span>', 'Où le regarder', '', `<a class="btn ghost sm" href="${links[3][1]}" target="_blank" rel="noopener">JustWatch ↗</a>`)}<div class="prov" id="where"></div><p class="mut sm" id="wSubs" hidden></p></section>
+   <section class="sec rv" id="notesS" hidden>${secH('<span id="nDate">Notes</span>', 'Notes et critiques')}<div class="notes" id="notes"></div><div class="srcs" id="nSrc"></div></section>
+   <section class="sec rv" id="ediS" hidden><div class="split"><div id="edito"></div><div id="perso"></div></div></section>
+   <section class="sec rv" id="castS">${secH('Devant et derrière la caméra', 'Distribution')}<div class="cast" id="cast">${[...f.d.map(n => ({ n, role: f.k === 's' ? 'Création' : 'Réalisation' })), ...f.c.map(n => ({ n }))].map(castItem).join('')}</div></section>
+   <section class="sec rv">${secH('Couleurs, lieux, lumière', 'Univers visuel')}<div class="split"><div><div class="swatches" aria-label="Palette du film">${['deep', 'surf', 'dom', 'sec', 'acc', 'light'].map(k => `<i style="background:${palOf(f)[k]}"></i>`).join('')}</div><p class="t-ann" style="margin-top:8px">${PAL_ED[f.id] ? 'Palette éditoriale.' : (ls.get('pals', {})[f.id] ? 'Palette extraite des photographies du film.' : 'Palette dérivée de la couleur clé du film.')}</p>
+     ${f.m?.ae.length ? `<div class="chips" style="margin-top:16px">${f.m.ae.map(a => `<button class="chip" data-ae="${a}">${esc(AES[a])}</button>`).join('')}</div>` : ''}
+     ${unis.length ? `<div class="t-meta" style="margin:22px 0 10px">Présent dans les Univers</div><div class="chips">${unis.map(u => `<a class="chip" href="#univers-${esc(u.id)}">${esc(u.t)}</a>`).join('')}</div>` : ''}</div>
+     <div class="gallery" id="gal" hidden></div></div></section>
+   <section class="sec rv" id="prodS" hidden>${secH('Source : TMDB', 'Production')}<div class="facts" id="prod"></div></section>
+   <section class="sec rv ai-only" id="anecS">${secH('Recherchées sur le web, avec leurs sources', 'Anecdotes vérifiées')}<div id="anec"><button class="btn ghost" id="anecGo">Chercher des anecdotes sourcées</button><p class="t-ann" style="margin-top:8px">La recherche est faite par l'IA (fournisseur Anthropic) ; seules les anecdotes accompagnées d'une source sont affichées.</p></div></section>
+   ${sim.length ? `<section class="sec rv">${secH('Même profil, mêmes ambiances', 'Films similaires', '', `<a class="btn ghost sm" href="#comme-${esc(f.id)}">Tout voir</a>`)}${rowOf(sim)}</section>` : ''}
+   <div id="tmdbReco"></div>
+   ${pair ? (() => { const o = pair[0] === f ? pair[1] : pair[0]; return `<section class="sec rv">${secH('Le Contrechamp', 'Regarder ' + esc(title(f)) + ' avec ' + esc(title(o)))}<div class="pairs"><a href="#film-${esc(f.id)}">${backHTML(f)}<span>${esc(title(f))}</span></a><a href="#film-${esc(o.id)}" data-pv="${esc(o.id)}">${backHTML(o)}<span>${esc(title(o))}</span></a></div><p class="t-acc" style="margin-top:18px;max-width:44ch">${esc(pair[2])}</p></section>`; })() : `<section class="sec rv ai-only" id="pairS">${secH('Le Contrechamp', 'Le film qui lui répond')}<div id="pairOut"><button class="btn ghost" id="pairGo">Proposer un Contrechamp</button><p class="t-ann" style="margin-top:8px">Proposition générée par l'IA, à partir d'une œuvre réelle.</p></div></section>`}
+   ${friends.length ? `<section class="sec rv">${secH('Vos amis', 'Ils l\'ont vu')}<div class="chips">${friends.map(([p, x]) => `<span class="tag">${esc(p.name)} · ${x.r ? stars(x.r) : 'vu'}${x.l ? ' ♥' : ''}</span>`).join('')}</div></section>` : ''}
+   <section class="sec rv ai-only">${secH('Réservé à ceux qui l\'ont vu', 'Après le générique')}<div class="spoil panel" style="min-height:180px"><div class="veil" id="afterV"><div><p style="margin:0 0 12px">Cette partie révèle l'intrigue et la fin.</p><button class="btn" id="afterGo">Afficher l'analyse</button></div></div><div class="prose" id="after" style="padding:6px"><p class="mut">…</p></div></div></section>
+   <section class="sec"><div class="chips">${links.map(([n, u]) => `<a class="chip" href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div></section>
+  </div>`, f);
 
-  tilt3d($('#fPoWrap'), $('#fPo'), 14);
-  const sb = $('#fSeen'); if (sb) sb.onclick = () => { S.state.seen[f.id] ? delete S.state.seen[f.id] : (S.state.seen[f.id] = 1); saveState(); sb.textContent = S.state.seen[f.id] ? '✓ Vu' : 'J\'ai vu'; };
-  const wb = $('#fWl'); if (wb) wb.onclick = () => { S.state.wl[f.id] ? delete S.state.wl[f.id] : (S.state.wl[f.id] = 1); saveState(); wb.innerHTML = S.state.wl[f.id] ? '✓ À voir' : PLUS + ' À voir'; };
-  $('#fAsk').onclick = () => { pendingAsk = `Parle-moi de ${f.t} (${f.y}) : ce qui le rend important, ce que je dois regarder, et ce que je devrais voir ensuite.`; };
-  if (S.me && S.sample) { $('#persoW').hidden = false; $('#whyS').hidden = false; renderPerso(f); }
-  if (friends.length) $('#whyS').hidden = false;
+  upgradeBack(f);
+  $('#fWl').onclick = () => { const on = toggleWL(f.id); $('#fWl').innerHTML = on ? '✓ Dans ma liste' : PLUS + ' Ma liste'; $('#fWl').setAttribute('aria-pressed', on); toast(on ? 'Ajouté à votre liste' : 'Retiré de votre liste'); };
+  const sb = $('#fSeen'); if (sb) sb.onclick = () => { const on = toggleSeen(f.id); sb.textContent = on ? '✓ Déjà vu' : 'Déjà vu'; sb.setAttribute('aria-pressed', on); };
+  $('#fWhereBtn').onclick = e => { e.preventDefault(); const w = $('#whereS'); (w.hidden ? $('#where-anchor') : w).scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' }); if (w.hidden) toast('Recherche des plateformes en cours…'); };
+  $('#fTr') && ($('#fTr').onclick = () => playTrailer(f));
+  $$('[data-ae]').forEach(b => b.onclick = () => { Object.assign(XF, { ae: b.dataset.ae }); location.hash = 'explorer'; });
+  $('#anecGo') && ($('#anecGo').onclick = () => genAnec(f));
+  $('#pairGo') && ($('#pairGo').onclick = () => genPair(f));
+  $('#afterGo') && ($('#afterGo').onclick = () => genAfter(f));
 
+  getLite(f).then(L => { if (current !== 'film-' + f.id || !L) return; fillHeroSyn(f, L); gallery(L.backdrops); if (L.cast?.length) $('#cast').innerHTML = castMerge(f, L.cast); });
   const fiche = await getFiche(f.id) || {};
   if (current !== 'film-' + f.id) return;
   if (fiche.live) { renderLive(f, fiche.live); if (window.CC_SITE) renderSite(f, fiche.live); }
   if (fiche.edito) renderEdito(f, fiche.edito); else genEdito(f);
-  const fresh = fiche.live && (Date.now() - new Date(fiche.live.at || 0).getTime()) < 7 * 864e5 && (!window.CC_SITE || fiche.live.v === 2);
+  if (fiche.anec) renderAnec(fiche.anec); if (fiche.pair) renderPair(fiche.pair);
+  if (!synopsisOf(f) && !window.CC_SITE) fillSynopsis(f, $('#fSyn'), $('#fRt')).then(() => { if (S.fiches.get(f.id)?.synSrc === 'ia') $('#fSynSrc').textContent = 'Synopsis rédigé par l\'IA de Contrechamp.'; });
+  const fresh = fiche.live && (Date.now() - new Date(fiche.live.at || 0).getTime()) < 7 * 864e5 && (!window.CC_SITE || fiche.live.v === 3);
   if (!fresh) genLive(f, !!fiche.live);
+  if (S.me && S.sample) renderPerso(f);
+}
+function castItem(x) { return `<a href="#personne-${slug(x.n)}"><div class="ph">${safeUrl(x.photo) ? `<img src="${esc(x.photo)}" alt="${esc(x.n)}" loading="lazy">` : esc((x.n || '?')[0])}</div><b>${esc(x.n)}</b><small>${esc(x.role || '')}</small></a>`; }
+function castMerge(f, cast, dirs) { const D = (dirs?.length ? dirs : f.d.map(n => ({ n }))).map(x => ({ ...x, role: f.k === 's' ? 'Création' : 'Réalisation' })); return [...D, ...cast].map(castItem).join(''); }
+function gallery(L) { const g = $('#gal'); if (!g || !L?.length) return; const im = L.slice(1, 6); if (im.length < 3) return; g.hidden = false; g.innerHTML = im.map(u => `<img src="${esc(u)}" alt="" loading="lazy">`).join(''); }
+function fillHeroSyn(f, L) {
+  if (L.resume) { const s = $('#fSyn'); if (s) { s.textContent = L.resume; s.hidden = false; $('#fSynSrc').textContent = 'Synopsis : TMDB.'; } }
+  if (L.duree && $('#fRt') && !$('#fRt').textContent) $('#fRt').innerHTML = '<b>' + rtLabel(L.duree) + '</b>' + (f.k === 's' ? ' / épisode' : '');
+  if (L.backdrops?.[0] && S.daFilm === f.id) extractPal(f, L.backdrops[0]);
 }
 
-/* ---------- texte du Critique ---------- */
+/* ---------- le regard du Critique (IA, si disponible) ---------- */
 async function genEdito(f) {
   const el = $('#edito'); if (!el || !S.sample) return;
-  $('#whyS').hidden = false; el.innerHTML = '<div class="lab">Pourquoi le voir</div><div class="skel" style="height:40px;width:80%;margin-top:14px"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div>';
+  $('#ediS').hidden = false; el.innerHTML = '<div class="t-meta">Le regard du Critique</div><div class="skel" style="height:40px;width:80%;margin-top:14px"></div><div class="skel"></div><div class="skel" style="width:70%"></div>';
   try {
-    const v = await askJSON(`${CRITIC}\n\nÉcris la fiche de l'œuvre suivante pour donner furieusement envie de la voir, sans divulgâcher : ${f.t} (${f.y})${f.fr ? ', titre français ' + f.fr : ''}${f.d.length ? ', de ' + f.d.join(' et ') : ''}${f.c.length ? ', avec ' + f.c.join(', ') : ''}. Type : ${KINDS[f.k]}.\nRéponds en JSON : {"accroche": une phrase-choc de 20 mots max, "resume": 2 paragraphes de synopsis vivant et sans spoiler, "raisons": [4 raisons précises de le regarder, chacune {"t": titre court, "d": 1-2 phrases concrètes}], "contexte": 1 paragraphe sur sa place dans l'histoire du cinéma, "savoir": [3 anecdotes vérifiables], "avertissement": contenus sensibles en une phrase, ou "", "duree": durée en minutes (nombre) ou pour une série "N saisons", "langue": langue(s) originale(s), "proches": [6 œuvres proches, {"t": titre international, "y": année}], "ensuite": [4 œuvres pour aller plus loin, plus exigeantes ou méconnues, {"t","y"}]}`);
-    const ed = { accroche: String(v.accroche || ''), resume: String(v.resume || ''), raisons: (v.raisons || []).slice(0, 6).map(r => ({ t: String(r.t || ''), d: String(r.d || '') })), contexte: String(v.contexte || ''), savoir: (v.savoir || []).slice(0, 5).map(String), avertissement: String(v.avertissement || ''), duree: String(v.duree || ''), langue: String(v.langue || ''), proches: (v.proches || []).slice(0, 8).map(x => ({ t: String(x.t || ''), y: parseInt(x.y) || 0 })), ensuite: (v.ensuite || []).slice(0, 6).map(x => ({ t: String(x.t || ''), y: parseInt(x.y) || 0 })), at: today() };
-    await putFiche(f.id, { edito: ed });
+    const v = await askJSON(`${CRITIC}\n\nÉcris la fiche de l'œuvre suivante pour donner envie de la voir, sans rien divulgâcher : ${f.t} (${f.y})${f.fr ? ', titre français ' + f.fr : ''}${f.d.length ? ', de ' + f.d.join(' et ') : ''}${f.c.length ? ', avec ' + f.c.join(', ') : ''}. Type : ${KINDS[f.k]}. Si tu ne connais pas précisément cette œuvre, laisse les champs vides plutôt que d'inventer.\nRéponds en JSON : {"accroche": une question, une situation ou un dilemme en une phrase de 20 mots max (pas une citation), "synopsis": 3 à 5 phrases, situation de départ seulement, "raisons": [3 raisons précises de le regarder, chacune {"t": titre court, "d": 1 phrase concrète}], "contexte": 1 paragraphe sur sa place dans l'histoire du cinéma}`);
+    const ed = { accroche: String(v.accroche || '').slice(0, 220), synopsis: String(v.synopsis || '').slice(0, 1200), raisons: (v.raisons || []).slice(0, 4).map(r => ({ t: String(r.t || ''), d: String(r.d || '') })), contexte: String(v.contexte || ''), at: today() };
+    await putFiche(f.id, { edito: ed, ...(ed.accroche && !ACC.has(f.id) ? { accroche: ed.accroche } : {}), ...(ed.synopsis && !S.fiches.get(f.id)?.synopsis ? { synopsis: ed.synopsis, synSrc: 'ia' } : {}) });
     if (current === 'film-' + f.id) renderEdito(f, ed);
-  } catch (e) { el.innerHTML = `<div class="lab">Pourquoi le voir</div><p class="mut">${esc(aiMsg(e))}</p><button class="btn sm" id="eTry">Réessayer</button>`; $('#eTry').onclick = () => genEdito(f); }
+  } catch (e) { el.innerHTML = `<div class="t-meta">Le regard du Critique</div><p class="mut">${esc(aiMsg(e))}</p><button class="btn sm" id="eTry">Réessayer</button>`; $('#eTry').onclick = () => genEdito(f); }
 }
-function filmsFrom(L) { return L.filter(x => x.t && x.y).map(x => findFilm(x.t, x.y) || addFilm({ t: x.t, y: x.y, g: ['dr'], src: 'stub' })); }
 function renderEdito(f, e) {
-  const el = $('#edito'); if (!el) return; $('#whyS').hidden = false;
-  if (e.accroche) { const l = $('#fLead'); l.hidden = false; l.innerHTML = `<span class="serif" style="font-size:1.45em;line-height:1.2">${esc(e.accroche)}</span>`; }
-  el.innerHTML = `<div class="lab" style="margin-bottom:12px">Pourquoi le voir</div><div class="prose" style="font-size:17px">${md(e.resume)}</div>
-   <ul class="reasons">${e.raisons.map(r => `<li class="glass"><b>${esc(r.t)}</b><span class="mut">${esc(r.d)}</span></li>`).join('')}</ul>
-   ${e.contexte ? `<div class="lab" style="margin:28px 0 10px">Dans l'histoire</div><div class="prose">${md(e.contexte)}</div>` : ''}
-   <p class="note">Texte du Critique, ${esc(frDate(e.at))}${e.avertissement ? ' · ⚠ ' + esc(e.avertissement) : ''}</p>`;
-  if (e.savoir?.length) $('#savoir').innerHTML = `<div class="lab" style="margin:22px 0 10px">À savoir</div><div style="display:grid;gap:10px">${e.savoir.map(s => `<div class="glass panel" style="padding:16px 18px;font-size:15px">${esc(s)}</div>`).join('')}</div>`;
-  const more = $('#more'); if (!more) return;
-  const P = filmsFrom(e.proches || []), N = filmsFrom(e.ensuite || []);
-  more.innerHTML = `${P.length ? `<section class="sec"><div class="sech"><div><div class="lab">Même veine</div><h2>Si vous aimez</h2></div></div>${rowOf(P)}</section>` : ''}${N.length ? `<section class="sec"><div class="sech"><div><div class="lab">Le chemin du connaisseur</div><h2>Pour aller plus loin</h2></div></div>${rowOf(N)}</section>` : ''}`;
+  const el = $('#edito'); if (!el) return;
+  if (!e.raisons?.length && !e.contexte) return; $('#ediS').hidden = false;
+  if (!ACC.has(f.id) && e.accroche && $('#fAcc')?.hidden) { const a = $('#fAcc'); a.textContent = e.accroche; a.hidden = false; a.insertAdjacentHTML('afterend', '<div class="t-ann" style="margin:-6px 0 10px">Accroche proposée par l\'IA.</div>'); }
+  if (e.synopsis && $('#fSyn')?.hidden) { $('#fSyn').textContent = e.synopsis; $('#fSyn').hidden = false; $('#fSynSrc').textContent = 'Synopsis rédigé par l\'IA de Contrechamp.'; }
+  el.innerHTML = `<div class="t-meta" style="margin-bottom:12px">Le regard du Critique</div>${e.raisons.length ? `<ul class="why" style="gap:14px">${e.raisons.map(r => `<li><b>${esc(r.t)}</b><br><span class="mut">${esc(r.d)}</span></li>`).join('')}</ul>` : ''}${e.contexte ? `<div class="t-meta" style="margin:24px 0 8px">Dans l'histoire</div><div class="prose">${md(e.contexte)}</div>` : ''}<p class="t-ann">Texte généré par l'IA (Le Critique), ${esc(frDate(e.at))}.</p>`;
+}
+async function renderPerso(f) {
+  const el = $('#perso'); if (!el) return; $('#ediS').hidden = false;
+  const si = seenInfo(f); const k = 'perso:' + f.id + ':' + S.me.n; const c = ls.get(k, null);
+  if (c) { el.innerHTML = `<div class="t-meta" style="margin-bottom:12px">Pour vous</div><div class="crit prose">${md(c)}${citedRow(c)}</div>`; return; }
+  el.innerHTML = `<div class="t-meta" style="margin-bottom:12px">Pour vous</div><div class="crit"><p class="mut" style="margin:0 0 12px">${si.seen ? 'Ce que ce film dit de vos goûts.' : 'Le Critique compare avec vos notes Letterboxd.'}</p><button class="btn sm" id="pGo">${si.seen ? 'Analyser' : 'Est-ce un film pour moi ?'}</button><p class="t-ann" style="margin-top:8px">Un résumé de vos notes est envoyé au fournisseur IA (Anthropic).</p></div>`;
+  $('#pGo').onclick = async () => {
+    const box = el.querySelector('.crit'); box.innerHTML = '<p class="mut"><span class="ld"><i></i><i></i></span> Le Critique compare avec vos goûts…</p>';
+    try { const { text } = await ask(`${CRITIC}\n\n${profileDigest(S.me, 30)}\n\nŒuvre : ${f.t} (${f.y}) de ${f.d.join(', ')}.${si.seen ? ` Cette personne l'a vue${si.r ? ' et notée ' + si.r + '/5' : ''}. En 1 paragraphe, dis ce que cela révèle de ses goûts, puis conseille 2 œuvres à voir ensuite avec [[Titre|année]].` : ` En 1 paragraphe, dis franchement si elle va l'aimer et pourquoi, en citant ses propres films (avec [[Titre|année]]).`}`, { onText: ({ text }) => { box.innerHTML = md(text); } }); ls.set(k, text); box.classList.add('prose'); box.innerHTML = md(text) + citedRow(text); }
+    catch (e) { box.innerHTML = `<p class="mut">${esc(aiMsg(e))}</p>`; }
+  };
+}
+/* Anecdotes : uniquement celles qui ont une source consultable */
+async function genAnec(f) {
+  const el = $('#anec'); el.innerHTML = '<p class="mut"><span class="ld"><i></i><i></i></span> Recherche d\'anecdotes sourcées…</p>';
+  try {
+    const v = await askJSON(`Cherche sur le web 3 à 5 anecdotes de tournage ou de production vérifiables sur « ${f.t} » (${f.y}${f.d[0] ? ', ' + f.d[0] : ''}). Pour chacune, donne l'URL précise de la page qui l'atteste. Pas de spoiler. N'inclus aucune anecdote sans source. JSON : {"anec": [{"t": anecdote en français en 1 ou 2 phrases, "src": titre de la page, "u": url}]}`, { webSearch: true });
+    const A = (v?.anec || []).filter(a => a && a.t && safeUrl(a.u)).slice(0, 5).map(a => ({ t: String(a.t).slice(0, 400), src: String(a.src || a.u).slice(0, 90), u: a.u })); const val = { at: today(), list: A };
+    await putFiche(f.id, { anec: val }); if (current === 'film-' + f.id) renderAnec(val);
+  } catch (e) { el.innerHTML = `<p class="mut">${esc(aiMsg(e))}</p>`; }
+}
+function renderAnec(a) { const el = $('#anec'); if (!el) return; el.innerHTML = a.list.length ? `<div style="display:grid;gap:10px">${a.list.map(x => `<div class="panel" style="padding:16px 18px"><p style="margin:0 0 6px">${esc(x.t)}</p><a class="t-ann" href="${esc(x.u)}" target="_blank" rel="noopener">${esc(x.src)} ↗</a></div>`).join('')}</div><p class="t-ann" style="margin-top:10px">Relevées par recherche web le ${esc(frDate(a.at))}.</p>` : '<p class="mut">Aucune anecdote suffisamment sourcée n\'a été trouvée.</p>'; }
+async function genPair(f) {
+  const el = $('#pairOut'); el.innerHTML = '<p class="mut"><span class="ld"><i></i><i></i></span> Le Critique cherche le film qui lui répond…</p>';
+  try {
+    const v = await askJSON(`${CRITIC}\n\nPropose « le Contrechamp » de ${f.t} (${f.y}) : une œuvre réelle, d'un autre cinéaste, qui lui répond (même thème vu autrement, influence, opposition). JSON : {"t": titre international, "y": année, "txt": 1 à 2 phrases qui expliquent le dialogue entre les deux, sans spoiler}`);
+    const o = v?.t ? await ensureFilm(String(v.t), +v.y || 0) : null; if (!o || o === f) throw { code: 'invalid_json' };
+    const val = { id: o.id, txt: String(v.txt || '').slice(0, 400) }; await putFiche(f.id, { pair: val }); if (current === 'film-' + f.id) renderPair(val);
+  } catch (e) { el.innerHTML = `<p class="mut">${esc(aiMsg(e))}</p>`; }
+}
+function renderPair(p) { const el = $('#pairOut'); const o = S.byId.get(p.id); const f = S.byId.get(current.slice(5)); if (!el || !o || !f) return; el.innerHTML = `<div class="pairs"><a href="#film-${esc(f.id)}">${backHTML(f)}<span>${esc(title(f))}</span></a><a href="#film-${esc(o.id)}">${backHTML(o)}<span>${esc(title(o))}</span></a></div><p class="t-acc" style="margin-top:18px;max-width:44ch">${esc(p.txt)}</p><p class="t-ann">Proposition de l'IA.</p>`; }
+async function genAfter(f) {
+  $('#afterV').remove(); const el = $('#after'); const c = (await getFiche(f.id))?.after;
+  if (c) { el.innerHTML = md(c) + '<p class="t-ann">Analyse générée par l\'IA.</p>'; return; }
+  el.innerHTML = '<p class="mut"><span class="ld"><i></i><i></i></span> Le Critique rassemble ses pensées…</p>';
+  try { const { text } = await ask(`${CRITIC}\n\nLe spectateur vient de terminer ${f.t} (${f.y}) de ${f.d.join(', ')}. En 3 paragraphes, avec spoilers assumés : ce que signifie la fin, les détails qui prennent sens à la seconde vision, et une question à débattre. Si tu ne connais pas précisément l'œuvre, dis-le en une phrase.`, { onText: ({ text }) => el.innerHTML = md(text) }); putFiche(f.id, { after: text }); el.innerHTML = md(text) + '<p class="t-ann">Analyse générée par l\'IA.</p>'; }
+  catch (e) { el.innerHTML = `<p class="mut">${esc(aiMsg(e))}</p>`; }
 }
 
 /* ---------- notes et plateformes ---------- */
-const NOTES = [['imdb', 'IMDb', 10], ['rt', 'Rotten Tomatoes', 100], ['mc', 'Metacritic', 100], ['allo_presse', 'AlloCiné presse', 5], ['allo_spect', 'AlloCiné public', 5], ['lb', 'Letterboxd', 5]];
+const NOTES = [['imdb', 'IMDb', 10], ['rt', 'Rotten Tomatoes', 100], ['mc', 'Metacritic', 100], ['allo_presse', 'AlloCiné presse', 5], ['allo_spect', 'AlloCiné spectateurs', 5], ['lb', 'Letterboxd', 5]];
 async function genLive(f, quiet) { if (window.CC_SITE && window.siteFilm) return siteLive(f, quiet); return genLiveAI(f, quiet); }
 async function siteLive(f, quiet) {
   try {
     const d = await window.siteFilm(f);
     if (!d.tmdb && Object.values(d.notes || {}).every(v => v == null) && S.sample) return genLiveAI(f, quiet);
     const T = d.tmdb || {};
-    const live = { v: 2, notes: d.notes, abonnement: d.abonnement, gratuit: d.gratuit, location: d.location, salles: '', sources: (d.sources || []).filter(s => safeUrl(s.u)), at: d.at, poster: T.poster || null, backdrop: T.backdrop || null, duree: T.duree || null, saisons: T.saisons || null, resumeTmdb: T.resume || '', tagline: T.tagline || '', cast: T.cast || [], dirs: T.dirs || [], reco: T.reco || [], trailer: safeUrl(T.trailer) };
+    const live = { v: 3, notes: d.notes, abonnement: d.abonnement, gratuit: d.gratuit, location: d.location, salles: '', sources: (d.sources || []).filter(s => safeUrl(s.u)), at: d.at, poster: T.poster || null, backdrop: T.backdrop || null, backdrops: (T.backdrops || []).filter(safeUrl), duree: T.duree || null, saisons: T.saisons || null, resumeTmdb: T.resume || '', cast: T.cast || [], dirs: T.dirs || [], reco: T.reco || [], trailer: safeUrl(T.trailer), prod: T.prod || null };
     if (T.film) { const x = T.film; if (!f.d.length && live.dirs.length) f.d = live.dirs.map(z => z.n); if (!f.c.length && live.cast.length) f.c = live.cast.slice(0, 5).map(z => z.n); if (f.src !== 'base') { if (!f.fr && x.fr) f.fr = x.fr; if ((!f.g.length || (f.g.length === 1 && f.g[0] === 'dr')) && x.g?.length) f.g = x.g; if (!f.co.length && x.co?.length) f.co = x.co; if (f.src === 'stub') f.src = 'tmdb'; persistFilm(f); } }
     if (live.poster) setPoster(f.id, live.poster); if (live.backdrop) setBack(f.id, live.backdrop);
+    if (!LITE.has(f.id) && (live.resumeTmdb || live.backdrops.length)) LITE.set(f.id, { v: 2, resume: live.resumeTmdb, duree: live.duree || 0, backdrops: live.backdrops, cast: live.cast.slice(0, 8), trailer: live.trailer });
     await putFiche(f.id, { live });
     if (current === 'film-' + f.id) { renderLive(f, live); renderSite(f, live); }
   } catch (e) { if (S.sample) return genLiveAI(f, quiet); }
@@ -102,61 +172,47 @@ async function genLiveAI(f, quiet) {
     const v = await askJSON(`Cherche sur le web, pour l'œuvre « ${f.t} » (${f.y})${f.fr ? ', titre français « ' + f.fr + ' »' : ''}${f.d[0] ? ', de ' + f.d[0] : ''} :\n1. ses notes actuelles : IMDb (sur 10), Rotten Tomatoes (Tomatometer en %), Metacritic (Metascore sur 100), AlloCiné presse (sur 5), AlloCiné spectateurs (sur 5), moyenne Letterboxd (sur 5) ;\n2. où la regarder en France aujourd'hui : abonnements SVOD, gratuit, location ou achat numérique, et si elle est en salles.\nNe donne que ce que tu as trouvé ; mets null quand tu ne sais pas.\nRéponds uniquement en JSON : {"notes": {"imdb": nombre|null, "rt": nombre|null, "mc": nombre|null, "allo_presse": nombre|null, "allo_spect": nombre|null, "lb": nombre|null}, "abonnement": [noms], "gratuit": [noms], "location": [noms], "salles": phrase courte ou "", "sources": [{"t": titre de la page, "u": url}]}`, { webSearch: true });
     const num = x => (x === null || x === undefined || x === '' || isNaN(parseFloat(String(x).replace(',', '.')))) ? null : parseFloat(String(x).replace(',', '.'));
     const arr = x => (Array.isArray(x) ? x : []).map(s => String(s).slice(0, 40)).filter(Boolean).slice(0, 10).map(n => ({ n }));
-    const live = { notes: Object.fromEntries(NOTES.map(([k]) => [k, num(v.notes?.[k])])), abonnement: arr(v.abonnement), gratuit: arr(v.gratuit), location: arr(v.location), salles: String(v.salles || '').slice(0, 200), sources: (v.sources || []).filter(s => safeUrl(s?.u)).slice(0, 8).map(s => ({ t: String(s.t || s.u).slice(0, 90), u: s.u })), at: new Date().toISOString() };
+    const sources = (v.sources || []).filter(s => safeUrl(s?.u)).slice(0, 8).map(s => ({ t: String(s.t || s.u).slice(0, 90), u: s.u }));
+    const live = { notes: sources.length ? Object.fromEntries(NOTES.map(([k]) => [k, num(v.notes?.[k])])) : {}, abonnement: sources.length ? arr(v.abonnement) : [], gratuit: sources.length ? arr(v.gratuit) : [], location: sources.length ? arr(v.location) : [], salles: String(v.salles || '').slice(0, 200), sources, at: new Date().toISOString(), web: true };
     await putFiche(f.id, { live });
     if (current === 'film-' + f.id) renderLive(f, live);
   } catch (e) { }
 }
-function ringSvg(p) { const C = 2 * Math.PI * 26; return `<svg viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgb(255 255 255/.12)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="#f2c14e" stroke-width="7" stroke-linecap="round" stroke-dasharray="${C}" stroke-dashoffset="${C * (1 - p / 100)}" transform="rotate(-90 32 32)"/><text x="32" y="39" text-anchor="middle" font-family="Anton" font-size="20" fill="#f4f1ea">${p}</text></svg>`; }
-const fmtN = (v, m) => m === 100 ? Math.round(v) + (m === 100 ? '' : '') : String(Math.round(v * 10) / 10).replace('.', ',');
-function provItem(p) { const o = typeof p === 'string' ? { n: p } : p; return safeUrl(o.logo) ? `<span class="plogo" data-n="${esc(o.n)}" title="${esc(o.n)}"><img src="${esc(o.logo)}" alt="${esc(o.n)}" loading="lazy"></span>` : `<span class="plogo txt glass">${esc(o.n)}</span>`; }
+const fmtN = (v, m) => m === 100 ? String(Math.round(v)) : String(Math.round(v * 10) / 10).replace('.', ',');
+function provItem(p) { const o = typeof p === 'string' ? { n: p } : p; return safeUrl(o.logo) ? `<span class="plogo" title="${esc(o.n)}"><img src="${esc(o.logo)}" alt="${esc(o.n)}" loading="lazy"></span>` : `<span class="plogo txt">${esc(o.n)}</span>`; }
 function renderLive(f, L) {
   const vals = NOTES.map(([k, n, m]) => [k, n, m, L.notes?.[k]]).filter(x => x[3] != null);
   const nS = $('#notesS'); if (!nS) return;
+  const when = frDate(String(L.at).slice(0, 10)) + (L.web ? ' par recherche web' : '');
   if (vals.length) {
-    nS.hidden = false;
-    const idx = Math.round(vals.reduce((a, x) => a + x[3] / x[2], 0) / vals.length * 100);
-    const me = seenInfo(f).r;
-    $('#notes').innerHTML = `<div class="score big glass">${ringSvg(idx)}<div><small>Indice Contrechamp</small><span class="mut sm">moyenne de ${plural(vals.length, 'source')}</span></div></div>${vals.map(([k, n, m, v]) => `<div class="score glass"><small>${esc(n)}</small><b>${fmtN(v, m)}${m === 100 ? '<span>' + (k === 'rt' ? '%' : '/100') + '</span>' : '<span>/' + m + '</span>'}</b></div>`).join('')}${me ? `<div class="score glass" style="border-color:var(--gold)"><small>Vous</small><b>${String(me).replace('.', ',')}<span>/5</span></b></div>` : ''}`;
-    $('#nDate').textContent = 'Relevé le ' + frDate(String(L.at).slice(0, 10));
+    nS.hidden = false; const me = seenInfo(f).r;
+    $('#notes').innerHTML = vals.map(([k, n, m, v]) => `<div class="score"><small>${esc(n)}</small><b>${fmtN(v, m)}<span>${m === 100 ? (k === 'rt' ? '%' : '/100') : '/' + m}</span></b></div>`).join('') + (me ? `<div class="score" style="background:color-mix(in srgb,var(--acc) 18%,transparent)"><small>Vous</small><b>${String(me).replace('.', ',')}<span>/5</span></b></div>` : '');
+    $('#nDate').textContent = 'Relevé le ' + when;
     $('#nSrc').innerHTML = L.sources?.length ? 'Sources : ' + L.sources.map(s => `<a href="${esc(s.u)}" target="_blank" rel="noopener">${esc(s.t)}</a>`).join(' · ') : '';
-    const imdb = L.notes?.imdb; if (imdb && $('#fRate')) $('#fRate').innerHTML = `<span class="rating">Note IMDb <b>${String(imdb).replace('.', ',')}</b>/ 10</span>`;
   } else nS.hidden = true;
   const groups = [['Abonnement', L.abonnement], ['Gratuit', L.gratuit], ['Location et achat', L.location]].filter(g => g[1]?.length);
   const wS = $('#whereS');
   if (groups.length || L.salles) {
     wS.hidden = false;
-    $('#where').innerHTML = groups.map(([t, a]) => `<div class="pgrp glass"><h3>${t}</h3><div class="plogos">${a.map(provItem).join('')}</div></div>`).join('') + (L.salles ? `<div class="pgrp glass"><h3>En salles</h3><p style="margin:0" class="sm">${esc(L.salles)}</p></div>` : '');
-    $('#wDate').textContent = 'En France · relevé le ' + frDate(String(L.at).slice(0, 10));
+    $('#where').innerHTML = groups.map(([t, a]) => `<div class="pgrp"><h3>${t}</h3><div class="plogos">${a.map(provItem).join('')}</div></div>`).join('') + (L.salles ? `<div class="pgrp"><h3>En salles</h3><p style="margin:0" class="sm">${esc(L.salles)}</p></div>` : '');
+    $('#wDate').textContent = 'En France · relevé le ' + when;
+    const mini = (L.abonnement?.length ? L.abonnement : L.gratuit || []).slice(0, 5);
+    if (mini.length && $('#fProvMini')) $('#fProvMini').innerHTML = `<div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap"><span class="t-meta">${L.abonnement?.length ? 'Inclus sur' : 'Gratuit sur'}</span><div class="plogos">${mini.map(provItem).join('')}</div></div>`;
     const ab = (L.abonnement || []).map(p => typeof p === 'string' ? p : p.n);
-    if (S.state.subs?.length && ab.length) { const ok = ab.some(a => S.state.subs.some(s => norm(s) === norm(a) || norm(a).includes(norm(s)))); const w = $('#wSubs'); w.hidden = false; w.innerHTML = ok ? '<b class="gold">Inclus dans un de vos abonnements.</b>' : 'Pas inclus dans vos abonnements.'; }
-  } else wS.hidden = true;
+    if (S.state.subs?.length && ab.length) { const ok = ab.some(a => S.state.subs.some(s => norm(s) === norm(a) || norm(a).includes(norm(s)))); const w = $('#wSubs'); w.hidden = false; w.innerHTML = ok ? '<b class="acc">Inclus dans un de vos abonnements.</b>' : 'Pas inclus dans vos abonnements.'; }
+  } else { wS.hidden = true; }
 }
-/* ---------- vrai site : image, distribution, bande-annonce, résumé, films proches ---------- */
 function renderSite(f, L) {
   if (L.poster) { const el = $('#fPo'); if (el && !el.querySelector('img')) el.innerHTML = imgTag(L.poster, title(f)); }
-  if (L.backdrop) $$(`[data-bd="${CSS.escape(f.id)}"]`).forEach(el => { if (!el.querySelector('img[src="' + L.backdrop + '"]')) { el.classList.remove('blur'); el.innerHTML = imgTag(L.backdrop, ''); } });
-  const people_ = [...(L.dirs || []).map(x => ({ ...x, role: f.k === 's' ? 'Création' : 'Réalisation' })), ...(L.cast || [])];
-  if (people_.length) { $('#castS').hidden = false; $('#cast').innerHTML = people_.map(x => `<a href="#personne-${slug(x.n)}"><div class="ph">${safeUrl(x.photo) ? `<img src="${esc(x.photo)}" alt="${esc(x.n)}" loading="lazy">` : esc((x.n || '?')[0])}</div><b>${esc(x.n)}</b><small>${esc(x.role || '')}</small></a>`).join(''); }
-  const tr = $('#fTr'); if (tr && L.trailer) { tr.hidden = false; tr.onclick = () => { const m = L.trailer.match(/[?&]v=([\w-]{6,})/); if (m) dialog(`<iframe src="https://www.youtube-nocookie.com/embed/${m[1]}?autoplay=1&rel=0" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen title="Bande-annonce"></iframe>`).classList.add('video'); else open(L.trailer, '_blank'); }; }
-  if (L.tagline && $('#fLead')?.hidden) { const l = $('#fLead'); l.hidden = false; l.innerHTML = `<span class="serif" style="font-size:1.45em">${esc(L.tagline)}</span>`; }
-  if (L.duree && !$('.hero .meta .dur')) $('.hero .meta')?.insertAdjacentHTML('beforeend', `<span class="dur">${f.k === 's' ? (L.saisons ? plural(L.saisons, 'saison') : '') : `${Math.floor(L.duree / 60)} h ${String(L.duree % 60).padStart(2, '0')}`}</span>`);
-  if (!S.sample) {
-    const ed = $('#edito'); if (ed && L.resumeTmdb) { $('#whyS').hidden = false; ed.innerHTML = `<div class="lab" style="margin-bottom:12px">Synopsis</div><div class="prose" style="font-size:18px"><p>${esc(L.resumeTmdb)}</p></div>`; }
-    const more = $('#more'); const R = (L.reco || []).filter(x => x.t && x.y).map(x => tmdbToFilm(x));
-    if (more && R.length) { more.innerHTML = `<section class="sec"><div class="sech"><div><div class="lab">D'après les spectateurs</div><h2>Si vous aimez</h2></div></div>${rowOf(R)}</section>`; R.forEach(x => x.src === 'tmdb' && persistFilm(x)); }
+  if (L.backdrop) $$(`[data-bd="${CSS.escape(f.id)}"]`).forEach(el => { if (!el.querySelector('img')) { el.classList.remove('soft'); el.innerHTML = imgTag(L.backdrop, ''); } });
+  if (L.cast?.length || L.dirs?.length) $('#cast').innerHTML = castMerge(f, L.cast || [], L.dirs);
+  if (L.backdrops?.length) gallery(L.backdrops);
+  if (L.resumeTmdb && $('#fSyn')?.hidden) fillHeroSyn(f, { resume: L.resumeTmdb, duree: L.duree });
+  if (L.duree && $('#fRt') && !$('#fRt').textContent) $('#fRt').innerHTML = f.k === 's' ? (L.saisons ? '<b>' + plural(L.saisons, 'saison') + '</b>' : '') : '<b>' + rtLabel(L.duree) + '</b>';
+  const P = L.prod; if (P && (P.studios?.length || P.sortie)) {
+    const fx = [P.sortie && ['Sortie', frDate(P.sortie)], P.studios?.length && ['Production', P.studios.join(', ')], P.langue && ['Langue originale', (new Intl.DisplayNames(['fr'], { type: 'language' }).of(P.langue) || P.langue)], P.budget && ['Budget', new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(P.budget)], P.recettes && ['Recettes mondiales', new Intl.NumberFormat('fr-FR', { style: 'currency', currency: 'USD', maximumFractionDigits: 0 }).format(P.recettes)], P.episodes && ['Épisodes', P.episodes]].filter(Boolean);
+    $('#prodS').hidden = false; $('#prod').innerHTML = fx.map(([k, v]) => `<div class="panel" style="padding:14px 18px"><small>${k}</small><b>${esc(v)}</b></div>`).join('');
   }
-}
-
-async function renderPerso(f) {
-  const el = $('#perso'); if (!el) return;
-  const si = seenInfo(f);
-  const k = 'perso:' + f.id + ':' + S.me.n; const c = ls.get(k, null);
-  if (c) { el.innerHTML = md(c) + citedRow(c); return; }
-  el.innerHTML = `<p style="margin:0 0 12px" class="mut">${si.seen ? 'Ce que ce film dit de vos goûts.' : 'Le Critique compare avec vos notes Letterboxd.'}</p><button class="btn sm" id="pGo">${si.seen ? 'Analyser' : 'Est-ce un film pour moi ?'}</button>`;
-  $('#pGo').onclick = async () => {
-    el.innerHTML = '<p class="mut"><span class="spin"></span> Le Critique compare avec vos goûts…</p>';
-    try { const { text } = await ask(`${CRITIC}\n\n${profileDigest(S.me, 30)}\n\nŒuvre : ${f.t} (${f.y}) de ${f.d.join(', ')}.${si.seen ? ` Cette personne l'a vue${si.r ? ' et notée ' + si.r + '/5' : ''}. En 1 paragraphe, dis ce que cela révèle de ses goûts, puis conseille 2 œuvres à voir ensuite avec [[Titre|année]].` : ` En 1 paragraphe tutoyant, dis franchement si elle va l'aimer et pourquoi, en citant ses propres films (avec [[Titre|année]]). Puis une phrase : « Dans quel état d'esprit le regarder ».`}`, { onText: ({ text }) => { el.innerHTML = md(text); } }); ls.set(k, text); el.innerHTML = md(text) + citedRow(text); }
-    catch (e) { el.innerHTML = `<p class="mut">${esc(aiMsg(e))}</p>`; }
-  };
+  const R = (L.reco || []).filter(x => x.t && x.y).map(x => tmdbToFilm(x)).filter(x => x !== f);
+  if (R.length && $('#tmdbReco')) { $('#tmdbReco').innerHTML = `<section class="sec">${secH('D\'après les spectateurs de TMDB', 'Souvent regardés ensuite')}${rowOf(R)}</section>`; R.forEach(x => x.src === 'tmdb' && persistFilm(x)); }
 }

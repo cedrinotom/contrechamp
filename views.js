@@ -1,28 +1,43 @@
-/* Contrechamp — navigation, accueil, découverte, genres, recherche, personnes (3D) */
+/* Contrechamp — navigation, recherche, genres, personnes (3D), mise en forme du texte */
 const V = $('#view');
 let current = '';
+const NAVMAP = { genre: 'explorer', film: 'explorer', personne: 'explorer', personnes: 'explorer', comme: 'explorer', concierge: 'explorer', melange: 'explorer', univers: 'univers', jeu: 'jouer', defi: 'jouer', quiz: 'jouer', critique: 'profil' };
 function setView(html, da, cls = '') {
+  pvClose && PV.id && pvClose(true);
   applyDA(da || null);
   V.innerHTML = `<div class="view ${cls}">${html}</div>`;
   $$('.nav a,.tabbar a').forEach(a => a.removeAttribute('aria-current'));
   const base = (location.hash.slice(1) || 'accueil').split('-')[0];
-  const map = { genre: 'explorer', film: 'explorer', personne: 'explorer', personnes: 'explorer', ligne: 'reseau', parcours: 'reseau' };
-  const k = map[base] || base;
+  const k = NAVMAP[base] || base;
   $$(`.nav a[href="#${k}"],.tabbar a[href="#${k}"]`).forEach(a => a.setAttribute('aria-current', 'page'));
+  requestAnimationFrame(() => reveal(V));
+}
+/* Anciennes adresses du Réseau : redirigées vers les Univers (les identifiants des parcours sont conservés) */
+function legacy(h) {
+  if (h === 'reseau' || h === 'parcours') return 'univers';
+  const m = h.match(/^(?:ligne|parcours)-(.+)$/); if (m) return 'univers-' + m[1];
+  return null;
 }
 function route() {
-  const h = location.hash.slice(1) || 'accueil';
+  let h = decodeURIComponent(location.hash.slice(1)) || 'accueil';
+  const lg = legacy(h); if (lg) { history.replaceState(null, '', '#' + lg); h = lg; }
   if (h === current && V.firstChild) return; current = h;
+  document.body.classList.remove('ingame');
   const go = () => {
     if (h === 'accueil') return viewHome();
     if (h === 'explorer') return viewExplore();
     if (h.startsWith('genre-')) return viewGenre(h.slice(6));
     if (h.startsWith('film-')) return viewFilm(h.slice(5));
+    if (h.startsWith('comme-')) return viewComme(h.slice(6));
+    if (h === 'concierge') return viewConcierge();
+    if (h === 'melange') return viewMelange();
     if (h === 'personnes') return viewPeople();
     if (h.startsWith('personne-')) return viewPerson(h.slice(9));
-    if (h === 'reseau' || h === 'parcours') return viewReseau();
-    if (h.startsWith('ligne-')) return viewLigne(h.slice(6));
-    if (h.startsWith('parcours-')) return viewLigne(h.slice(9));
+    if (h === 'univers') return viewUnivers();
+    if (h.startsWith('univers-')) return viewUnivers1(h.slice(8));
+    if (h === 'jouer') return viewJouer();
+    if (h.startsWith('jeu-')) return viewJeu(h.slice(4));
+    if (h === 'defi') return viewJeu('defi');
     if (h === 'critique') return viewCritic();
     if (h === 'profil') return viewProfile();
     if (h === 'quiz') return viewQuiz();
@@ -32,64 +47,25 @@ function route() {
   const run = () => { go(); window.scrollTo({ top: 0, behavior: 'instant' }); V.focus({ preventScroll: true }); };
   if (document.startViewTransition && !RM.matches) { try { const t = document.startViewTransition(run); [t.ready, t.finished, t.updateCallbackDone].forEach(pr => pr?.catch?.(() => { })); } catch { run(); } } else run();
 }
-function rerender() { const h = current; current = ''; if (!['critique', 'quiz', 'soiree', 'ligne'].includes(h.split('-')[0]) || !V.firstChild) route(); else current = h; }
+function rerender() { const h = current; current = ''; if (!['critique', 'quiz', 'soiree', 'jeu', 'defi', 'concierge'].includes(h.split('-')[0]) || !V.firstChild) route(); else current = h; }
 window.addEventListener('hashchange', () => { sres.classList.remove('on'); route(); });
 
-/* Héros cinéma réutilisable */
-function heroBd(f) { return `<div class="bd ${hasBack(f) ? '' : 'blur'}" data-bd="${esc(f.id)}">${backHTML(f)}</div>`; }
+/* ---------- briques visuelles réutilisables ---------- */
+function heroBd(f, soft) { return `<div class="bd ${hasBack(f) && !soft ? '' : 'soft'}" data-bd="${esc(f.id)}">${backHTML(f)}</div>`; }
 async function upgradeBack(f) {
   if (!window.CC_SITE || hasBack(f) || !window.siteImg) return;
-  try { const j = await window.siteImg(f); if (j.poster) setPoster(f.id, j.poster); if (j.backdrop) { setBack(f.id, j.backdrop); $$(`[data-bd="${CSS.escape(f.id)}"]`).forEach(el => { el.classList.remove('blur'); el.innerHTML = imgTag(j.backdrop, ''); }); } } catch { }
+  try { const j = await window.siteImg(f); if (j.poster) setPoster(f.id, j.poster); if (j.backdrop) { setBack(f.id, j.backdrop); $$(`[data-bd="${CSS.escape(f.id)}"]`).forEach(el => { el.classList.remove('soft'); el.innerHTML = imgTag(j.backdrop, ''); }); if (S.daFilm === f.id) extractPal(f, j.backdrop); } } catch { }
 }
-const genreLine = f => `<div class="lab seps">${f.g.map(g => `<a href="#genre-${g}" style="text-decoration:none">${esc(GENRES[g].n)}</a>`).join('')}${f.k !== 'f' ? `<span>${esc(KINDS[f.k])}</span>` : ''}</div>`;
-const metaLine = f => `<div class="meta seps"><span><b>${esc(f.y)}</b></span>${f.d.length ? `<span>${f.k === 's' ? 'CRÉATION' : 'RÉALISATION'} : <b>${f.d.slice(0, 2).map(d => `<a href="#personne-${slug(d)}" style="text-decoration:none">${esc(d)}</a>`).join(', ')}</b></span>` : ''}${f.c.length ? `<span>AVEC : <b>${f.c.slice(0, 3).map(d => `<a href="#personne-${slug(d)}" style="text-decoration:none">${esc(d)}</a>`).join(', ')}</b></span>` : ''}</div>`;
+const genreLine = f => `<div class="t-meta seps">${f.g.map(g => `<a href="#genre-${g}" style="text-decoration:none">${esc(GENRES[g].n)}</a>`).join('')}${f.k !== 'f' ? `<span>${esc(KINDS[f.k])}</span>` : ''}</div>`;
 const PLAY = '<svg class="ico" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>';
 const PLUS = '<svg class="ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M12 5v14M5 12h14"/></svg>';
 function mosaic(films, n = 9) { return films.slice(0, n).map(f => `<div>${posterHTML(f)}</div>`).join(''); }
+/* Taille fluide du titre selon sa longueur */
+function fitTitle(t) { const n = String(t).length; return n <= 6 ? '13vw' : n <= 12 ? '10vw' : n <= 20 ? '7.4vw' : n <= 32 ? '5.6vw' : '4.4vw'; }
+/* Section avec en-tête */
+const secH = (lab, h, p = '', right = '') => `<div class="sech"><div>${lab ? `<div class="t-meta">${lab}</div>` : ''}<h2 class="t-col" style="margin-top:8px">${h}</h2>${p ? `<p>${p}</p>` : ''}</div>${right}</div>`;
 
-/* ---------- accueil ---------- */
-let heroPick = null;
-function viewHome() {
-  const rec = recos(24); const f = heroPick && S.byId.get(heroPick) || rec[0] || pick(S.films.filter(x => x.cn)); heroPick = f.id;
-  const me = S.me;
-  const canon = shuffle(S.films.filter(x => x.cn && !isSeen(x.id))).slice(0, 18);
-  const niche = shuffle(S.films.filter(x => !x.cn && x.src === 'base' && !['US', 'GB'].includes(x.co[0]) && !isSeen(x.id))).slice(0, 18);
-  const series = shuffle(S.films.filter(x => x.k === 's')).slice(0, 14);
-  const extra = [...S.extra.values()].slice(-18).reverse();
-  const flow = (me ? rec.filter(x => x.id !== f.id) : canon).slice(0, 15);
-  const side = (me ? rec.slice(1, 6) : shuffle(S.films.filter(x => x.cn && x.g.some(g => f.g.includes(g)) && x.id !== f.id)).slice(0, 5));
-  setView(`
-  <section class="hero">${heroBd(f)}<div class="hin">
-    <div>${genreLine(f)}
-      <h1>${tt(f)}</h1>${metaLine(f)}
-      <div id="hRate" style="margin-top:14px"></div>
-      <p class="lead" id="heroLead">${esc(me ? `Choisi pour vous parmi ${S.films.length} œuvres, d'après vos ${plural(me.n, 'film')} sur Letterboxd.` : `L'œuvre du jour. Connectez votre Letterboxd pour des choix sur mesure.`)}</p>
-      <div class="acts"><a class="btn" href="#film-${esc(f.id)}">${PLAY} Voir la fiche</a><button class="btn gl" id="heroWl">${PLUS} À voir</button><button class="btn gl" id="heroNext">Autre suggestion</button></div>
-    </div>
-    <div class="side"><div class="lab" style="margin-bottom:12px">${me ? 'Aussi pour vous' : 'Dans la même veine'}</div><div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">${side.map(x => `<a class="card" href="#film-${esc(x.id)}" data-tilt><div class="po" style="border-radius:10px">${posterHTML(x)}</div></a>`).join('')}</div></div>
-  </div></section>
-  <div class="wrap">
-  <section class="sec ai-only"><form class="glass" id="askF" style="display:flex;gap:8px;padding:8px;border-radius:999px;align-items:center"><span class="serif" style="font-size:22px;padding-left:14px;white-space:nowrap">Le Critique</span><input type="text" id="askI" placeholder="Un film coréen pas trop violent pour ce soir, à deux…" aria-label="Question au Critique" style="border:0;background:transparent"><button class="btn sm">Demander</button></form></section>
-  <section class="sec"><div class="sech"><div><div class="lab">${me ? 'Calculé sur vos notes' : 'Les fondations'}</div><h2>${me ? 'Pour vous' : 'Les incontournables'}</h2></div><a class="btn gl sm" href="#explorer">Tout explorer</a></div><div id="flow"></div><div class="cfbar"><button class="btn gl sm round" style="width:48px;height:48px" id="fp" aria-label="Précédent">${ARW('l')}</button><button class="btn gl sm round" style="width:48px;height:48px" id="fn" aria-label="Suivant">${ARW('r')}</button></div></section>
-  <section class="sec"><div class="sech"><div><div class="lab">Vingt ambiances</div><h2>Par genre</h2></div></div>
-    <div class="gtiles">${Object.entries(GENRES).map(([k, g]) => { const L = S.films.filter(x => x.g.includes(k)); const pk = shuffle(L.filter(x => x.cn).concat(L)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 9); return `<a class="gtile" href="#genre-${k}" data-tilt3d><div class="mo">${mosaic(pk)}</div><div><b>${esc(g.n)}</b><small>${L.length} œuvres</small></div></a>`; }).join('')}</div></section>
-  <section class="sec"><div class="sech"><div><div class="lab">Nouveau</div><h2>Le Réseau</h2><p>Chaque parcours est une ligne de métro, chaque film une station. Montez à bord.</p></div><a class="btn gl sm" href="#reseau">Voir le plan</a></div><div class="lines">${lineCards(3)}</div></section>
-  <section class="sec"><div class="sech"><div><div class="lab">Cinéma du monde</div><h2>Hors des sentiers battus</h2></div></div>${rowOf(niche)}</section>
-  <section class="sec"><div class="sech"><div><div class="lab">Le petit écran</div><h2>Séries d'exception</h2></div></div>${rowOf(series)}</section>
-  ${extra.length ? `<section class="sec"><div class="sech"><div><div class="lab">Retrouvés pour vous</div><h2>Ajoutés par la communauté</h2></div></div>${rowOf(extra)}</section>` : ''}
-  <section class="sec two">${ctaCard('#quiz', 'Quiz entre mordus', 'Quatre niveaux, du débutant à l\'averti. En solo ou sur un seul écran.', shuffle(S.films.filter(x => x.cn)).slice(0, 8))}${ctaCard('#soiree', 'Mode soirée', 'Les notes Letterboxd de vos invités deviennent des débats.', shuffle(S.films.filter(x => x.cn)).slice(0, 8))}</section>
-  </div>`, daFilm(f));
-  const cf = coverflow($('#flow'), flow); $('#fp').onclick = () => cf?.prev(); $('#fn').onclick = () => cf?.next();
-  $('#heroNext').onclick = () => { const pool = recos(30).filter(x => x.id !== heroPick); heroPick = pick(pool)?.id; current = ''; route(); };
-  const wl = $('#heroWl'); const setWl = () => { const on = seenInfo(f).wl; wl.innerHTML = on ? '✓ À voir' : PLUS + ' À voir'; }; setWl(); wl.onclick = () => { S.state.wl[f.id] ? delete S.state.wl[f.id] : (S.state.wl[f.id] = 1); saveState(); setWl(); };
-  const af = $('#askF'); if (af) af.onsubmit = e => { e.preventDefault(); const v = $('#askI').value.trim(); if (v) { pendingAsk = v; location.hash = 'critique'; } };
-  $$('[data-tilt3d]').forEach(el => tilt3d(el, el, 8));
-  upgradeBack(f);
-  getFiche(f.id).then(fi => { if (heroPick !== f.id) return; if (fi?.edito?.accroche && $('#heroLead')) $('#heroLead').innerHTML = `<span class="serif" style="font-size:1.35em">${esc(fi.edito.accroche)}</span>`; const n = fi?.live?.notes; if (n?.imdb && $('#hRate')) $('#hRate').innerHTML = `<span class="rating">Note IMDb <b>${String(n.imdb).replace('.', ',')}</b>/ 10</span>`; });
-}
-function ctaCard(href, t, d, films) { return `<a class="lcard glass" href="${href}" style="min-height:260px;display:flex;flex-direction:column;justify-content:flex-end;isolation:isolate"><div class="wall" style="opacity:.35;grid-template-columns:repeat(4,1fr)">${mosaic(films, 8)}</div><div style="position:absolute;inset:0;z-index:-1;background:linear-gradient(0deg,rgb(10 10 12/.9),rgb(10 10 12/.2))"></div><h3 style="font-size:40px">${esc(t)}</h3><p style="font-size:15px">${esc(d)}</p></a>`; }
-
-/* ---------- recherche globale ---------- */
+/* ---------- recherche ---------- */
 let pendingAsk = '';
 const qI = $('#q'), sres = $('#sres');
 function searchLocal(q, n = 8) {
@@ -105,12 +81,13 @@ qI.addEventListener('input', () => {
   const { films, ppl } = searchLocal(q);
   sres.innerHTML = (films.length ? '<h4>Œuvres</h4>' + films.map(f => `<a href="#film-${esc(f.id)}"><span class="sp">${posterHTML(f)}</span><span><b>${esc(title(f))}</b><br><small>${esc(f.y)} · ${esc(f.d[0] || '')}${f.fr && S.tmode === 'vo' && norm(f.fr) !== norm(f.t) ? ' · ' + esc(f.fr) : ''}</small></span></a>`).join('') : '') +
     (ppl.length ? '<h4>Cinéastes et interprètes</h4>' + ppl.map(p => { const kf = p.dir[0] || p.act[0]; return `<a href="#personne-${esc(p.s)}"><span class="sp r">${kf ? posterHTML(kf) : ''}</span><span><b>${esc(p.n)}</b><br><small>${p.dir.length ? plural(p.dir.length, 'réalisation') : ''}${p.dir.length && p.act.length ? ' · ' : ''}${p.act.length ? plural(p.act.length, 'rôle') : ''}</small></span></a>`; }).join('') : '') +
-    (S.sample ? `<h4>Toute l'histoire du cinéma</h4><button id="sAI"><span class="sp" style="display:grid;place-items:center;font-size:20px">✦</span><span><b>Demander au Critique : « ${esc(q)} »</b><br><small>Retrouve n'importe quelle œuvre, même confidentielle</small></span></button><div id="sAIr"></div>` : '') +
-    (!films.length && !ppl.length && !S.sample ? `<div style="padding:12px" class="mut">Aucun résultat dans le catalogue.</div>` : '');
+    (`<h4>Une envie plutôt qu'un titre ?</h4><button id="sWish"><span class="sp" style="display:grid;place-items:center;font-size:20px">✦</span><span><b>Demander au Concierge : « ${esc(q)} »</b><br><small>Trois propositions réelles, expliquées</small></span></button>`) + (S.sample ? `<h4>Toute l'histoire du cinéma</h4><button id="sAI"><span class="sp" style="display:grid;place-items:center;font-size:20px">✦</span><span><b>Demander au Critique : « ${esc(q)} »</b><br><small>Retrouve n'importe quelle œuvre, même confidentielle</small></span></button><div id="sAIr"></div>` : '') +
+    '';
   sres.classList.add('on');
   const b = $('#sAI'); if (b) b.onclick = () => aiSearch(q);
+  const w = $('#sWish'); if (w) w.onclick = () => { S.wish = q; closeS(); qI.value = ''; current = ''; location.hash = 'concierge'; route(); };
 });
-qI.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = sres.querySelector('a'); if (a) { location.hash = a.getAttribute('href').slice(1); closeS(); } else if (S.sample) aiSearch(qI.value.trim()); } if (e.key === 'Escape') closeS(); });
+qI.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = sres.querySelector('a'); if (a) { location.hash = a.getAttribute('href').slice(1); closeS(); } else { S.wish = qI.value.trim(); closeS(); qI.value = ''; current = ''; location.hash = 'concierge'; route(); } } if (e.key === 'Escape') closeS(); });
 function closeS() { sres.classList.remove('on'); qI.blur(); }
 document.addEventListener('click', e => { if (!e.target.closest('.srch')) sres.classList.remove('on'); else if (e.target.closest('.sres a')) setTimeout(() => { sres.classList.remove('on'); qI.value = ''; }, 50); });
 async function aiSearch(q) {
@@ -124,48 +101,6 @@ async function aiSearch(q) {
   } catch (e) { box.innerHTML = `<div style="padding:12px" class="mut">${esc(aiMsg(e))}</div>`; }
 }
 
-/* ---------- découvrir ---------- */
-const XF = { k: '', g: new Set(), era: '', reg: '', st: '', cn: false, sort: 'pop' };
-function viewExplore() {
-  setView(`<div class="wrap pt"><div class="sech"><div><div class="lab">${S.films.length} œuvres, et toutes les autres à portée de recherche</div><h1 style="font-size:clamp(56px,8vw,104px)">Découvrir</h1></div><a class="btn gl sm" href="#personnes">Cinéastes et interprètes</a></div>
-  <div class="glass panel" style="display:grid;gap:14px">
-   <div class="chips" id="xk">${[['', 'Tout'], ['f', 'Films'], ['s', 'Séries'], ['d', 'Documentaires']].map(([v, n]) => `<button class="chip" data-v="${v}" aria-pressed="${XF.k === v}">${n}</button>`).join('')}</div>
-   <div class="chips" id="xg">${Object.entries(GENRES).map(([k, g]) => `<button class="chip" data-v="${k}" aria-pressed="${XF.g.has(k)}">${esc(g.n)}</button>`).join('')}</div>
-   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr));gap:10px">
-    <select id="xe" aria-label="Époque"><option value="">Toutes les époques</option>${ERAS.map(([n], i) => `<option value="${i}" ${XF.era === String(i) ? 'selected' : ''}>${n}</option>`).join('')}</select>
-    <select id="xr" aria-label="Région"><option value="">Toutes les régions</option>${Object.keys(REGIONS).map(r => `<option ${XF.reg === r ? 'selected' : ''}>${r}</option>`).join('')}</select>
-    <select id="xs" aria-label="Statut"><option value="">Vus et pas vus</option><option value="no" ${XF.st === 'no' ? 'selected' : ''}>Pas encore vus</option><option value="yes" ${XF.st === 'yes' ? 'selected' : ''}>Déjà vus</option><option value="wl" ${XF.st === 'wl' ? 'selected' : ''}>Dans ma watchlist</option></select>
-    <select id="xo" aria-label="Tri"><option value="pop">Pertinence</option><option value="reco" ${XF.sort === 'reco' ? 'selected' : ''}>Recommandés pour moi</option><option value="new" ${XF.sort === 'new' ? 'selected' : ''}>Plus récents</option><option value="old" ${XF.sort === 'old' ? 'selected' : ''}>Plus anciens</option><option value="az" ${XF.sort === 'az' ? 'selected' : ''}>Titre A→Z</option><option value="rnd" ${XF.sort === 'rnd' ? 'selected' : ''}>Au hasard</option></select>
-   </div>
-   <label class="toggle"><input type="checkbox" id="xc" ${XF.cn ? 'checked' : ''}> Seulement les incontournables</label>
-  </div>
-  <p class="lab" id="xn" style="margin:28px 0 14px"></p><div class="grid" id="xgrid"></div><div style="text-align:center;margin-top:30px"><button class="btn gl" id="xmore">Voir plus</button></div></div>`);
-  const upd = () => drawExplore(true);
-  $$('#xk .chip').forEach(b => b.onclick = () => { XF.k = b.dataset.v; $$('#xk .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); upd(); });
-  $$('#xg .chip').forEach(b => b.onclick = () => { const v = b.dataset.v; XF.g.has(v) ? XF.g.delete(v) : XF.g.add(v); b.setAttribute('aria-pressed', XF.g.has(v)); upd(); });
-  $('#xe').onchange = e => { XF.era = e.target.value; upd(); }; $('#xr').onchange = e => { XF.reg = e.target.value; upd(); };
-  $('#xs').onchange = e => { XF.st = e.target.value; upd(); }; $('#xo').onchange = e => { XF.sort = e.target.value; upd(); }; $('#xc').onchange = e => { XF.cn = e.target.checked; upd(); };
-  $('#xmore').onclick = () => drawExplore(false);
-  drawExplore(true);
-}
-let xList = [], xShown = 0;
-function drawExplore(reset) {
-  if (reset) {
-    let L = S.films.filter(f => (!XF.k || f.k === XF.k) && (!XF.g.size || [...XF.g].every(g => f.g.includes(g))) && (!XF.cn || f.cn));
-    if (XF.era !== '') { const [, a, b] = ERAS[+XF.era]; L = L.filter(f => f.y >= a && f.y <= b); }
-    if (XF.reg) L = L.filter(f => f.co.some(c => REGIONS[XF.reg].includes(c)));
-    if (XF.st === 'no') L = L.filter(f => !isSeen(f.id)); else if (XF.st === 'yes') L = L.filter(f => isSeen(f.id)); else if (XF.st === 'wl') L = L.filter(f => seenInfo(f).wl);
-    const s = XF.sort;
-    if (s === 'reco') L = recos(L.length, L).concat(L.filter(f => isSeen(f.id)));
-    else if (s === 'new') L.sort((a, b) => b.y - a.y); else if (s === 'old') L.sort((a, b) => a.y - b.y); else if (s === 'az') L.sort((a, b) => title(a).localeCompare(title(b), 'fr')); else if (s === 'rnd') L = shuffle(L); else L.sort((a, b) => (b.cn - a.cn) || (hash(a.id) % 97 - hash(b.id) % 97));
-    xList = L; xShown = 0; $('#xgrid').innerHTML = '';
-    $('#xn').textContent = plural(L.length, 'œuvre') + (S.me ? ' · ' + L.filter(f => isSeen(f.id)).length + ' vues' : '');
-  }
-  const next = xList.slice(xShown, xShown + 60); xShown += next.length;
-  $('#xgrid').insertAdjacentHTML('beforeend', next.map(f => card(f)).join(''));
-  $('#xmore').hidden = xShown >= xList.length;
-  if (!xList.length) $('#xgrid').innerHTML = '<div class="empty" style="grid-column:1/-1">Aucune œuvre ne correspond. Élargissez les filtres.</div>';
-}
 
 /* ---------- genre ---------- */
 function viewGenre(k) {
@@ -175,16 +110,17 @@ function viewGenre(k) {
   const byEra = ERAS.map(([n, a, b]) => [n, all.filter(f => f.y >= a && f.y <= b)]).filter(x => x[1].length);
   const dirs = new Map(); all.forEach(f => f.d.forEach(d => dirs.set(d, (dirs.get(d) || 0) + 1)));
   const wallF = shuffle(canon.concat(all)).filter((x, i, a) => a.indexOf(x) === i).slice(0, 40);
-  setView(`<section class="hero" style="min-height:min(80vh,760px)"><div class="wall">${mosaic(wallF, 40)}</div><div class="hin" style="grid-template-columns:1fr">
+  setView(`<section class="hero" style="min-height:min(80vh,760px)"><div class="wall">${mosaic(wallF, 40)}</div><div class="hin one">
     <div><div class="lab">Genre · ${plural(all.length, 'œuvre')}${S.me ? ' · <b>' + seen + ' vues</b>' : ''}</div>
     <h1 style="font-size:clamp(64px,12vw,170px)">${esc(g.n)}</h1>
     <p class="lead serif" style="font-size:clamp(22px,2.4vw,30px)">${esc(g.d)}</p>
     <div class="acts"><button class="btn ai-only" id="gAsk">Le Critique raconte le genre</button><a class="btn gl" href="#explorer" id="gAll">Tout filtrer</a></div>
-    <div class="prose glass panel" id="gTxt" style="margin-top:22px" hidden></div></div></div></section>
+    <div class="prose panel" id="gTxt" style="margin-top:22px" hidden></div></div></div></section>
    <div class="wrap">
    ${canon.length ? `<section class="sec"><div class="sech"><div><div class="lab">Dans l'ordre chronologique</div><h2>Les incontournables</h2></div></div><div id="gflow"></div></section>` : ''}
    <section class="sec"><div class="sech"><div><div class="lab">Les cinéastes</div><h2>Ses maîtres</h2></div></div><div class="chips">${[...dirs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 16).map(([d, n]) => `<a class="chip" href="#personne-${slug(d)}">${esc(d)} <span class="mut">${n}</span></a>`).join('')}</div></section>
    ${byEra.map(([n, L]) => `<section class="sec"><div class="sech"><div><h2>${n}</h2></div></div>${rowOf(L)}</section>`).join('')}</div>`, { col: g.c });
+  reveal(V);
   coverflow($('#gflow'), canon);
   $('#gAll').onclick = e => { e.preventDefault(); XF.g = new Set([k]); location.hash = 'explorer'; };
   $('#gAsk').onclick = async () => {
@@ -202,7 +138,7 @@ function viewPeople() {
   <div class="chips" style="margin-bottom:14px"><button class="chip" data-t="dir" aria-pressed="${ptab === 'dir'}">Réalisation et création</button><button class="chip" data-t="act" aria-pressed="${ptab === 'act'}">Interprètes</button></div>
   <input type="search" id="pq" placeholder="Filtrer les noms…" aria-label="Filtrer" style="max-width:420px">
   <div class="grid" id="plist" style="margin-top:24px;grid-template-columns:repeat(auto-fill,minmax(min(180px,44vw),1fr))"></div>
-  <form id="pnew" class="glass" style="display:flex;gap:8px;padding:8px;border-radius:999px;margin-top:30px;max-width:620px"><input type="text" id="pnI" placeholder="Un nom qui manque ? Ex. Kelly Reichardt" style="border:0;background:transparent"><button class="btn sm">Ouvrir</button></form></div>`);
+  <form id="pnew" class="panel" style="display:flex;gap:8px;padding:8px;border-radius:999px;margin-top:30px;max-width:620px"><input type="text" id="pnI" placeholder="Un nom qui manque ? Ex. Kelly Reichardt" style="border:0;background:transparent"><button class="btn sm">Ouvrir</button></form></div>`);
   const draw = () => { const q = norm($('#pq').value); const L = P.filter(p => (ptab === 'dir' ? p.dir.length : p.act.length) && (!q || norm(p.n).includes(q))).sort((a, b) => (ptab === 'dir' ? b.dir.length - a.dir.length : b.act.length - a.act.length) || a.n.localeCompare(b.n)).slice(0, 120); $('#plist').innerHTML = L.map(p => { const fl = (ptab === 'dir' ? p.dir : p.act); const n = fl.length; const s = fl.filter(f => isSeen(f.id)).length; return `<a class="card" href="#personne-${esc(p.s)}" data-tilt><div class="po" style="aspect-ratio:4/5">${posterHTML(fl.find(f => f.cn) || fl[0])}<div style="position:absolute;inset:0;background:linear-gradient(0deg,rgb(0 0 0/.85),transparent 55%);display:flex;align-items:flex-end;padding:12px"><b style="font-family:var(--fd);font-size:22px;text-transform:uppercase;line-height:1">${esc(p.n)}</b></div></div><div class="cm">${S.me ? s + ' vus sur ' : ''}${plural(n, 'œuvre')}</div></a>`; }).join(''); };
   $$('.chip[data-t]').forEach(b => b.onclick = () => { ptab = b.dataset.t; $$('.chip[data-t]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
   $('#pq').oninput = draw; $('#pnew').onsubmit = e => { e.preventDefault(); const v = $('#pnI').value.trim(); if (v) { S.pending.set(slug(v), v); location.hash = 'personne-' + slug(v); } };
