@@ -45,14 +45,14 @@ function viewHome() {
   const extra = [...S.extra.values()].slice(-18).reverse();
   setView(`
   <section class="hero"><div class="glow"></div><div class="hin">
-    <a class="hpo" href="#film-${esc(f.id)}" aria-label="Ouvrir la fiche">${poster(f, 1)}</a>
+    <a class="hpo" href="#film-${esc(f.id)}" aria-label="Ouvrir la fiche">${posterHTML(f, 1)}</a>
     <div><div class="kick">${me ? 'Le Critique vous recommande' : "L'œuvre du jour"}</div>
       <h1>${tt(f)}</h1>
       <div class="meta">${esc(f.y)} · ${f.d.map(d => `<a href="#personne-${slug(d)}" class="ln" style="color:inherit">${esc(d)}</a>`).join(', ')} · ${esc(f.co.map(c => COUNTRIES[c] || c).join(', '))}${g ? ' · ' + esc(g.n) : ''}</div>
       <p class="lead" id="heroLead">${esc(why)}</p>
       <div class="acts"><a class="btn" href="#film-${esc(f.id)}">Voir la fiche</a><button class="btn gh" id="heroNext">Autre suggestion</button></div>
     </div></div></section>
-  <section class="sec"><div class="sech"><div><h2>Demandez au Critique</h2><p>Une envie, une humeur, un film oublié dont vous ne retrouvez que la fin : il connaît tout, des Palmes d'or aux pépites que personne n'a vues.</p></div></div>
+  <section class="sec ai-only"><div class="sech"><div><h2>Demandez au Critique</h2><p>Une envie, une humeur, un film oublié dont vous ne retrouvez que la fin : il connaît tout, des Palmes d'or aux pépites que personne n'a vues.</p></div></div>
     <form class="ask" id="askF"><input type="text" id="askI" placeholder="Un film coréen pas trop violent pour ce soir, à deux…" aria-label="Question au Critique"><button class="btn">Demander</button></form>
     <div class="chips" style="margin-top:12px">${['Un chef-d\'œuvre méconnu des années 70', 'Le film parfait pour une soirée pluie', 'Par où commencer Tarkovski ?', 'Une série courte et brillante'].map(x => `<button class="chip" data-ask="${esc(x)}">${esc(x)}</button>`).join('')}</div></section>
   <section class="sec"><div class="sech"><div><h2>${me ? 'Pour vous' : 'Les incontournables'}</h2><p>${me ? 'Calculé à partir de vos notes : cinéastes aimés, genres, pays, et votre watchlist.' : 'Les films qui fondent une culture cinéma. Ceux que vous avez vus seront marqués.'}</p></div><a class="btn gh sm" href="#explorer">Tout explorer</a></div>${rowOf(me ? rec.slice(1) : canon)}</section>
@@ -94,7 +94,7 @@ qI.addEventListener('input', () => {
   clearTimeout(sT); const q = qI.value.trim();
   if (q.length < 2) { sres.classList.remove('on'); return; }
   const { films, ppl } = searchLocal(q);
-  sres.innerHTML = (films.length ? '<h4>Œuvres</h4>' + films.map(f => `<a href="#film-${esc(f.id)}"><span class="sp">${poster(f)}</span><span><b>${esc(title(f))}</b><br><small>${esc(f.y)} · ${esc(f.d[0] || '')}${f.fr && S.tmode === 'vo' && norm(f.fr) !== norm(f.t) ? ' · ' + esc(f.fr) : ''}</small></span></a>`).join('') : '') +
+  sres.innerHTML = (films.length ? '<h4>Œuvres</h4>' + films.map(f => `<a href="#film-${esc(f.id)}"><span class="sp">${posterHTML(f)}</span><span><b>${esc(title(f))}</b><br><small>${esc(f.y)} · ${esc(f.d[0] || '')}${f.fr && S.tmode === 'vo' && norm(f.fr) !== norm(f.t) ? ' · ' + esc(f.fr) : ''}</small></span></a>`).join('') : '') +
     (ppl.length ? '<h4>Cinéastes et interprètes</h4>' + ppl.map(p => `<a href="#personne-${esc(p.s)}"><span><b>${esc(p.n)}</b><br><small>${p.dir.length ? plural(p.dir.length, 'réalisation') : ''}${p.dir.length && p.act.length ? ' · ' : ''}${p.act.length ? plural(p.act.length, 'rôle') : ''}</small></span></a>`).join('') : '') +
     (S.sample ? `<h4>Toute l'histoire du cinéma</h4><button id="sAI"><span>🔎</span><span><b>Demander au Critique : « ${esc(q)} »</b><br><small>Retrouve n'importe quelle œuvre, même la plus confidentielle</small></span></button><div id="sAIr"></div>` : '');
   sres.classList.add('on');
@@ -170,7 +170,7 @@ function viewGenre(k) {
     <div class="kick">Genre · ${plural(all.length, 'œuvre')}${S.me ? ' · ' + seen + ' vues' : ''}</div>
     <h1 style="font-size:clamp(52px,10vw,120px)${g.it ? ';font-style:italic' : ''}">${esc(g.n)}</h1>
     <p class="lead" style="margin-top:16px">${esc(g.d)}</p>
-    <div class="acts"><button class="btn" id="gAsk">Le Critique raconte le genre</button><a class="btn gh" href="#explorer" id="gAll">Tout filtrer</a></div>
+    <div class="acts"><button class="btn ai-only" id="gAsk">Le Critique raconte le genre</button><a class="btn gh" href="#explorer" id="gAll">Tout filtrer</a></div>
     <div class="prose" id="gTxt" style="margin-top:18px"></div></div></section>
    ${canon.length ? `<section class="sec"><div class="sech"><div><h2>Les incontournables</h2><p>Dans l'ordre chronologique, pour voir le genre s'inventer.</p></div></div>${rowOf(canon)}</section>` : ''}
    <section class="sec"><div class="sech"><div><h2>Ses maîtres</h2></div></div><div class="chips">${[...dirs.entries()].sort((a, b) => b[1] - a[1]).slice(0, 16).map(([d, n]) => `<a class="chip" href="#personne-${slug(d)}">${esc(d)} <span class="mut">${n}</span></a>`).join('')}</div></section>
@@ -210,6 +210,7 @@ async function viewPerson(s) {
    ${films.length ? `<section class="sec"><div class="sech"><div><h2>Au catalogue</h2><p>Dans l'ordre chronologique.</p></div></div><div class="grid">${films.map(f => card(f, p.dir.includes(f) ? '' : '<div class="cm">Interprète</div>')).join('')}</div></section>` : ''}
    <section class="sec" id="pMore"></section>`, key ? daFilm(key) : { col: '#444444', g: 'dr' });
   const out = $('#pTxt');
+  if (window.CC_SITE && window.sitePerson) sitePersonBlock(name, s, p);
   const cached = await getFiche('p-' + s);
   const render = (v) => {
     out.innerHTML = `${v.accroche ? `<p class="accroche">${esc(v.accroche)}</p>` : ''}${md(v.portrait || '')}${v.commencer ? `<h3 style="margin:22px 0 8px;font-size:26px">Par où commencer</h3>${md(v.commencer)}` : ''}`;
@@ -217,7 +218,7 @@ async function viewPerson(s) {
     $$('#pMore a.pitem[href="#"]').forEach(a => a.onclick = async e => { e.preventDefault(); a.style.opacity = .5; try { const f = await ensureFilm(a.dataset.t, +a.dataset.y); if (f) location.hash = 'film-' + f.id; } catch (er) { toast(aiMsg(er)); a.style.opacity = 1; } });
   };
   if (cached) return render(cached);
-  if (!S.sample) { out.innerHTML = '<p class="mut">Le Critique n\'est pas disponible dans cette vue.</p>'; return; }
+  if (!S.sample) { out.innerHTML = window.CC_SITE ? '' : '<p class="mut">Le Critique n\'est pas disponible dans cette vue.</p>'; return; }
   try {
     const v = await askJSON(`${CRITIC}\n\nRédige le portrait de ${name}${films.length ? ' (au catalogue : ' + films.slice(0, 12).map(f => f.t + ' ' + f.y).join(', ') + ')' : ''}.\nRéponds en JSON : {"accroche": une phrase marquante qui résume son art, "portrait": 3 paragraphes (style, thèmes, évolution, place dans l'histoire du cinéma) où chaque œuvre citée est écrite [[Titre international|année]], "commencer": 1 paragraphe qui conseille par quels films commencer et dans quel ordre, avec [[Titre|année]], "filmo": la filmographie essentielle, jusqu'à 15 œuvres, du plus ancien au plus récent : [{"t": titre international, "y": année, "n": une phrase sur l'œuvre}]}`);
     const val = { accroche: String(v.accroche || ''), portrait: String(v.portrait || ''), commencer: String(v.commencer || ''), filmo: (v.filmo || []).filter(x => x && x.t).slice(0, 20).map(x => ({ t: String(x.t), y: parseInt(x.y) || 0, n: String(x.n || '') })), at: today() };
@@ -252,7 +253,7 @@ async function customParcours() { if (!S.db) return ls.get('parcours', []); try 
 async function viewParcoursList() {
   const custom = await customParcours();
   setView(`<section class="sec" style="margin-top:28px"><div class="sech"><div><h1 style="font-size:clamp(40px,6vw,64px)">Parcours</h1><p class="mut">Pour bâtir une culture complète : des chemins thématiques, du plus accessible au plus exigeant. Votre progression se met à jour avec Letterboxd.</p></div></div>
-   <div class="panel"><b>Un parcours sur mesure</b><p class="mut" style="margin:4px 0 10px">Un thème, une envie, une lacune : le Critique compose un chemin de 8 à 12 œuvres, partagé avec vos amis.</p><form id="pcF" style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="pcI" placeholder="Ex. le cinéma de Hong Kong des années 90, les films de procès…" style="flex:1;min-width:220px"><button class="btn">Composer</button></form><div id="pcO"></div></div>
+   <div class="panel ai-only"><b>Un parcours sur mesure</b><p class="mut" style="margin:4px 0 10px">Un thème, une envie, une lacune : le Critique compose un chemin de 8 à 12 œuvres, partagé avec vos amis.</p><form id="pcF" style="display:flex;gap:10px;flex-wrap:wrap"><input type="text" id="pcI" placeholder="Ex. le cinéma de Hong Kong des années 90, les films de procès…" style="flex:1;min-width:220px"><button class="btn">Composer</button></form><div id="pcO"></div></div>
    ${custom.length ? `<h2 style="margin:34px 0 14px;font-size:32px">Composés par la communauté</h2><div class="two">${custom.map(ptile).join('')}</div>` : ''}
    <h2 style="margin:34px 0 14px;font-size:32px">Les parcours du Critique</h2><div class="two">${S.content.parcours.map(ptile).join('')}</div></section>`);
   $('#pcF').onsubmit = async e => {
@@ -279,4 +280,27 @@ async function viewParcours(id) {
    <section class="sec"><div class="plist">${L.map((x, i) => `<a class="pitem" href="${x.f ? '#film-' + esc(x.f.id) : '#'}" data-t="${esc(x.t)}" data-y="${x.y}">${x.f ? `<div class="po">${poster(x.f)}</div>` : `<div class="po" style="background:var(--sur2);display:grid;place-items:center;font-weight:800">${i + 1}</div>`}<div><b>${x.f ? tt(x.f) : esc(x.t)}</b> <span class="mut">${x.y}</span><div class="sm mut">${x.f ? esc(x.f.d.join(', ')) : 'Hors catalogue : touchez pour l\'ouvrir'}</div></div><div class="ck ${x.f && isSeen(x.f.id) ? 'on' : ''}">${x.f && isSeen(x.f.id) ? '✓' : i + 1}</div></a>`).join('')}</div></section>`, { col: p.col, g: (L.find(x => x.f)?.f.g[0]) || 'dr' });
   $$('a.pitem[href="#"],#pNext[href="#"]').forEach(a => a.onclick = async e => { e.preventDefault(); const t = a.dataset.t || nxt.t, y = +(a.dataset.y || nxt.y); a.style.opacity = .5; try { const f = await ensureFilm(t, y); if (f) location.hash = 'film-' + f.id; } catch (er) { toast(aiMsg(er)); } a.style.opacity = 1; });
   const w = $('#pWhy'); if (w) w.onclick = async () => { w.disabled = true; const o = $('#pWhyO'); o.innerHTML = '<p><span class="spin"></span></p>'; try { await ask(`${CRITIC}\n\nVoici un parcours cinéphile, « ${p.t} » : ${L.map(x => x.t + ' (' + x.y + ')').join(', ')}.\nExplique en 2 paragraphes vivants la logique de cet ordre et ce que le spectateur va apprendre étape par étape. Écris chaque titre [[Titre|année]].${S.me ? ' Ce spectateur a déjà vu : ' + L.filter(x => x.f && isSeen(x.f.id)).map(x => x.t).join(', ') + '. Dis-lui quoi regarder ensuite et pourquoi.' : ''}`, { onText: ({ text }) => { o.innerHTML = md(text); } }); } catch (er) { o.innerHTML = `<p class="mut">${esc(aiMsg(er))}</p>`; } w.disabled = false; };
+}
+
+/* ---------- vrai site : photo, biographie et filmographie TMDB ---------- */
+function tmdbToFilm(x, extra = {}) {
+  const ex = findFilm(x.t, x.y) || (x.fr && findFilm(x.fr, x.y)); if (ex) { if (x.poster) setPoster(ex.id, x.poster); return ex; }
+  const f = addFilm({ t: x.t, fr: x.fr || '', o: x.o || '', y: x.y, k: x.k || 'f', g: x.g?.length ? x.g : ['dr'], co: x.co || [], d: extra.d || [], c: extra.c || [], col: extra.col, src: 'tmdb' });
+  if (x.poster) setPoster(f.id, x.poster); return f;
+}
+async function sitePersonBlock(name, s, p) {
+  let d; try { d = await window.sitePerson(name); } catch { return; }
+  if (current !== 'personne-' + s || !d) return;
+  const hero = $('.hero > div[style]'); const out = $('#pTxt');
+  if (d.photo && hero) { hero.style.display = 'flex'; hero.style.gap = 'clamp(20px,4vw,48px)'; hero.style.alignItems = 'flex-start'; hero.style.flexWrap = 'wrap'; const ph = document.createElement('div'); ph.className = 'pphoto'; const img = new Image(); img.src = d.photo; img.alt = d.n; ph.append(img); hero.prepend(ph); }
+  const life = [d.naissance && ('Né(e) le ' + frDate(d.naissance) + (d.lieu ? ' à ' + d.lieu : '')), d.deces && ('mort(e) le ' + frDate(d.deces))].filter(Boolean).join(', ');
+  if (!S.sample && out) out.innerHTML = `${life ? `<p class="mut" style="font-weight:600">${esc(life)}</p>` : ''}${d.bio ? md(d.bio.split(/\n+/).slice(0, 4).join('\n\n')) : '<p class="mut">Pas de biographie disponible.</p>'}`;
+  else if (life && out) out.insertAdjacentHTML('afterbegin', `<p class="mut" style="font-weight:600">${esc(life)}</p>`);
+  const works = (d.works || []).filter(x => x.t && x.y);
+  if (!works.length) return;
+  const films = works.map(x => tmdbToFilm(x, d.dir ? { d: [d.n] } : { c: [d.n] }));
+  const box = document.createElement('section'); box.className = 'sec';
+  box.innerHTML = `<div class="sech"><div><h2>Filmographie</h2><p>${d.dir ? 'Réalisations' : 'Rôles marquants'}, de la plus ancienne à la plus récente.</p></div></div><div class="grid">${films.map((f, i) => card(f, works[i].role ? `<div class="cm">${esc(works[i].role)}</div>` : '')).join('')}</div>`;
+  const anchor = $('#pMore'); anchor ? anchor.before(box) : V.firstElementChild.append(box);
+  films.forEach(f => f.src === 'tmdb' && persistFilm(f));
 }

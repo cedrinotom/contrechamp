@@ -41,7 +41,15 @@ if (!window.claude) {
   let uid = null; try { uid = localStorage.getItem('cc:uid'); if (!uid) { uid = 'u' + Math.random().toString(36).slice(2, 12); localStorage.setItem('cc:uid', uid); } } catch { uid = 'u' + Math.random().toString(36).slice(2, 12); }
   const user = { id: async () => uid, can: async () => true, canEdit: async () => true, isOwner: async () => true, me: async () => ({ id: uid }), profiles: async () => ({}) };
 
-  window.claude = { use: async n => ({ sample, db, user })[n] ?? null };
+  const status = fetch('/api/film?op=status').then(r => r.json()).catch(() => ({}));
+  window.siteStatus = status;
+  window.claude = { use: async n => { const st = await status; if (n === 'sample') return st.claude ? sample : null; return ({ db, user })[n] ?? null; } };
+  window.sitePerson = async n => { const r = await fetch('/api/film?op=person&n=' + encodeURIComponent(n)); if (!r.ok) throw new Error('personne'); return r.json(); };
+  /* Affiches réelles : chargées au fil de l'eau pour les cartes visibles */
+  const queue = [], busy = new Set(); let running = 0;
+  const pump = () => { while (running < 5 && queue.length) { const f = queue.shift(); running++; fetch(`/api/film?op=img&t=${encodeURIComponent(f.t)}&y=${f.y || ''}&k=${f.k || 'f'}&fr=${encodeURIComponent(f.fr || '')}`).then(r => r.ok ? r.json() : {}).then(j => { if (j.poster) window.ccPosterFound?.(f.id, j.poster); else window.ccPosterMissing?.(f.id); }).catch(() => { }).finally(() => { running--; pump(); }); } };
+  const io = 'IntersectionObserver' in window ? new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { io.unobserve(e.target); const id = e.target.dataset.need; const f = window.S?.byId?.get(id); if (f && !busy.has(id)) { busy.add(id); queue.push(f); pump(); } } }, { rootMargin: '300px' }) : null;
+  new MutationObserver(() => { if (!io) return; document.querySelectorAll('[data-need]:not([data-obs])').forEach(el => { el.dataset.obs = 1; io.observe(el); }); }).observe(document.documentElement, { childList: true, subtree: true });
 
   /* Données de films en direct : TMDB + OMDb + AlloCiné + Letterboxd (voir /api/film) */
   window.siteFilm = async f => { const u = `/api/film?t=${encodeURIComponent(f.t)}&y=${f.y || ''}&k=${f.k || 'f'}&fr=${encodeURIComponent(f.fr || '')}`; const r = await fetch(u); if (!r.ok) throw new Error('film'); return r.json(); };

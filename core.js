@@ -174,9 +174,13 @@ function seenInfo(f) {
   return { seen: !!m || !!st.seen[f.id], r: m?.r || st.notes?.[f.id] || 0, wl: !!S.me?.wlset?.has(f.id) || !!st.wl[f.id], liked: m?.l };
 }
 function stars(r) { if (!r) return ''; const full = Math.floor(r), half = r % 1 >= .5; return '★'.repeat(full) + (half ? '½' : ''); }
-const posterUrl = id => window.CC_SITE ? (ls.get('posters', {})[id] || null) : null;
-function setPoster(id, u) { if (!u || !/^https:\/\/image\.tmdb\.org\//.test(u)) return; const P = ls.get('posters', {}); if (P[id] !== u) { P[id] = u; ls.set('posters', P); } }
-function posterHTML(f, big) { const u = posterUrl(f.id); return u ? `<img src="${esc(u)}" alt="${esc(title(f))}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">` : poster(f, big); }
+let POSTERS = null; const posterUrl = id => { if (!window.CC_SITE) return null; POSTERS = POSTERS || ls.get('posters', {}); return POSTERS[id] || null; };
+const NOPOSTER = new Set();
+window.S = S;
+window.ccPosterFound = (id, u) => { setPoster(id, u); document.querySelectorAll(`[data-need="${CSS.escape(id)}"]`).forEach(el => { const f = S.byId.get(id); el.removeAttribute('data-need'); el.innerHTML = `<img src="${esc(u)}" alt="${esc(f ? title(f) : '')}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">`; }); };
+window.ccPosterMissing = id => NOPOSTER.add(id);
+function setPoster(id, u) { if (!u || !/^https:\/\/image\.tmdb\.org\//.test(u)) return; POSTERS = POSTERS || ls.get('posters', {}); if (POSTERS[id] !== u) { POSTERS[id] = u; ls.set('posters', POSTERS); } }
+function posterHTML(f, big) { const u = posterUrl(f.id); return u ? `<img src="${esc(u)}" alt="${esc(title(f))}" loading="lazy" style="width:100%;height:100%;object-fit:cover;display:block">` : (window.CC_SITE && !NOPOSTER.has(f.id) ? `<div data-need="${esc(f.id)}" style="width:100%;height:100%">${poster(f, big)}</div>` : poster(f, big)); }
 function card(f, extra = '') {
   const si = seenInfo(f);
   const b = si.seen ? `<span class="badge">${si.r ? stars(si.r) : 'Vu'}</span>` : si.wl ? '<span class="badge wl">À voir</span>' : '';
@@ -193,7 +197,7 @@ document.addEventListener('pointerout', e => { const c = e.target.closest?.('[da
 /* ---------- capacités Claude ---------- */
 async function initCaps() {
   const C = window.claude; if (!C?.use) return;
-  C.use('sample').then(s => { S.sample = s; if (s) s.limits?.().then(l => { S.webOK = true; }).catch(() => { }); refreshCapsUI(); }).catch(() => { });
+  C.use('sample').then(s => { S.sample = s; if (s) s.limits?.().then(l => { S.webOK = true; }).catch(() => { }); refreshCapsUI(); if (s && bootedData) rerender(); }).catch(() => { });
   C.use('user').then(async u => { S.user = u; if (u) { try { S.uid = await u.id(); } catch { } try { const cw = await u.can?.('data.write'); if (cw === false) S.canWrite = false; } catch { } } }).catch(() => { }).finally(() => { capsDone.user = true; bootData(); });
   C.use('db').then(d => { S.db = d; }).catch(() => { }).finally(() => { capsDone.db = true; bootData(); });
   C.use('room').then(r => { S.room = r; }).catch(() => { });
@@ -211,6 +215,7 @@ async function bootData() {
   refreshCapsUI(); rerender();
 }
 function refreshCapsUI() { document.body.classList.toggle('noai', !S.sample); }
+const AI = (cls = '') => `class="ai-only ${cls}"`;
 let stateTimer;
 function saveState() { ls.set('state', S.state); clearTimeout(stateTimer); stateTimer = setTimeout(async () => { if (S.db && S.uid) { try { await S.db.doc('data/users/' + S.uid + '/state').set(structuredClone(S.state)); } catch { } } }, 900); }
 

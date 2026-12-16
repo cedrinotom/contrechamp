@@ -19,6 +19,15 @@ h1,h2,h3{font-family:var(--fd),var(--fb);font-weight:var(--fdw);line-height:1.05
 pre,.scroll{overflow-x:auto}code{overflow-wrap:anywhere}
 :focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 [hidden]{display:none!important}
+body.noai .ai-only{display:none!important}
+.cast{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 12px;scroll-snap-type:x mandatory}
+.cast a{flex:0 0 112px;text-decoration:none;text-align:center;scroll-snap-align:start}
+.cast .ph{width:112px;height:140px;border-radius:12px;overflow:hidden;background:var(--sur2);display:grid;place-items:center;font-family:var(--fd),var(--fb);font-weight:900;font-size:34px;margin-bottom:6px}
+.cast img{width:100%;height:100%;object-fit:cover;display:block}
+.cast b{display:block;font-size:14px;line-height:1.2}
+.cast small{color:var(--mut);font-size:12px}
+.pphoto{width:clamp(140px,22vw,240px);aspect-ratio:3/4;border-radius:18px;overflow:hidden;box-shadow:0 24px 60px rgb(0 0 0/.45);flex:none}
+.pphoto img{width:100%;height:100%;object-fit:cover;display:block}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
@@ -57,7 +66,7 @@ body{padding-bottom:72px}}
  <div class="topin">
   <a class="logo" href="#accueil" aria-label="Contrechamp, accueil"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M2 6 L15 16 L2 26 Z" fill="var(--acc)"/><path d="M30 6 L17 16 L30 26 Z" fill="currentColor"/></svg><span>Contrechamp</span></a>
   <nav class="nav" aria-label="Sections">
-   <a href="#explorer">Découvrir</a><a href="#parcours">Parcours</a><a href="#critique">Le Critique</a><a href="#quiz">Quiz</a><a href="#soiree">Soirée</a><a href="#profil">Profil</a>
+   <a href="#explorer">Découvrir</a><a href="#parcours">Parcours</a><a href="#critique" class="ai-only">Le Critique</a><a href="#quiz">Quiz</a><a href="#soiree">Soirée</a><a href="#profil">Profil</a>
   </nav>
   <div class="srch" role="search">
    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg>
@@ -70,7 +79,7 @@ body{padding-bottom:72px}}
 <nav class="tabbar" aria-label="Sections">
  <a href="#accueil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 11 12 4l9 7v9H3z"/></svg>Accueil</a>
  <a href="#explorer"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="9" rx="1"/><rect x="3" y="15" width="7" height="6" rx="1"/><rect x="14" y="15" width="7" height="6" rx="1"/></svg>Découvrir</a>
- <a href="#critique"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Critique</a>
+ <a href="#critique" class="ai-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 5h16v11H9l-5 4z"/></svg>Critique</a>
  <a href="#quiz"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 1 1 3 2.5c-.6.2-.5 1-.5 1.5M12 17h.01"/></svg>Quiz</a>
  <a href="#soiree"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 3h8l-1 7a3 3 0 0 1-6 0zM12 13v7M8 21h8"/></svg>Soirée</a>
  <a href="#profil"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg>Profil</a>

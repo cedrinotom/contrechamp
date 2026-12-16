@@ -27,15 +27,17 @@ async function viewFilm(id) {
       ${S.me?.map.has(f.id) ? `<span class="pill on">Vu sur Letterboxd${si.r ? ' · ' + stars(si.r) : ''}${si.liked ? ' · ♥' : ''}</span>` : `<button class="pill ${S.state.seen[f.id] ? 'on' : ''}" id="fSeen" style="border:0;cursor:pointer">${S.state.seen[f.id] ? '✓ Vu' : 'Marquer comme vu'}</button>`}
       ${S.me?.wlset.has(f.id) ? '<span class="pill">Dans votre watchlist Letterboxd</span>' : `<button class="pill ${S.state.wl[f.id] ? 'on' : ''}" id="fWl" style="border:0;cursor:pointer">${S.state.wl[f.id] ? '✓ À voir' : '+ À voir'}</button>`}
     </div>
-    <div class="acts"><a class="btn" href="#critique" id="fAsk">Parler de ce film au Critique</a>${links.slice(0, 3).map(([n, u]) => `<a class="btn gh sm" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
+    <div class="acts"><a class="btn ai-only" href="#critique" id="fAsk">Parler de ce film au Critique</a>${links.slice(0, 3).map(([n, u]) => `<a class="btn gh sm" href="${u}" target="_blank" rel="noopener">${n}</a>`).join('')}</div>
    </div></div></section>
 
   <section class="sec two" style="align-items:start">
    <div><div class="sech"><div><h2>Pourquoi le voir</h2></div><button class="btn gh sm" id="eRe" hidden>Réécrire</button></div><div id="edito"><div class="skel" style="height:34px;width:80%"></div><div class="skel"></div><div class="skel"></div><div class="skel" style="width:70%"></div></div></div>
-   <div><div class="sech"><div><h2>Pour vous</h2></div></div><div id="perso" class="panel"></div>
+   <div><div class="sech ai-only"><div><h2>Pour vous</h2></div></div><div id="perso" class="panel ai-only"></div>
      ${friends.length ? `<h3 style="margin:22px 0 10px;font-size:24px">Vos amis</h3><div class="friends">${friends.map(([p, x]) => `<span>${esc(p.name)} : ${x.r ? stars(x.r) : 'vu'}${x.l ? ' ♥' : ''}</span>`).join('')}</div>` : ''}
    </div>
   </section>
+
+  <section class="sec" id="castS" hidden><div class="sech"><div><h2>Distribution</h2></div><a class="btn gh sm" id="trailer" hidden target="_blank" rel="noopener">▶ Bande-annonce</a></div><div class="cast" id="cast"></div></section>
 
   <section class="sec"><div class="sech"><div><h2>Les notes</h2><p id="nDate">IMDb, Rotten Tomatoes, Metacritic, AlloCiné presse et spectateurs, moyenne Letterboxd : relevées sur le web par le Critique.</p></div><button class="btn gh sm" id="nRe" hidden>Actualiser</button></div><div id="notes"></div></section>
 
@@ -52,6 +54,7 @@ async function viewFilm(id) {
   const fiche = await getFiche(f.id) || {};
   if (current !== 'film-' + f.id) return;
   if (fiche.live?.poster) showRealPoster(f, fiche.live.poster);
+  if (fiche.live && window.CC_SITE) renderSite(f, fiche.live);
   if (fiche.edito) renderEdito(f, fiche.edito); else genEdito(f);
   const fresh = fiche.live && (Date.now() - new Date(fiche.live.at || 0).getTime()) < 7 * 864e5;
   if (fiche.live) renderLive(f, fiche.live); if (!fresh) genLive(f, !!fiche.live);
@@ -62,7 +65,7 @@ async function viewFilm(id) {
 function noAI(el) { el.innerHTML = `<p class="mut">Le Critique n'est pas disponible dans cette vue. Ouvrez Contrechamp depuis Claude en étant connecté pour les résumés, les notes et les plateformes.</p>`; }
 
 async function genEdito(f) {
-  const el = $('#edito'); if (!el) return; if (!S.sample) return noAI(el);
+  const el = $('#edito'); if (!el) return; if (!S.sample) { if (window.CC_SITE) return; return noAI(el); }
   el.innerHTML = '<p class="mut"><span class="spin"></span> Le Critique écrit…</p>';
   try {
     const v = await askJSON(`${CRITIC}\n\nÉcris la fiche de l'œuvre suivante pour donner furieusement envie de la voir, sans divulgâcher : ${f.t} (${f.y})${f.fr ? ', titre français ' + f.fr : ''}${f.d.length ? ', de ' + f.d.join(' et ') : ''}${f.c.length ? ', avec ' + f.c.join(', ') : ''}. Type : ${KINDS[f.k]}.\nRéponds en JSON : {"accroche": une phrase-choc de 20 mots max, "resume": 2 paragraphes de synopsis vivant et sans spoiler, "raisons": [4 raisons précises de le regarder, chacune {"t": titre court, "d": 1-2 phrases concrètes (mise en scène, interprétation, musique, contexte, influence)}], "contexte": 1 paragraphe sur sa place dans l'histoire du cinéma et sa réception, "savoir": [3 anecdotes de tournage ou de production vérifiables], "avertissement": contenus sensibles éventuels en une phrase, ou "", "duree": durée en minutes (nombre) ou pour une série "N saisons", "langue": langue(s) originale(s), "proches": [5 œuvres proches à voir si on aime, {"t": titre international, "y": année}], "ensuite": [3 œuvres pour aller plus loin, plus exigeantes ou méconnues, {"t","y"}]}`);
@@ -93,11 +96,13 @@ async function siteLive(f, quiet) {
   try {
     const d = await window.siteFilm(f);
     if (!d.tmdb && Object.values(d.notes || {}).every(v => v == null) && S.sample) return genLiveAI(f, quiet);
-    const live = { notes: d.notes, abonnement: d.abonnement, gratuit: d.gratuit, location: d.location, salles: '', sources: (d.sources || []).filter(s => safeUrl(s.u)), at: d.at, poster: d.tmdb?.poster || null, duree: d.tmdb?.duree || null, resumeTmdb: d.tmdb?.resume || '' };
+    const T = d.tmdb || {};
+    const live = { notes: d.notes, abonnement: d.abonnement, gratuit: d.gratuit, location: d.location, salles: '', sources: (d.sources || []).filter(s => safeUrl(s.u)), at: d.at, poster: T.poster || null, duree: T.duree || null, saisons: T.saisons || null, resumeTmdb: T.resume || '', tagline: T.tagline || '', cast: T.cast || [], dirs: T.dirs || [], reco: T.reco || [], trailer: safeUrl(T.trailer) };
+    if (!f.d.length && live.dirs.length) f.d = live.dirs.map(x => x.n); if (!f.c.length && live.cast.length) f.c = live.cast.slice(0, 5).map(x => x.n); if (f.src !== 'base') persistFilm(f);
     if (live.poster) { setPoster(f.id, live.poster); showRealPoster(f, live.poster); }
     await putFiche(f.id, { live });
-    if (current === 'film-' + f.id) renderLive(f, live);
-  } catch (e) { if (S.sample) return genLiveAI(f, quiet); if (nEl && !quiet) nEl.innerHTML = '<p class="mut">Notes indisponibles pour le moment.</p>'; }
+    if (current === 'film-' + f.id) { renderLive(f, live); renderSite(f, live); }
+  } catch (e) { if (S.sample) return genLiveAI(f, quiet); if (nEl && !quiet) nEl.innerHTML = '<p class="mut">Notes indisponibles pour le moment.</p>'; const ed = $('#edito'); if (ed && !ed.querySelector('.accroche,.prose')) ed.innerHTML = '<p class="mut">Résumé indisponible : vérifiez la clé TMDB dans Vercel.</p>'; }
 }
 function showRealPoster(f, u) {
   const el = $('#fPo'); if (!el) return; const img = new Image(); img.crossOrigin = 'anonymous'; img.alt = title(f); img.style.cssText = 'width:100%;height:100%;object-fit:cover;display:block';
@@ -155,4 +160,17 @@ async function renderPerso(f) {
     try { const { text } = await ask(`${CRITIC}\n\n${profileDigest(S.me, 30)}\n\nŒuvre : ${f.t} (${f.y}) de ${f.d.join(', ')}.${si.seen ? ` Cette personne l'a vue${si.r ? ' et notée ' + si.r + '/5' : ''}. En 1 paragraphe, dis ce que cela révèle de ses goûts, puis conseille 2 œuvres à voir ensuite avec [[Titre|année]].` : ` En 1 paragraphe tutoyant, dis franchement si elle va l'aimer et pourquoi, en citant ses propres films (avec [[Titre|année]]). Puis une phrase : « Dans quel état d'esprit le regarder ».`}`, { onText: ({ text }) => { el.innerHTML = md(text); } }); ls.set(k, text); }
     catch (e) { el.innerHTML = `<p class="mut">${esc(aiMsg(e))}</p>`; }
   };
+}
+
+/* ---------- vrai site : distribution, synopsis, recommandations ---------- */
+function renderSite(f, L) {
+  const cs = $('#castS'), c = $('#cast'); if (!cs) return;
+  const people = [...(L.dirs || []).map(x => ({ ...x, role: f.k === 's' ? 'Création' : 'Réalisation' })), ...(L.cast || [])];
+  if (people.length) { cs.hidden = false; c.innerHTML = people.map(x => `<a href="#personne-${slug(x.n)}"><div class="ph">${safeUrl(x.photo) ? `<img src="${esc(x.photo)}" alt="${esc(x.n)}" loading="lazy">` : esc((x.n || '?')[0])}</div><b>${esc(x.n)}</b><small>${esc(x.role || '')}</small></a>`).join(''); }
+  const tr = $('#trailer'); if (tr && L.trailer) { tr.href = L.trailer; tr.hidden = false; }
+  if (L.duree && $('#fDur') && !$('#fDur').textContent) $('#fDur').textContent = f.k === 's' ? (L.saisons ? plural(L.saisons, 'saison') : '') : `${Math.floor(L.duree / 60)} h ${String(L.duree % 60).padStart(2, '0')}`;
+  const ed = $('#edito');
+  if (!S.sample && ed && !ed.querySelector('.accroche')) ed.innerHTML = `${L.tagline ? `<p class="accroche">${esc(L.tagline)}</p>` : ''}${L.resumeTmdb ? `<div class="prose"><p>${esc(L.resumeTmdb)}</p></div>` : '<p class="mut">Pas de résumé disponible.</p>'}`;
+  const more = $('#more');
+  if (more && !S.sample && L.reco?.length) { const films = L.reco.filter(x => x.t && x.y).map(x => tmdbToFilm(x)); more.innerHTML = `<div class="sech"><div><h2>Si vous aimez</h2><p>Œuvres proches, d'après les spectateurs de TMDB.</p></div></div>${rowOf(films)}`; films.forEach(x => x.src === 'tmdb' && persistFilm(x)); }
 }

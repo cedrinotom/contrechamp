@@ -60,10 +60,10 @@ async function viewProfile() {
     <div style="display:flex;gap:clamp(20px,4vw,48px);flex-wrap:wrap;margin:22px 0">
      ${[[p.n, 'films vus'], [p.nr, 'notés'], [p.avg ? p.avg.toFixed(2).replace('.', ',') : '—', 'moyenne'], [p.wl.length, 'à voir'], [cu.score + ' %', 'des incontournables']].map(([v, l]) => `<div><div class="score" style="font-size:clamp(40px,6vw,72px)">${esc(v)}</div><div class="mut" style="font-weight:600">${l}</div></div>`).join('')}
     </div>
-    <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="prUp">Actualiser mon Letterboxd</button><a class="btn gh" href="#critique" id="prAsk">Discuter avec le Critique</a></div>
+    <div class="acts" style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn" id="prUp">Actualiser mon Letterboxd</button><a class="btn gh ai-only" href="#critique" id="prAsk">Discuter avec le Critique</a></div>
    </div></section>
 
-   <section class="sec two"><div class="panel"><h2 style="font-size:30px;margin-bottom:6px">Portrait par le Critique</h2><div id="portrait" class="prose"></div></div>
+   <section class="sec two ai-only"><div class="panel"><h2 style="font-size:30px;margin-bottom:6px">Portrait par le Critique</h2><div id="portrait" class="prose"></div></div>
     <div class="panel"><h2 style="font-size:30px;margin-bottom:6px">Votre plan de route</h2><p class="mut sm" style="margin-top:0">Douze œuvres, dans l'ordre, pour aller plus loin à partir de vos goûts.</p><div id="plan"></div></div></section>
 
    <section class="sec"><div class="sech"><div><h2>Indice de culture ciné</h2><p>Part des œuvres essentielles du catalogue que vous avez vues, par époque, région et genre. ${cu.seenCanon}/${cu.canonN} incontournables vus.</p></div></div>
