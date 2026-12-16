@@ -13,7 +13,7 @@ async function tget(path, params = '') { const T = tm(); if (!T) return null; co
 function toFilm(x, type) {
   const tv = (x.media_type || type) === 'tv'; const y = parseInt(String(x.release_date || x.first_air_date || '').slice(0, 4)) || 0;
   const orig = x.original_title || x.original_name || ''; const fr = x.title || x.name || '';
-  return { t: latin(orig) ? orig : fr, fr: fr !== orig ? fr : '', o: latin(orig) ? '' : orig, y, k: tv ? 's' : ((x.genre_ids || []).includes(99) ? 'd' : 'f'), g: [...new Set((x.genre_ids || (x.genres || []).map(g => g.id)).map(i => GEN[i]).filter(Boolean))].slice(0, 3), co: (x.origin_country || []).slice(0, 3), poster: IMG(x.poster_path), pop: x.popularity || 0 };
+  return { t: latin(orig) ? orig : fr, fr: fr !== orig ? fr : '', o: latin(orig) ? '' : orig, y, k: tv ? 's' : ((x.genre_ids || []).includes(99) ? 'd' : 'f'), g: [...new Set((x.genre_ids || (x.genres || []).map(g => g.id)).map(i => GEN[i]).filter(Boolean))].slice(0, 3), co: (x.origin_country || []).slice(0, 3), poster: IMG(x.poster_path), backdrop: IMG(x.backdrop_path, 'w1280'), pop: x.popularity || 0 };
 }
 async function find(t, y, k, fr) {
   const type = k === 's' ? 'tv' : 'movie';
@@ -26,7 +26,8 @@ async function tmdb(t, y, k, fr) {
   if (!tm()) return null; const F = await find(t, y, k, fr); if (!F) return null; const { type } = F;
   const d = await tget(`${type}/${F.hit.id}`, '&append_to_response=credits,watch/providers,external_ids,recommendations,videos&include_video_language=fr,en'); if (!d) return null;
   const P = d['watch/providers']?.results?.FR || {};
-  const names = a => (a || []).map(p => p.provider_name).filter(Boolean);
+  const names = a => (a || []).filter(p => p.provider_name).map(p => ({ n: p.provider_name, logo: IMG(p.logo_path, 'w154') }));
+  const uniq = a => { const s = new Set(); return a.filter(x => !s.has(x.n) && s.add(x.n)); };
   const crew = d.credits?.crew || [];
   const dirs = type === 'tv' ? (d.created_by || []).map(c => ({ n: c.name, photo: IMG(c.profile_path, 'w185') })) : crew.filter(c => c.job === 'Director').map(c => ({ n: c.name, photo: IMG(c.profile_path, 'w185') }));
   const vid = (d.videos?.results || []).filter(v => v.site === 'YouTube' && /Trailer|Teaser/.test(v.type)).sort((a, b) => (b.iso_639_1 === 'fr') - (a.iso_639_1 === 'fr'))[0];
@@ -35,11 +36,12 @@ async function tmdb(t, y, k, fr) {
     poster: IMG(d.poster_path, 'w500'), backdrop: IMG(d.backdrop_path, 'w1280'),
     duree: d.runtime || (d.episode_run_time && d.episode_run_time[0]) || null, saisons: d.number_of_seasons || null,
     resume: d.overview || '', tagline: d.tagline || '', tmdbNote: d.vote_average || null,
+    backdrops: [],
     film: { ...toFilm(d, type), co: (d.production_countries || []).map(c => c.iso_3166_1).slice(0, 3).concat(d.origin_country || []).slice(0, 3) },
     dirs, cast: (d.credits?.cast || []).slice(0, 12).map(c => ({ n: c.name, role: c.character || '', photo: IMG(c.profile_path, 'w185') })),
     reco: (d.recommendations?.results || []).slice(0, 12).map(x => toFilm(x, type)),
     trailer: vid ? 'https://www.youtube.com/watch?v=' + vid.key : null,
-    abonnement: names(P.flatrate), gratuit: [...names(P.free), ...names(P.ads)], location: [...new Set([...names(P.rent), ...names(P.buy)])], lien: P.link || null
+    abonnement: names(P.flatrate), gratuit: uniq([...names(P.free), ...names(P.ads)]), location: uniq([...names(P.rent), ...names(P.buy)]), lien: P.link || null
   };
 }
 async function person(n) {
@@ -84,7 +86,7 @@ export default async function handler(req, res) {
   const { op = 'film', t, y, k = 'f', fr = '', n } = req.query || {};
   try {
     if (op === 'status') { return res.json({ claude: !!process.env.ANTHROPIC_API_KEY, tmdb: !!process.env.TMDB_API_KEY, omdb: !!process.env.OMDB_API_KEY, store: !!((process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL) && (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN)) }); }
-    if (op === 'img') { if (!t) return res.status(400).json({ error: 't manquant' }); const F = await find(t, y, k, fr); res.setHeader('Cache-Control', 's-maxage=2592000, stale-while-revalidate=2592000'); return res.json({ poster: F ? IMG(F.hit.poster_path) : null }); }
+    if (op === 'img') { if (!t) return res.status(400).json({ error: 't manquant' }); const F = await find(t, y, k, fr); res.setHeader('Cache-Control', 's-maxage=2592000, stale-while-revalidate=2592000'); return res.json({ poster: F ? IMG(F.hit.poster_path) : null, backdrop: F ? IMG(F.hit.backdrop_path, 'w1280') : null }); }
     if (op === 'person') { if (!n) return res.status(400).json({ error: 'n manquant' }); const P = await person(n); res.setHeader('Cache-Control', 's-maxage=604800'); return P ? res.json(P) : res.status(404).json({ error: 'introuvable' }); }
     if (!t) return res.status(400).json({ error: 't manquant' });
     const T = await tmdb(t, y, k, fr).catch(() => null);
