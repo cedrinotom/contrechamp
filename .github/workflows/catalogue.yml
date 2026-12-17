@@ -1,0 +1,82 @@
+# Import et synchronisation du catalogue Contrechamp depuis TMDB, gratuitement, par GitHub Actions.
+#
+# Lancement : onglet « Actions » du dépôt → « Catalogue Contrechamp » → « Run workflow » (laisser « tout »).
+# Ensuite, rien à faire : tant que l'import n'est pas fini, chaque exécution relance automatiquement la suivante.
+# Puis, chaque nuit : synchronisation avec les modifications publiées par TMDB (nouveaux films, affiches, notes, plateformes).
+# Secret requis : TMDB_API_KEY (Settings → Secrets and variables → Actions → New repository secret).
+name: Catalogue Contrechamp
+on:
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: "tout (fiches détaillées + toute la base) · detaille · etendu · series"
+        default: "tout"
+      target:
+        description: "Nombre de fiches détaillées (catalogue riche : synopsis, distribution, galerie…)"
+        default: "20000"
+      minvotes:
+        description: "Catalogue étendu : nombre minimal de votes TMDB (0 = absolument tous les films avec affiche)"
+        default: "3"
+      relance:
+        description: "Compteur de relances automatiques (laisser 0)"
+        default: "0"
+  schedule:
+    - cron: "17 2 * * *"   # chaque nuit : synchronisation, puis poursuite de l'import s'il n'est pas terminé
+permissions:
+  contents: write
+  actions: write
+concurrency:
+  group: catalogue
+  cancel-in-progress: false
+jobs:
+  import:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    env:
+      TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+      MODE: ${{ inputs.mode || 'tout' }}
+      TARGET: ${{ inputs.target || '20000' }}
+      MINVOTES: ${{ inputs.minvotes || '3' }}
+      RELANCE: ${{ inputs.relance || '0' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Synchronisation avec TMDB (modifications depuis la dernière fois)
+        if: github.event_name == 'schedule'
+        run: node import-all.mjs --changes --max-minutes 40 || true
+      - name: Fiches détaillées (reprise automatique)
+        id: core
+        if: env.MODE == 'tout' || env.MODE == 'detaille'
+        run: |
+          set +e
+          node import-catalog.mjs --target "$TARGET" --max-minutes 140
+          node check-catalog.mjs --expect "$TARGET" > /dev/null; echo "incomplet=$?" >> "$GITHUB_OUTPUT"
+      - name: Toute la base TMDB (catalogue étendu, reprise automatique)
+        id: ext
+        if: env.MODE == 'tout' || env.MODE == 'etendu'
+        run: |
+          set +e
+          node import-all.mjs --min-votes "$MINVOTES" --max-minutes 150
+          code=$?; echo "code=$code" >> "$GITHUB_OUTPUT"; if [ "$code" != "0" ] && [ "$code" != "3" ]; then exit $code; fi
+      - name: Séries
+        if: env.MODE == 'series'
+        run: node import-catalog.mjs --kind tv --target 2000 --max-minutes 300 || true
+      - name: Contrôle des niveaux de complétude
+        if: always()
+        run: node check-catalog.mjs || true
+      - name: Publier les fichiers du catalogue
+        if: always()
+        run: |
+          git config user.name "contrechamp-catalogue"
+          git config user.email "contrechamp-catalogue@users.noreply.github.com"
+          git add data/cat
+          git commit -m "Catalogue : mise à jour du $(date -u +%F)" || echo "Rien de nouveau à publier"
+          git pull --rebase
+          git push
+      - name: Relancer automatiquement si l'import n'est pas terminé
+        if: success() && (steps.ext.outputs.code == '3' || steps.core.outputs.incomplet == '1') && fromJSON(env.RELANCE) < 15
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run catalogue.yml -f mode="$MODE" -f target="$TARGET" -f minvotes="$MINVOTES" -f relance="$((RELANCE + 1))"
