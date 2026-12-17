@@ -48,6 +48,7 @@ async function viewFilm(id) {
    <span id="where-anchor"></span>
    <section class="sec rv" id="whereS" hidden>${secH('<span id="wDate">En France</span>', 'Où le regarder', '', `<a class="btn ghost sm" href="${links[3][1]}" target="_blank" rel="noopener">JustWatch ↗</a>`)}<div class="prov" id="where"></div><p class="mut sm" id="wSubs" hidden></p></section>
    <section class="sec rv" id="notesS" hidden>${secH('<span id="nDate">Notes</span>', 'Notes et critiques')}<div class="notes" id="notes"></div><div class="srcs" id="nSrc"></div></section>
+   ${window.CC_SITE ? criticBox(f) : ''}
    <section class="sec rv" id="ediS" hidden><div class="split"><div id="edito"></div><div id="perso"></div></div></section>
    <section class="sec rv" id="castS">${secH('Devant et derrière la caméra', 'Distribution')}<div class="cast" id="cast">${[...f.d.map(n => ({ n, role: f.k === 's' ? 'Création' : 'Réalisation' })), ...f.c.map(n => ({ n }))].map(castItem).join('')}</div></section>
    <section class="sec rv">${secH('Couleurs, lieux, lumière', 'Univers visuel')}<div class="split"><div><div class="swatches" aria-label="Palette du film">${['deep', 'surf', 'dom', 'sec', 'acc', 'light'].map(k => `<i style="background:${palOf(f)[k]}"></i>`).join('')}</div><p class="t-ann" style="margin-top:8px">${PAL_ED[f.id] ? 'Palette éditoriale.' : (ls.get('pals', {})[f.id] ? 'Palette extraite des photographies du film.' : 'Palette dérivée de la couleur clé du film.')}</p>
@@ -55,7 +56,7 @@ async function viewFilm(id) {
      ${unis.length ? `<div class="t-meta" style="margin:22px 0 10px">Présent dans les Univers</div><div class="chips">${unis.map(u => `<a class="chip" href="#univers-${esc(u.id)}">${esc(u.t)}</a>`).join('')}</div>` : ''}</div>
      <div class="gallery" id="gal" hidden></div></div></section>
    <section class="sec rv" id="prodS" hidden>${secH('Source : TMDB', 'Production')}<div class="facts" id="prod"></div></section>
-   <section class="sec rv ai-only" id="anecS">${secH('Recherchées sur le web, avec leurs sources', 'Anecdotes vérifiées')}<div id="anec"><button class="btn ghost" id="anecGo">Chercher des anecdotes sourcées</button><p class="t-ann" style="margin-top:8px">La recherche est faite par l'IA (fournisseur Anthropic) ; seules les anecdotes accompagnées d'une source sont affichées.</p></div></section>
+   ${window.CC_SITE ? '' : `<section class="sec rv ai-only" id="anecS">${secH('Recherchées sur le web, avec leurs sources', 'Anecdotes vérifiées')}<div id="anec"><button class="btn ghost" id="anecGo">Chercher des anecdotes sourcées</button><p class="t-ann" style="margin-top:8px">La recherche est faite par l'IA (fournisseur Anthropic) ; seules les anecdotes accompagnées d'une source sont affichées.</p></div></section>`}
    ${sim.length ? `<section class="sec rv">${secH('Même profil, mêmes ambiances', 'Films similaires', '', `<a class="btn ghost sm" href="#comme-${esc(f.id)}">Tout voir</a>`)}${rowOf(sim)}</section>` : ''}
    <div id="tmdbReco"></div>
    ${pair ? (() => { const o = pair[0] === f ? pair[1] : pair[0]; return `<section class="sec rv">${secH('Le Contrechamp', 'Regarder ' + esc(title(f)) + ' avec ' + esc(title(o)))}<div class="pairs"><a href="#film-${esc(f.id)}">${backHTML(f)}<span>${esc(title(f))}</span></a><a href="#film-${esc(o.id)}" data-pv="${esc(o.id)}">${backHTML(o)}<span>${esc(title(o))}</span></a></div><p class="t-acc" style="margin-top:18px;max-width:44ch">${esc(pair[2])}</p></section>`; })() : `<section class="sec rv ai-only" id="pairS">${secH('Le Contrechamp', 'Le film qui lui répond')}<div id="pairOut"><button class="btn ghost" id="pairGo">Proposer un Contrechamp</button><p class="t-ann" style="margin-top:8px">Proposition générée par l'IA, à partir d'une œuvre réelle.</p></div></section>`}
@@ -64,7 +65,7 @@ async function viewFilm(id) {
    <section class="sec"><div class="chips">${links.map(([n, u]) => `<a class="chip" href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div></section>
   </div>`, f);
 
-  upgradeBack(f);
+  upgradeBack(f); setAmb(ambFor(f));
   $('#fWl').onclick = () => { const on = toggleWL(f.id); $('#fWl').innerHTML = on ? '✓ Dans ma liste' : PLUS + ' Ma liste'; $('#fWl').setAttribute('aria-pressed', on); toast(on ? 'Ajouté à votre liste' : 'Retiré de votre liste'); };
   const sb = $('#fSeen'); if (sb) sb.onclick = () => { const on = toggleSeen(f.id); sb.textContent = on ? '✓ Déjà vu' : 'Déjà vu'; sb.setAttribute('aria-pressed', on); };
   $('#fWhereBtn').onclick = e => { e.preventDefault(); const w = $('#whereS'); (w.hidden ? $('#where-anchor') : w).scrollIntoView({ behavior: RM.matches ? 'auto' : 'smooth' }); if (w.hidden) toast('Recherche des plateformes en cours…'); };
@@ -73,6 +74,7 @@ async function viewFilm(id) {
   $('#anecGo') && ($('#anecGo').onclick = () => genAnec(f));
   $('#pairGo') && ($('#pairGo').onclick = () => genPair(f));
   $('#afterGo') && ($('#afterGo').onclick = () => genAfter(f));
+  if (window.CC_SITE) wireCritic(f);
 
   getLite(f).then(L => { if (current !== 'film-' + f.id || !L) return; fillHeroSyn(f, L); gallery(L.backdrops); if (L.cast?.length) $('#cast').innerHTML = castMerge(f, L.cast); });
   const fiche = await getFiche(f.id) || {};
@@ -116,7 +118,7 @@ async function renderPerso(f) {
   const el = $('#perso'); if (!el) return; $('#ediS').hidden = false;
   const si = seenInfo(f); const k = 'perso:' + f.id + ':' + S.me.n; const c = ls.get(k, null);
   if (c) { el.innerHTML = `<div class="t-meta" style="margin-bottom:12px">Pour vous</div><div class="crit prose">${md(c)}${citedRow(c)}</div>`; return; }
-  el.innerHTML = `<div class="t-meta" style="margin-bottom:12px">Pour vous</div><div class="crit"><p class="mut" style="margin:0 0 12px">${si.seen ? 'Ce que ce film dit de vos goûts.' : 'Le Critique compare avec vos notes Letterboxd.'}</p><button class="btn sm" id="pGo">${si.seen ? 'Analyser' : 'Est-ce un film pour moi ?'}</button><p class="t-ann" style="margin-top:8px">Un résumé de vos notes est envoyé au fournisseur IA (Anthropic).</p></div>`;
+  el.innerHTML = `<div class="t-meta" style="margin-bottom:12px">Pour vous</div><div class="crit"><p class="mut" style="margin:0 0 12px">${si.seen ? 'Ce que ce film dit de vos goûts.' : 'Le Critique compare avec vos notes Letterboxd.'}</p><button class="btn sm" id="pGo">${si.seen ? 'Analyser' : 'Est-ce un film pour moi ?'}</button><p class="t-ann" style="margin-top:8px">Un résumé de vos notes est envoyé au fournisseur d'IA configuré.</p></div>`;
   $('#pGo').onclick = async () => {
     const box = el.querySelector('.crit'); box.innerHTML = '<p class="mut"><span class="ld"><i></i><i></i></span> Le Critique compare avec vos goûts…</p>';
     try { const { text } = await ask(`${CRITIC}\n\n${profileDigest(S.me, 30)}\n\nŒuvre : ${f.t} (${f.y}) de ${f.d.join(', ')}.${si.seen ? ` Cette personne l'a vue${si.r ? ' et notée ' + si.r + '/5' : ''}. En 1 paragraphe, dis ce que cela révèle de ses goûts, puis conseille 2 œuvres à voir ensuite avec [[Titre|année]].` : ` En 1 paragraphe, dis franchement si elle va l'aimer et pourquoi, en citant ses propres films (avec [[Titre|année]]).`}`, { onText: ({ text }) => { box.innerHTML = md(text); } }); ls.set(k, text); box.classList.add('prose'); box.innerHTML = md(text) + citedRow(text); }
@@ -167,7 +169,7 @@ async function siteLive(f, quiet) {
   } catch (e) { if (S.sample) return genLiveAI(f, quiet); }
 }
 async function genLiveAI(f, quiet) {
-  if (!S.sample) return;
+  if (!S.sample || window.CC_SITE) return; // sur le site, les IA gratuites n'ont pas accès au web : on ne leur demande jamais de notes ni de disponibilités
   try {
     const v = await askJSON(`Cherche sur le web, pour l'œuvre « ${f.t} » (${f.y})${f.fr ? ', titre français « ' + f.fr + ' »' : ''}${f.d[0] ? ', de ' + f.d[0] : ''} :\n1. ses notes actuelles : IMDb (sur 10), Rotten Tomatoes (Tomatometer en %), Metacritic (Metascore sur 100), AlloCiné presse (sur 5), AlloCiné spectateurs (sur 5), moyenne Letterboxd (sur 5) ;\n2. où la regarder en France aujourd'hui : abonnements SVOD, gratuit, location ou achat numérique, et si elle est en salles.\nNe donne que ce que tu as trouvé ; mets null quand tu ne sais pas.\nRéponds uniquement en JSON : {"notes": {"imdb": nombre|null, "rt": nombre|null, "mc": nombre|null, "allo_presse": nombre|null, "allo_spect": nombre|null, "lb": nombre|null}, "abonnement": [noms], "gratuit": [noms], "location": [noms], "salles": phrase courte ou "", "sources": [{"t": titre de la page, "u": url}]}`, { webSearch: true });
     const num = x => (x === null || x === undefined || x === '' || isNaN(parseFloat(String(x).replace(',', '.')))) ? null : parseFloat(String(x).replace(',', '.'));

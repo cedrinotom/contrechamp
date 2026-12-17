@@ -4,5 +4,15 @@
   "private": true,
   "type": "module",
   "description": "Contrechamp, la plateforme des cinéphiles",
-  "engines": { "node": ">=20" }
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "import": "node import-catalog.mjs --target 30000",
+    "import:all": "node import-all.mjs",
+    "import:series": "node import-catalog.mjs --kind tv --target 2000",
+    "check": "node check-catalog.mjs",
+    "test": "node tests/run-tests.mjs",
+    "eval": "node tests/run-ai-eval.mjs"
+  }
 }

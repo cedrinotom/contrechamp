@@ -17,7 +17,7 @@ function pickHero(force) {
 }
 function heroBlock(f) {
   const si = seenInfo(f); const acc = accroche(f); const syn = synopsisOf(f); const rt = durOf(f);
-  return `<section class="hero" id="hero">${heroBd(f)}<div class="hin">
+  return `<section class="hero h3d" id="hero">${heroBd(f)}<div class="arches" aria-hidden="true"></div><canvas class="scene3d" aria-hidden="true"></canvas><div class="hin">
    <div class="stg">
     <div class="t-meta">Le film du jour${hasTaste() ? ' · choisi d\'après vos goûts' : ''}</div>
     <h1 class="t-film" style="--fit:${fitTitle(title(f))};margin-top:14px">${tt(f)}</h1>
@@ -25,7 +25,8 @@ function heroBlock(f) {
     ${acc ? `<p class="t-acc" style="margin:22px 0 12px;max-width:30ch">${esc(acc)}</p>` : ''}
     <p class="t-syn" id="hSyn" ${syn ? '' : 'hidden'}>${esc(syn)}</p>
     ${f.m ? `<div class="moods">${moodsOf(f).map(x => `<span>${esc(x)}</span>`).join('')}</div>` : ''}
-    <div class="acts"><a class="btn" href="#film-${esc(f.id)}">Découvrir le film</a>${window.CC_SITE ? `<button class="btn ghost" id="hTr">${PLAY} Bande-annonce</button>` : ''}<button class="btn ghost" id="hWl">${si.wl ? '✓ Dans ma liste' : PLUS + ' Ma liste'}</button><button class="btn ghost" id="hNext">Surprends-moi</button></div>
+    <div class="acts"><a class="btn" href="#film-${esc(f.id)}" data-full>Découvrir le film</a>${window.CC_SITE ? `<button class="btn ghost" id="hTr">${PLAY} Bande-annonce</button>` : ''}<button class="btn ghost" id="hWl">${si.wl ? '✓ Dans ma liste' : PLUS + ' Ma liste'}</button><button class="btn ghost" id="hNext">Surprends-moi</button></div>
+    <form class="ask mat-glass" id="hAsk" role="search"><input id="hAskI" type="text" maxlength="300" placeholder="De quoi avez-vous envie ce soir ?" aria-label="Décrire votre envie au Concierge"><button class="btn accent sm">Demander</button></form>
    </div>
    <a class="fposter card" href="#film-${esc(f.id)}" aria-hidden="true" tabindex="-1"><div class="po">${posterHTML(f, 1)}</div></a>
   </div></section>`;
@@ -38,10 +39,11 @@ async function fillSynopsis(f, el, rtEl) {
   if (syn && el && document.body.contains(el)) { el.textContent = syn; el.hidden = false; }
 }
 function wireHero(f) {
-  upgradeBack(f); fillSynopsis(f, $('#hSyn'), $('#hRt'));
+  upgradeBack(f); mountHero3D(f);
+  $('#hAsk').onsubmit = e => { e.preventDefault(); const v = $('#hAskI').value.trim(); if (!v) return $('#hAskI').focus(); S.wish = v; location.hash = 'concierge'; }; fillSynopsis(f, $('#hSyn'), $('#hRt'));
   $('#hTr') && ($('#hTr').onclick = () => playTrailer(f));
   $('#hWl').onclick = () => { const on = toggleWL(f.id); $('#hWl').innerHTML = on ? '✓ Dans ma liste' : PLUS + ' Ma liste'; toast(on ? 'Ajouté à votre liste' : 'Retiré de votre liste'); };
-  $('#hNext').onclick = () => { const n = pickHero(true); const h = $('#hero'); h.outerHTML = heroBlock(n); applyDA(n); wireHero(n); };
+  $('#hNext').onclick = () => { const n = pickHero(true); window.SCENE?.dispose(); window.SCENE = null; const h = $('#hero'); h.outerHTML = heroBlock(n); applyDA(n); wireHero(n); };
 }
 
 /* ---------- accueil ---------- */
@@ -169,7 +171,8 @@ function viewExplore() {
      </div></details>
    </div>
    <div id="xact" class="chips" style="margin:22px 0 6px"></div>
-   <p class="t-meta" id="xn" style="margin:8px 0 18px"></p><div class="grid" id="xgrid"></div><div style="text-align:center;margin-top:30px"><button class="btn ghost" id="xmore">Voir plus</button></div></div>`);
+   <p class="t-meta" id="xn" style="margin:8px 0 18px"></p><div class="grid" id="xgrid"></div><div style="text-align:center;margin-top:30px"><button class="btn ghost" id="xmore">Voir plus</button></div>
+   <section class="sec" id="xext" hidden aria-labelledby="xextH"><div class="mat-satin" style="padding:22px;border-radius:var(--r2)"><div class="t-meta">Au-delà de la sélection</div><h2 class="t-col" id="xextH" style="font-size:clamp(26px,4vw,40px);margin:8px 0">Toute la base TMDB</h2><p class="mut" id="xextP"></p><button class="btn accent" id="xextGo">Afficher les films correspondants</button><p class="t-meta" id="xextN" style="margin:18px 0 12px"></p><div class="sh-grid" id="xextG"></div><div style="text-align:center;margin-top:18px"><button class="btn ghost" id="xextMore" hidden>Voir plus</button></div></div></section></div>`);
   const upd = () => drawExplore(true);
   const lab = () => { $('#xvioL').textContent = ['aucune', 'faible', 'modérée', 'peu importe'][XF.vio]; $('#xconL').textContent = ['minime', 'faible', 'moyenne', 'peu importe'][XF.con]; };
   const chipset = (sel, fn) => $$(sel + ' .chip').forEach(b => b.onclick = () => { fn(b.dataset.v, b); upd(); });
@@ -180,6 +183,7 @@ function viewExplore() {
   $('#xvio').oninput = e => { XF.vio = +e.target.value; lab(); upd(); }; $('#xcon').oninput = e => { XF.con = +e.target.value; lab(); upd(); };
   $('#xc').onchange = e => { XF.cn = e.target.checked; upd(); }; $('#xadv').ontoggle = e => ls.set('xadv', e.target.open);
   $('#xmore').onclick = () => drawExplore(false);
+  $('#xextGo').onclick = () => extLoad(true); $('#xextMore').onclick = () => extLoad(false);
   lab(); drawExplore(true, true);
 }
 let xList = [], xShown = 0;
@@ -188,6 +192,7 @@ function drawExplore(reset, restore) {
     xList = xFilter(); xShown = 0; $('#xgrid').innerHTML = '';
     $('#xn').textContent = plural(xList.length, 'œuvre') + (S.me ? ' · ' + xList.filter(f => isSeen(f.id)).length + ' vues' : '');
     const A = xActive(); $('#xact').innerHTML = A.length ? A.map(([k, n]) => `<button class="chip" data-x="${esc(k)}" aria-label="Retirer ${esc(n)}">${esc(n)} <span class="x">✕</span></button>`).join('') + `<button class="chip" data-x="*">Tout effacer</button>` : '';
+    extPanel();
     $$('#xact [data-x]').forEach(b => b.onclick = () => { const k = b.dataset.x; if (k === '*') { Object.assign(XF, { k: '', feel: '', dur: '', st: '', g: new Set(), era: '', reg: '', vio: 3, con: 3, ae: '', cx: '', cn: false, pop: '' }); } else xClear(k); current = ''; viewExplore(); });
   }
   const n = restore && xScroll ? Math.max(60, Math.ceil(xScroll / 300) * 6 + 30) : 60;
@@ -196,6 +201,33 @@ function drawExplore(reset, restore) {
   $('#xmore').hidden = xShown >= xList.length;
   if (!xList.length) $('#xgrid').innerHTML = '<div class="empty" style="grid-column:1/-1">Aucune œuvre ne réunit tous ces critères. Retirez-en un ci-dessus.</div>';
   if (restore && xScroll) requestAnimationFrame(() => scrollTo({ top: xScroll, behavior: 'instant' }));
+}
+/* ---------- catalogue étendu : toute la base TMDB importée (site uniquement) ---------- */
+const XE = { page: 0, man: undefined, ctl: null };
+async function extInfo() { if (XE.man !== undefined) return XE.man; XE.man = window.CC_SITE ? await fetch('data/cat/ext/manifest.json').then(r => r.ok ? r.json() : null).catch(() => null) : null; return XE.man; }
+function extParams() {
+  const p = new URLSearchParams(); const g = new Set(XF.g); if (XF.k === 'd') g.add('do');
+  if (g.size) p.set('g', [...g].join(',')); if (XF.era !== '') { const [, a, b] = ERAS[+XF.era]; p.set('y1', a); p.set('y2', b); }
+  if (XF.reg) p.set('co', REGIONS[XF.reg].join(',')); if (XF.dur) XF.dur === 'l' ? p.set('rt1', 121) : p.set('rt2', XF.dur === 's' ? 95 : 120);
+  if (XF.pop === 'c') p.set('minv', 1000); if (XF.pop === 'r') p.set('maxv', 300);
+  p.set('sort', { new: 'recent', old: 'ancien', short: 'court', az: 'az' }[XF.sort] || 'pop'); return p;
+}
+async function extPanel() {
+  const el = $('#xext'); if (!el) return; const m = await extInfo(); if (!m?.total || XF.k === 's' || XF.st) { el.hidden = true; return; }
+  el.hidden = false; const ign = [XF.feel && 'émotion', (XF.vio < 3 || XF.con < 3) && 'violence et concentration', XF.ae && 'univers visuel', XF.cx && 'contexte', XF.cn && 'incontournables'].filter(Boolean);
+  $('#xextP').textContent = `${m.total.toLocaleString('fr-FR')} films de plus, importés depuis TMDB (mise à jour du ${new Date(m.changesAt || m.at).toLocaleDateString('fr-FR')}) : affiche, genres, année, pays, langue et durée. Les fiches complètes s'ouvrent en direct.${ign.length ? ` Les filtres suivants ne s'y appliquent pas : ${ign.join(', ')}.` : ''}`;
+  $('#xextG').innerHTML = ''; $('#xextN').textContent = ''; $('#xextMore').hidden = true; XE.page = 0;
+}
+async function extLoad(reset) {
+  if (reset) { XE.page = 0; $('#xextG').innerHTML = ''; } XE.ctl?.abort(); const ctl = XE.ctl = new AbortController();
+  const b = reset ? $('#xextGo') : $('#xextMore'); b.setAttribute('aria-busy', 'true');
+  try {
+    const p = extParams(); p.set('page', XE.page); const j = await fetch('/api/browse?' + p, { signal: ctl.signal }).then(r => r.json());
+    $('#xextN').textContent = `${j.total.toLocaleString('fr-FR')} films correspondent dans toute la base`;
+    $('#xextG').insertAdjacentHTML('beforeend', j.rows.map(r => `<button class="sh-mini" data-tm="${r.tm}" aria-label="${esc((r.fr || r.t) + ' (' + r.y + ')')}"><div class="po">${r.p ? `<img src="${TMI(r.p, 'w185')}" alt="" loading="lazy" decoding="async">` : ''}</div><span>${esc(r.fr || r.t)}</span><small>${r.y || ''}${r.rt ? ' · ' + rtLabel(r.rt) : ''}</small></button>`).join(''));
+    XE.page++; $('#xextMore').hidden = XE.page * j.per >= j.total;
+  } catch (e) { if (e.name !== 'AbortError') $('#xextN').textContent = 'Le catalogue étendu est momentanément indisponible.'; }
+  finally { b.removeAttribute('aria-busy'); }
 }
 
 /* ---------- Plus comme celui-ci ---------- */
@@ -208,50 +240,7 @@ function viewComme(id) {
   upgradeBack(f);
 }
 
-/* ---------- Concierge ---------- */
-let WISHC = null;
-function viewConcierge() {
-  const q = S.wish || ''; WISHC = q ? parseWish(q) : null;
-  setView(`<div class="wrap pt">
-   <div class="t-meta">Le Concierge</div><h1 class="t-film" style="--fit:7vw;margin-top:10px">Qu'est-ce qu'on regarde ?</h1>
-   <form id="cqF" style="display:flex;gap:10px;flex-wrap:wrap;margin-top:22px"><input id="cqI" type="text" maxlength="300" value="${esc(q)}" placeholder="Ex. un film mélancolique mais pas déprimant, moins de 2 h, à deux" style="flex:1;min-width:240px;min-height:56px;font-size:18px"><button class="btn" style="min-height:56px">Proposer</button></form>
-   <div style="display:flex;gap:16px;flex-wrap:wrap;align-items:center;margin-top:12px">
-    <span class="t-ann" id="cqMode">Interprétation locale, sans IA.</span>
-    <label class="toggle ai-only"><input type="checkbox" id="cqAI" ${ls.get('cqAI', false) ? 'checked' : ''}> Affiner l'interprétation avec l'IA <span class="t-ann">(votre phrase est envoyée au fournisseur IA, Anthropic)</span></label>
-   </div>
-   <div id="cqCrit" style="margin-top:22px"></div>
-   <div id="cqOut" style="margin-top:28px"></div>
-  </div>`);
-  $('#cqF').onsubmit = e => { e.preventDefault(); S.wish = $('#cqI').value.trim(); if (S.wish) runWish(); };
-  $('#cqAI') && ($('#cqAI').onchange = e => ls.set('cqAI', e.target.checked));
-  if (q) runWish(); else $('#cqOut').innerHTML = `<div class="chips">${WISH_EX.map(x => `<button class="chip" data-ex="${esc(x)}">${esc(x)}</button>`).join('')}</div>`;
-  $$('[data-ex]').forEach(b => b.onclick = () => { $('#cqI').value = b.dataset.ex; S.wish = b.dataset.ex; runWish(); });
-}
-async function runWish() {
-  WISHC = parseWish(S.wish); const useAI = S.sample && $('#cqAI')?.checked;
-  $('#cqMode').textContent = useAI ? 'Interprétation : analyse locale + IA (les films proposés viennent toujours du catalogue).' : 'Interprétation locale, sans IA.';
-  if (useAI) { $('#cqOut').innerHTML = '<p class="mut"><span class="ld"><i></i><i></i></span> L\'IA précise votre demande…</p>'; try { const r = await aiCriteria(S.wish); if (r) mergeAI(WISHC, r); } catch (e) { toast(aiMsg(e)); } }
-  drawWish();
-}
-function drawWish() {
-  const C = WISHC; const chips = critChips(C);
-  $('#cqCrit').innerHTML = `<div class="t-meta" style="margin-bottom:8px">Critères compris · touchez pour retirer</div><div class="chips">${chips.length ? chips.map(([p, v, n]) => `<button class="chip" data-cp="${esc(p)}" data-cv="${esc(Array.isArray(v) ? '' : v)}">${esc(n)} <span class="x">✕</span></button>`).join('') : '<span class="mut sm">Aucun critère précis reconnu : voici des propositions selon vos goûts.</span>'}</div>
-   <div class="chips" style="margin-top:10px">${[['maxRt', 100, 'Moins de 1 h 40'], ['ctx', 'd', 'À deux'], ['ctx', 'a', 'Entre amis'], ['pop', 'rare', 'Peu connu'], ['neg.hi', 6, 'Peu de violence'], ['pos.mo', 'dro', 'Drôle'], ['pos.mo', 'emo', 'Bouleversant']].filter(([p, v]) => !chips.some(c => c[0] === p && String(c[1]) === String(v))).map(([p, v, n]) => `<button class="chip" data-ap="${p}" data-av="${v}">+ ${esc(n)}</button>`).join('')}</div>`;
-  $$('[data-cp]').forEach(b => b.onclick = () => { const p = b.dataset.cp; const v = /hi$|^low$/.test(p) ? +b.dataset.cv : b.dataset.cv; critRemove(C, p, v); drawWish(); });
-  $$('[data-ap]').forEach(b => b.onclick = () => { const p = b.dataset.ap, v = b.dataset.av; if (p.includes('.')) { const [a, k] = p.split('.'); C[a][k].add(/hi$/.test(p) ? +v : v); } else C[p] = p === 'maxRt' ? +v : v; drawWish(); });
-  const { all, picks } = concierge(C);
-  if (!picks.length) { $('#cqOut').innerHTML = `<div class="empty">Aucune œuvre du catalogue ne respecte toutes ces contraintes. Retirez un critère ci-dessus pour élargir.</div>`; return; }
-  $('#cqOut').innerHTML = `<div class="split" style="grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))">${picks.map(p => pickCard(p)).join('')}</div>
-   ${all.length > 3 ? `<section class="sec">${secH('Autres pistes', 'Toujours dans vos critères')}${rowOf(all.filter(x => !picks.some(p => p.f === x.f)).slice(0, 16).map(x => x.f))}</section>` : ''}
-   <div class="ai-only" style="margin-top:28px"><button class="btn ghost" id="cqCrit2">Demander l'avis du Critique sur ces trois films</button><div id="cqCritOut" class="crit prose" style="margin-top:14px" hidden></div></div>`;
-  picks.forEach(p => { getLite(p.f).then(L => { const el = $(`[data-syn="${CSS.escape(p.f.id)}"]`); if (L?.resume && el && !el.textContent) { el.textContent = L.resume; el.hidden = false; } }); });
-  $$('[data-nope]').forEach(b => b.onclick = () => { nope(b.dataset.nope); drawWish(); });
-  $$('[data-wl]').forEach(b => b.onclick = () => { const on = toggleWL(b.dataset.wl); b.textContent = on ? '✓ Ma liste' : '+ Ma liste'; });
-  $('#cqCrit2') && ($('#cqCrit2').onclick = async () => {
-    const out = $('#cqCritOut'); out.hidden = false; out.innerHTML = '<p class="mut"><span class="ld"><i></i><i></i></span> Le Critique réfléchit…</p>';
-    try { await ask(`${CRITIC}\n\nUn spectateur demande : « ${S.wish} ». Contrechamp lui propose : ${picks.map(p => `${p.label} : [[${p.f.t}|${p.f.y}]] de ${p.f.d.join(', ')}`).join(' ; ')}.\nEn 3 courts paragraphes, sans spoiler, dis pour chacun ce qui correspond à sa demande et ce qui pourrait le surprendre. Si l'un te semble mal choisi, dis-le franchement.${S.me ? '\n\nSes goûts :\n' + profileDigest(S.me, 15) : ''}`, { onText: ({ text }) => out.innerHTML = '<div class="t-ann" style="margin-bottom:8px">Texte généré par l\'IA</div>' + md(text) }); } catch (e) { out.innerHTML = `<p class="mut">${esc(aiMsg(e))}</p>`; }
-  });
-}
+/* Concierge : voir ai-client.js (IA gratuites ou moteur maison, côté serveur) */
 function pickCard(p) {
   const f = p.f; const acc = accroche(f); const syn = synopsisOf(f); const si = seenInfo(f); const rt = durOf(f);
   return `<article class="panel stg" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
@@ -280,4 +269,17 @@ function viewMelange() {
   const draw = () => { const A = find($('#mA').value), B = find($('#mB').value); if (!A || !B || A === B) { $('#mOut').innerHTML = '<div class="empty">Choisissez deux œuvres différentes du catalogue.</div>'; return; } S.mel = [A.id, B.id]; applyDA(A);
     $('#mOut').innerHTML = `<div class="pairs" style="margin-bottom:24px"><a href="#film-${esc(A.id)}">${backHTML(A)}<span>${esc(title(A))}</span></a><a href="#film-${esc(B.id)}">${backHTML(B)}<span>${esc(title(B))}</span></a></div><div class="grid">${blend(A, B, 24).map(f => card(f)).join('')}</div>`; };
   $('#mF').onsubmit = e => { e.preventDefault(); draw(); }; draw();
+}
+
+/* Scène 3D de l'accueil : chargée après le contenu, seulement sur les appareils capables ; décor CSS sinon */
+function webglOK() { try { const c = document.createElement('canvas'); return !!(c.getContext('webgl2') || c.getContext('webgl')); } catch { return false; } }
+function mountHero3D(f) {
+  const cv = $('#hero .scene3d'); if (!cv || document.documentElement.classList.contains('lite') || !webglOK()) return;
+  const imgs = [backUrl(f.id), ...similar(f, 8).map(x => x.b ? TMI(x.b, 'w780') : posterUrl(x.id))].filter(Boolean);
+  const go = () => import('./scene.js').then(m => {
+    if (!document.body.contains(cv)) return; window.SCENE?.dispose();
+    window.SCENE = m.mountScene(cv, { palette: palOf(f), images: window.CC_SITE ? imgs : [], still: RM.matches, lite: (navigator.hardwareConcurrency || 8) <= 4 });
+    requestAnimationFrame(() => { cv.classList.add('on'); $('#hero')?.classList.add('ready'); });
+  }).catch(() => { });
+  ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 1800 }) : setTimeout(go, 900);
 }

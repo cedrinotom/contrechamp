@@ -57,6 +57,7 @@ async function viewProfile() {
     <div class="acts">${p ? '<button class="btn" id="prUp">Actualiser mon Letterboxd</button>' : '<a class="btn" href="#prLb">Importer Letterboxd</a>'}<a class="btn ghost" href="#prMan">Indiquer mes goûts</a><a class="btn ghost ai-only" href="#critique">Discuter avec le Critique</a></div></div></div></section>
    <div class="wrap">
     <section class="sec rv" id="prDna">${dnaBlock()}</section>
+    ${constellationBlock()}
     <section class="sec rv ivory panel" id="prMan" style="padding:clamp(22px,4vw,48px)"><div class="t-meta">Profil manuel</div><h2 class="t-col" style="margin:8px 0">Vos goûts, sans Letterboxd</h2><p class="mut">Quelques films aimés, les ambiances que vous recherchez ou fuyez : les recommandations, le Concierge et le film du jour en tiennent compte immédiatement.</p>
      <label class="f" for="mI">Des films que vous aimez</label><form id="mF" style="display:flex;gap:10px"><input id="mI" list="mL" placeholder="Commencez à taper un titre…" style="background:#fff;color:#1b1714"><button class="btn">Ajouter</button></form><datalist id="mL">${S.films.map(f => `<option value="${esc(title(f))} (${f.y})"></option>`).join('')}</datalist>
      <div id="mLove" class="chips" style="margin-top:12px"></div>
@@ -70,16 +71,17 @@ async function viewProfile() {
     ${fav.length ? `<section class="sec rv">${secH('Notés 4,5 et plus, aimés, ou choisis par vous', 'Vos coups de cœur')}<div id="favf"></div></section>` : ''}
     ${wl.length ? `<section class="sec rv">${secH('À voir', 'Ma liste')}${rowOf(wl.slice(0, 30))}</section>` : ''}
     ${saved.length ? `<section class="sec rv">${secH('Enregistrés', 'Mes univers')}<div class="tiles">${saved.map(uniTile).join('')}</div></section>` : ''}
+    ${window.CC_SITE ? `<section class="sec rv mat-satin" style="padding:clamp(20px,3vw,36px);border-radius:var(--r2)">${secH('Le conseiller de culture', 'Vos angles morts', 'Les époques, pays et genres que vous connaissez peu, et des films accessibles pour commencer.', '<button class="btn sm" id="cuGo">Analyser mon profil</button>')}<div id="cuOut"></div></section>` : ''}
     <section class="sec rv">${secH(cu.seenCanon + ' sur ' + cu.canonN + ' incontournables vus', 'Indice de culture ciné', '', `<div class="big acc">${cu.score} %</div>`)}
      <div class="two"><div class="panel"><div class="t-meta">Époques</div>${bars(cu.eras.map(x => [x.n, x.p, x.p + ' %']), 100)}</div><div class="panel"><div class="t-meta">Régions</div>${bars(cu.regs.map(x => [x.n, x.p, x.p + ' %']), 100)}</div></div></section>
     ${p ? `<section class="sec rv two"><div class="panel"><div class="t-meta">Cinéastes les plus vus</div><div class="chips" style="margin-top:12px">${t.dirs.slice(0, 18).map(([d, n]) => `<a class="chip" href="#personne-${slug(d)}">${esc(d)} <span class="mut">${n}</span></a>`).join('')}</div></div><div class="panel"><div class="t-meta">Décennies</div>${bars(t.decades.map(([d, n]) => [d.replace('s', '') + 's', n]), Math.max(1, ...t.decades.map(x => x[1])))}</div></section>
-    <section class="sec rv two ai-only"><div class="panel"><div class="t-meta">Portrait par le Critique</div><div id="portrait" class="prose" style="margin-top:12px"></div><p class="t-ann">Un résumé de vos notes est envoyé au fournisseur IA (Anthropic) lorsque vous lancez la demande.</p></div><div class="panel"><div class="t-meta">Votre plan de route</div><p class="mut sm">Douze œuvres, dans l'ordre, pour aller plus loin.</p><div id="plan"></div></div></section>` : ''}
+    <section class="sec rv two ai-only"><div class="panel"><div class="t-meta">Portrait par le Critique</div><div id="portrait" class="prose" style="margin-top:12px"></div><p class="t-ann">Un résumé de vos notes est envoyé au fournisseur d'IA configuré lorsque vous lancez la demande.</p></div><div class="panel"><div class="t-meta">Votre plan de route</div><p class="mut sm">Douze œuvres, dans l'ordre, pour aller plus loin.</p><div id="plan"></div></div></section>` : ''}
     <section class="sec rv"><div class="panel"><div class="t-meta">Mes abonnements</div><p class="mut sm">Pour savoir d'un coup d'œil ce qui est inclus.</p><div class="chips" id="subs">${PLATFORMS.map(x => `<button class="chip" data-p="${esc(x)}" aria-pressed="${S.state.subs.includes(x)}">${esc(x)}</button>`).join('')}</div></div></section>
    </div>`, heroF);
   if (fav.length) coverflow($('#favf'), fav);
   drawLove(); wireImport();
   $('#mF').onsubmit = e => { e.preventDefault(); const v = $('#mI').value; const m = v.match(/^(.*)\s\((\d{4})\)$/); const f = m ? (S.films.find(x => title(x) === m[1] && x.y === +m[2]) || findFilm(m[1], +m[2])) : findFilm(v); if (!f) return toast('Choisissez un titre dans la liste'); if (!man.love.includes(f.id)) man.love.push(f.id); saveState(); $('#mI').value = ''; drawLove(); refreshDna(); };
-  viewProfileRewire();
+  viewProfileRewire(); wireConstellation(); $('#cuGo') && ($('#cuGo').onclick = () => cultureAdvice($('#cuOut')));
   $('#prShare').onchange = async e => { await setShare(e.target.checked); toast(e.target.checked ? 'Profil partagé avec vos amis' : 'Profil retiré du partage'); };
   $('#prUp') && ($('#prUp').onclick = () => dialog(`<div class="t-meta">Actualiser</div><h2 class="t-col" style="font-size:34px;margin:6px 0 14px">Votre Letterboxd</h2>${importBox()}<button class="btn ghost" data-close style="margin-top:14px">Fermer</button>`, wireImport));
   $$('#subs .chip').forEach(b => b.onclick = () => { const v = b.dataset.p; const i = S.state.subs.indexOf(v); i >= 0 ? S.state.subs.splice(i, 1) : S.state.subs.push(v); b.setAttribute('aria-pressed', i < 0); saveState(); });
@@ -131,4 +133,26 @@ function wireImport(root = document) {
   dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('over'); });
   dz.addEventListener('dragleave', () => dz.classList.remove('over'));
   dz.addEventListener('drop', e => { e.preventDefault(); dz.classList.remove('over'); if (e.dataTransfer.files.length) go(e.dataTransfer.files); });
+}
+
+/* Constellation de vos films : chaque groupe réunit des films de même ambiance dominante ; faites glisser pour tourner */
+function constFilms() { const L = [...likedFilms(), ...S.films.filter(f => isSeen(f.id) && (seenInfo(f).r >= 4))]; return L.filter((f, i) => L.indexOf(f) === i && f.m?.mo?.length).slice(0, 42); }
+function constellationBlock() {
+  const F = constFilms(); if (F.length < 6) return '';
+  const groups = {}; F.forEach(f => (groups[f.m.mo[0]] = groups[f.m.mo[0]] || []).push(f));
+  const G = Object.entries(groups).sort((a, b) => b[1].length - a[1].length).slice(0, 6); const R = 230;
+  let nodes = '', labs = '';
+  G.forEach(([k, L], gi) => { const a = gi / G.length * Math.PI * 2, cx = Math.sin(a) * R, cz = Math.cos(a) * R, cy = (gi % 2 ? -1 : 1) * 40;
+    labs += `<span class="lab" style="transform:translate3d(${cx}px,${cy - 120}px,${cz}px) translate(-50%,-50%)">${esc(MOODS[k])} · ${L.length}</span>`;
+    L.slice(0, 8).forEach((f, i) => { const r2 = 46 + (i % 3) * 28, b = i * 2.4; const x = cx + Math.cos(b) * r2, y = cy + Math.sin(b) * r2 * .8, z = cz + Math.sin(b * 1.3) * 30;
+      nodes += `<button class="node" data-film="${esc(f.id)}" style="transform:translate3d(${x.toFixed(0)}px,${y.toFixed(0)}px,${z.toFixed(0)}px)" aria-label="${esc(title(f))}, ${esc(MOODS[k])}"><div class="po">${posterHTML(f)}</div></button>`; }); });
+  return `<section class="sec rv">${secH('Vos films, regroupés par ambiance dominante', 'Votre constellation', 'Faites glisser pour tourner. Chaque groupe rassemble des films que vous aimez et qui partagent la même atmosphère.')}<div class="const mat-deep" id="const"><div class="sky" id="constSky">${labs}${nodes}</div></div><div class="const-legend">${G.map(([k, L]) => `<button class="chip" data-facet="mood:${k}">${esc(MOODS[k])} · ${L.length}</button>`).join('')}</div></section>`;
+}
+function wireConstellation() {
+  const el = $('#const'), sky = $('#constSky'); if (!el) return; let ry = 20, rx = -8, drag = null, spin = !RM.matches;
+  const set = () => sky.style.transform = `translateZ(-260px) rotateX(${rx}deg) rotateY(${ry}deg)`; set();
+  el.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, ry, rx }; spin = false; el.setPointerCapture?.(e.pointerId); });
+  el.addEventListener('pointermove', e => { if (!drag) return; ry = drag.ry + (e.clientX - drag.x) * .35; rx = Math.max(-30, Math.min(30, drag.rx - (e.clientY - drag.y) * .2)); set(); });
+  el.addEventListener('pointerup', () => drag = null);
+  const loop = () => { if (!document.body.contains(el)) return; if (spin) { ry += .06; set(); } requestAnimationFrame(loop); }; loop();
 }

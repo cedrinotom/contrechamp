@@ -1,47 +1,80 @@
-# Contrechamp : mettre le site en ligne ou le mettre à jour
+# Contrechamp v6 : mise à jour pas à pas
 
-Contrechamp est un site statique accompagné de quelques fonctions serveur (dossier `api`). Il s'héberge gratuitement sur Vercel, à partir d'un dépôt GitHub.
+Tout est gratuit : plus besoin de clé Anthropic.
 
-## Contenu du dossier
+Documents :
+- **DOCUMENTATION.md** : architecture, services, API, IA gratuites et moteur maison ;
+- **RAPPORT-QUALITE.md** : tests et mesures ;
+- **TECH-SUIVI.md** : ce qui reste à faire.
 
-- **Pages et scripts** : `index.html`, `site.js`, `core.js`, `engine.js`, `views.js`, `home.js`, `univers.js`, `film.js`, `me.js`, `games.js`, `play.js`, `boot.js`.
-- **Données** : `catalog.csv` (le catalogue), `meta.csv` (profils émotionnels), `content.json` (parcours, quiz, débats), `jeux.json` (contenus des jeux et des Univers).
-- **Fonctions serveur**, dans le dossier `api` : `claude.js`, `film.js`, `letterboxd.js`, `store.js`.
-- **Divers** : `package.json`, `LISEZMOI.md`, `SUIVI.md` (état d'avancement détaillé).
+## Étape 1 — Envoyer les fichiers sur GitHub (10 min)
 
-## Mettre à jour un site déjà en ligne
+1. **Fichiers à la racine**
+   - Ouvrez votre dépôt, puis **Add file → Upload files**.
+   - Glissez tous les fichiers qui sont à la racine du zip (sans les dossiers), dont les nouveaux `room.js`, `peerjs.min.js`, `qrcode.js` et `import-all.mjs`.
+   - Cliquez sur **Commit changes**.
+2. **Dossier `api`**
+   - Ouvrez le dossier `api` dans le dépôt, puis **Add file → Upload files**.
+   - Glissez tout le contenu du dossier `api` du zip, dont les nouveaux `_llm.js`, `_nlu.js`, `_local.js`, `browse.js` et `sample.js`.
+   - Cliquez sur **Commit changes**.
+3. **Supprimer l'ancien fichier `api/claude.js`** : ouvrez-le dans le dépôt, cliquez sur **…** (en haut à droite) → **Delete file** → **Commit changes**.
+4. **Fichier d'import automatique**
+   - Dans le dépôt, ouvrez `.github/workflows/catalogue.yml`, puis cliquez sur le crayon (**Edit**).
+   - Remplacez tout son contenu par celui du fichier `catalogue.yml` du zip (dossier `.github/workflows`, caché sur Mac : dans le Finder, Cmd+Maj+Point affiche les fichiers cachés).
+   - Cliquez sur **Commit changes**.
+   - S'il n'existe pas encore : **Add file → Create new file**, tapez exactement `.github/workflows/catalogue.yml`, collez le contenu, puis cliquez sur **Commit changes**.
+5. **Dossier `tests`** : facultatif, il ne sert qu'aux vérifications.
 
-1. Sur GitHub, ouvrez votre dépôt Contrechamp.
-2. Cliquez sur **Add file → Upload files**.
-3. Glissez **tous les fichiers** du dossier, sauf le dossier `api`, puis validez avec **Commit changes**. Les fichiers existants sont remplacés.
-4. Ouvrez le dossier `api` du dépôt, puis refaites **Add file → Upload files** avec les 4 fichiers du dossier `api` du zip, et validez.
-5. Facultatif : supprimez l'ancien `reseau.js`. Il n'est plus utilisé.
-6. Vercel redéploie tout seul en une minute environ.
+Vercel met le site à jour tout seul en une minute environ.
 
-## Première mise en ligne
+## Étape 2 — Importer toute la base TMDB (5 min de votre temps, puis automatique)
 
-1. Créez un dépôt sur GitHub et envoyez les fichiers comme ci-dessus.
-2. Sur vercel.com, choisissez **Add New → Project**, importez le dépôt, puis **Deploy**.
-3. Dans **Settings → Environment Variables**, ajoutez les clés, puis lancez **Redeploy** :
+1. **Ajouter votre clé TMDB comme « secret » GitHub** (une seule fois)
+   - Dans le dépôt : **Settings → Secrets and variables → Actions → New repository secret**.
+   - Name : `TMDB_API_KEY`. Secret : la même clé que dans Vercel.
+   - Cliquez sur **Add secret**.
+2. **Autoriser l'import à relancer la suite tout seul** (une seule fois)
+   - **Settings → Actions → General**, en bas : « Workflow permissions ».
+   - Cochez **Read and write permissions**, puis cliquez sur **Save**.
+3. **Lancer l'import**
+   - Ouvrez l'onglet **Actions → Catalogue Contrechamp → Run workflow** (bouton à droite).
+   - Laissez les valeurs proposées (`tout`, `20000`, `3`), puis cliquez sur le bouton vert **Run workflow**.
+4. **Laisser tourner**
+   - Chaque exécution dure environ 5 heures, publie ce qu'elle a importé (le site se met à jour), puis relance la suivante toute seule.
+   - Comptez 1 à 3 jours pour tout parcourir : TMDB recense plus d'un million de films, et chacun doit être vérifié.
+   - Vous pouvez fermer votre ordinateur pendant ce temps.
+5. **Suivre l'avancement**
+   - Ouvrez l'onglet **Actions**, cliquez sur la dernière exécution, puis sur l'étape « Toute la base TMDB » : la ligne `terminé · catalogue étendu : … films` donne le total.
+   - Sur le site, la page **Découvrir** affiche, en bas, « Toute la base TMDB » avec le nombre de films.
+6. **Ensuite, c'est automatique** : chaque nuit, l'action applique les modifications publiées par TMDB (nouveaux films, affiches, notes, plateformes).
 
-| Variable | Où l'obtenir | Utilité |
-|---|---|---|
-| `TMDB_API_KEY` | themoviedb.org → Paramètres → API | Affiches, photos, synopsis, distribution, plateformes, jeux visuels |
-| `OMDB_API_KEY` | omdbapi.com (gratuit, activation par e-mail) | Notes IMDb, Rotten Tomatoes, Metacritic |
-| `ANTHROPIC_API_KEY` | console.anthropic.com | Le Critique (facultatif : le site fonctionne sans) |
-| `UPSTASH_REDIS_REST_URL` et `UPSTASH_REDIS_REST_TOKEN` | Vercel → Storage → Upstash (gratuit) | Profils partagés entre amis, limite d'usage de l'IA |
+### Ce que « temps réel » veut dire ici
+- **Recherche et fiches** : la recherche (Cmd+K) et les fiches interrogent TMDB en direct. Tout film présent chez TMDB, même sorti ce matin, est trouvable et consultable immédiatement.
+- **Filtres, Découvrir, recommandations** : ils s'appuient sur une copie locale, rafraîchie chaque nuit avec les modifications de TMDB (pas à la seconde, mais chaque jour).
 
-Les clés se collent uniquement dans Vercel, jamais dans les fichiers ni sur GitHub.
+### Combien de films ?
+- **20 000 fiches détaillées** : synopsis, distribution, galerie, mots-clés…
+- **La totalité des autres longs-métrages de TMDB qui ont une affiche et au moins 3 votes** : sans doute plusieurs centaines de milliers. Le nombre exact sera connu à la fin de l'import.
+- Pour aller encore plus loin, mettez `0` dans « minvotes » au lancement : vous aurez absolument tous les films avec affiche, y compris des films que personne n'a notés.
 
-## Vérifier que tout marche
+## Étape 3 (facultative) — Une IA gratuite pour des réponses plus fines
 
-Ouvrez `https://votre-site.vercel.app/api/film?op=status`. Chaque service configuré doit répondre `true`.
+Sans rien faire, le Concierge fonctionne avec le **moteur Contrechamp**, la compréhension maison sans IA. Pour des réponses plus nuancées, ajoutez une ou plusieurs clés gratuites dans **Vercel → Settings → Environment Variables**, puis cliquez sur **Redeploy**.
 
-## En cas de problème
+1. **Google Gemini** (recommandé)
+   - Allez sur aistudio.google.com et connectez-vous avec un compte Google.
+   - Cliquez sur **Get API key → Create API key**, puis copiez la clé.
+   - Dans Vercel, nom : `GEMINI_API_KEY`.
+2. **Groq**
+   - Allez sur console.groq.com, créez un compte (sans carte bancaire).
+   - Ouvrez **API Keys → Create API Key**, puis copiez la clé.
+   - Dans Vercel, nom : `GROQ_API_KEY`.
+3. **OpenRouter**
+   - Allez sur openrouter.ai, puis ouvrez **Keys → Create key**.
+   - Dans Vercel, nom : `OPENROUTER_API_KEY`.
 
-| Ce que vous voyez | Cause probable | Solution |
-|---|---|---|
-| Pas d'affiches, jeux visuels absents | Clé TMDB absente | Ajoutez `TMDB_API_KEY`, puis Redeploy |
-| Notes vides | Clé OMDb absente ou e-mail non activé | Vérifiez `OMDB_API_KEY` |
-| Le Critique n'apparaît pas | Pas de clé Anthropic : c'est normal | Ajoutez `ANTHROPIC_API_KEY` si vous le voulez |
-| « Trop de demandes » | Limite d'usage de l'IA atteinte | Patientez une heure, ou réglez `AI_LIMIT_PER_HOUR` |
+Avec ces trois clés, vous disposez d'environ 1 000 à 1 300 demandes gratuites par jour. Une recherche du Concierge en consomme deux. Quand les quotas du jour sont épuisés, le moteur maison prend le relais tout seul.
+
+## Étape 4 — Vérifier
+- Ouvrez `https://votre-site.vercel.app/api/film?op=status` : `"tmdb":true`, `"moteur":true`, et `"ia"` liste les IA branchées.
+- Sur **Jouer → Quiz → Chacun sur son téléphone**, cliquez sur **Créer la partie** : un QR code s'affiche. Scannez-le avec un téléphone.

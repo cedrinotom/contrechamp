@@ -134,15 +134,19 @@ function palDerive(col) {
   const sd = violetish ? Math.min(s, 38) : s;
   return { dom: hex(h, Math.min(sd, 62), Math.max(30, Math.min(48, l0))), sec: hex((h + (grey ? 30 : 32)) % 360, Math.min(sd, 34), 36), acc: grey ? '#d9a441' : hex((h + 18) % 360, Math.min(88, Math.max(52, sd + 10)), 64), surf: hex(h, Math.min(sd, 26), 14), ink: '#f4eee4', light: hex(h, Math.min(sd, 40), 90), deep: hex(h, Math.max(14, Math.min(sd, 30)), 8) };
 }
+/* Mélange avec la base Navy Mirage : les couleurs du film dominent, le socle reste profond et bleuté (jamais un noir plat) */
+const mixHex = (a, b, t) => { const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16)); const A = p(a), B = p(b); return '#' + A.map((v, i) => Math.round(v * (1 - t) + B[i] * t).toString(16).padStart(2, '0')).join(''); };
+function navyBase(P) { return { ...P, deep: mixHex(P.deep, '#101B29', .5), surf: mixHex(P.surf, '#141E30', .45) }; }
 function palFrom(arr) { const [dom, sec, acc, surf, light, deep] = arr; return { dom, sec, acc: clampL(acc, 56, 78), surf: clampL(surf, 10, 18), ink: '#f4eee4', light, deep: clampL(deep, 5, 10) }; }
 let PALS = null;
 function palOf(f) {
-  if (!f) return null; if (PAL_ED[f.id]) return palFrom(PAL_ED[f.id]);
-  PALS = PALS || ls.get('pals', {}); if (PALS[f.id]) return palFrom(PALS[f.id]);
-  return palDerive(f.col);
+  if (!f) return null; if (PAL_ED[f.id]) return navyBase(palFrom(PAL_ED[f.id]));
+  PALS = PALS || ls.get('pals', {}); if (PALS[f.id]) return navyBase(palFrom(PALS[f.id]));
+  return navyBase(palDerive(f.col));
 }
 function applyPal(p) {
-  const r = document.documentElement.style; p = p || { dom: '#7a2f24', sec: '#4a5a52', acc: '#d9a441', surf: '#221c17', ink: '#f4eee4', light: '#efe6d6', deep: '#16120f' };
+  const r = document.documentElement.style; p = p || { dom: '#35577D', sec: '#062D32', acc: '#D6BE91', surf: '#141E30', ink: '#F4F1EB', light: '#F4F1EB', deep: '#101B29' };
+  window.SCENE?.setPalette(p);
   for (const k of ['dom', 'sec', 'acc', 'surf', 'light', 'deep']) r.setProperty('--' + k, p[k]);
   document.querySelector('meta[name=theme-color]')?.setAttribute('content', p.deep);
 }
@@ -170,7 +174,7 @@ function extractPal(f, url) {
       const light = lt[3] > 20 ? clampL(toHex(lt[0] / lt[3], lt[1] / lt[3], lt[2] / lt[3]), 86, 93) : hex(h1, Math.min(s1, 35), 90);
       const arr = [clampL(dom, 28, 52), clampL(sec, 26, 48), best[1], hex(h1, Math.min(s1, 28), 14), light, deep];
       PALS[f.id] = arr; const keys = Object.keys(PALS); if (keys.length > 600) delete PALS[keys[0]]; ls.set('pals', PALS);
-      if (S.daFilm === f.id) applyPal(palFrom(arr));
+      if (S.daFilm === f.id) applyPal(navyBase(palFrom(arr)));
     } catch { /* image sans autorisation de lecture : palette de secours conservée */ }
   };
   im.src = url;
@@ -212,11 +216,17 @@ function seenInfo(f) {
 }
 function stars(r) { if (!r) return ''; const full = Math.floor(r), half = r % 1 >= .5; return '★'.repeat(full) + (half ? '½' : ''); }
 let POSTERS = null, BACKS = null;
-const posterUrl = id => { if (!window.CC_SITE) return null; POSTERS = POSTERS || ls.get('posters', {}); return POSTERS[id] || null; };
-const backUrl = id => { if (!window.CC_SITE) return null; BACKS = BACKS || ls.get('backs', {}); return BACKS[id] || null; };
+const TMI = (p, w) => p ? 'https://image.tmdb.org/t/p/' + w + p : null;
+const posterUrl = id => { if (!window.CC_SITE) return null; const f = S.byId.get(id); if (f?.p) return TMI(f.p, 'w342'); POSTERS = POSTERS || ls.get('posters', {}); return POSTERS[id] || null; };
+const backUrl = id => { if (!window.CC_SITE) return null; const f = S.byId.get(id); if (f?.b) return TMI(f.b, 'w1280'); BACKS = BACKS || ls.get('backs', {}); return BACKS[id] || null; };
 const NOPOSTER = new Set();
 window.S = S;
-const imgTag = (u, alt) => `<img src="${esc(u)}" alt="${esc(alt || '')}" loading="lazy" decoding="async">`;
+/* Images responsives : TMDB propose plusieurs tailles, le navigateur choisit la bonne */
+const imgTag = (u, alt, eager) => {
+  const m = String(u).match(/^(https:\/\/image\.tmdb\.org\/t\/p\/)(w\d+|original)(\/.+)$/);
+  const ss = !m ? '' : /^w(185|342|500)$/.test(m[2]) ? ` srcset="${m[1]}w185${m[3]} 185w, ${m[1]}w342${m[3]} 342w, ${m[1]}w500${m[3]} 500w" sizes="(max-width:600px) 42vw, 220px"` : /^w(780|1280)$/.test(m[2]) ? ` srcset="${m[1]}w780${m[3]} 780w, ${m[1]}w1280${m[3]} 1280w" sizes="100vw"` : '';
+  return `<img src="${esc(u)}"${ss} alt="${esc(alt || '')}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
+};
 window.ccPosterFound = (id, u, b) => {
   setPoster(id, u); if (b) setBack(id, b); const f = S.byId.get(id);
   document.querySelectorAll(`[data-need="${CSS.escape(id)}"]`).forEach(el => { el.removeAttribute('data-need'); el.innerHTML = imgTag(u, f ? title(f) : ''); });
@@ -295,7 +305,7 @@ const AI = (cls = '') => `class="ai-only ${cls}"`;
 let stateTimer;
 function saveState() { ls.set('state', S.state); clearTimeout(stateTimer); stateTimer = setTimeout(async () => { if (S.db && S.uid) { try { await S.db.doc('data/users/' + S.uid + '/state').set(structuredClone(S.state)); } catch { } } }, 900); }
 
-const AIERR = { not_granted: window.CC_SITE ? "Le Critique n'est pas branché : ajoutez la clé ANTHROPIC_API_KEY dans Vercel (voir le guide)." : "Le Critique n'a pas été autorisé dans cette vue.", rate_limited: "Le Critique reprend son souffle (limite d'usage atteinte). Réessayez dans un moment.", session_expired: 'Reconnectez-vous à Claude pour continuer.', refused: "Le Critique a décliné cette demande. Reformulez-la.", invalid_json: "Réponse illisible, réessayez.", sampling_disabled: "Le Critique n'est pas disponible pour ce compte." };
+const AIERR = { not_granted: window.CC_SITE ? "Aucune IA gratuite n'est branchée : ajoutez GEMINI_API_KEY ou GROQ_API_KEY dans Vercel (voir le guide)." : "Le Critique n'a pas été autorisé dans cette vue.", rate_limited: "Le Critique reprend son souffle (limite d'usage atteinte). Réessayez dans un moment.", session_expired: 'Session expirée : rechargez la page.', refused: "Le Critique a décliné cette demande. Reformulez-la.", invalid_json: "Réponse illisible, réessayez.", sampling_disabled: "Le Critique n'est pas disponible pour ce compte." };
 const aiMsg = e => AIERR[e?.code] || "Le Critique n'a pas pu répondre. Réessayez.";
 async function ask(prompt, opts = {}) { if (!S.sample) throw { code: 'not_granted' }; return S.sample(prompt, opts); }
 async function askJSON(prompt, opts = {}) { if (!S.sample) throw { code: 'not_granted' }; return S.sample.json(prompt, opts); }
@@ -317,7 +327,7 @@ async function readLetterboxd(files) {
   const out = {}; const want = ['watched.csv', 'ratings.csv', 'watchlist.csv', 'diary.csv', 'profile.csv', 'films.csv'];
   for (const file of files) {
     if (/\.zip$/i.test(file.name)) {
-      if (!window.JSZip) throw new Error('zip');
+      if (!window.JSZip) await new Promise((ok, ko) => { const sc = document.createElement('script'); sc.src = 'https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js'; sc.onload = ok; sc.onerror = () => ko(new Error('zip')); document.head.append(sc); });
       const z = await JSZip.loadAsync(file);
       for (const [p, e] of Object.entries(z.files)) { const n = p.split('/').pop(); const key = p.includes('likes/') && n === 'films.csv' ? 'likes' : n.replace('.csv', ''); if (want.includes(n) && !p.includes('deleted/') && !p.includes('orphaned/') && !(n === 'films.csv' && !p.includes('likes/'))) out[key] = csvParse(await e.async('string')); }
     } else if (/\.csv$/i.test(file.name)) { const n = file.name.toLowerCase(); const key = n.includes('rating') ? 'ratings' : n.includes('watchlist') ? 'watchlist' : n.includes('diary') ? 'diary' : n.includes('profile') ? 'profile' : n.includes('like') || n.includes('films') ? 'likes' : 'watched'; out[key] = csvParse(await file.text()); }

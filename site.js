@@ -3,9 +3,9 @@ if (!window.claude) {
   window.CC_SITE = true;
   const post = async (url, body) => { const r = await fetch(url, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body) }); const j = await r.json().catch(() => ({})); if (!r.ok) throw Object.assign(new Error(j.error || 'http ' + r.status), { code: j.code || (r.status === 429 ? 'rate_limited' : r.status === 501 ? 'not_granted' : 'upstream_error'), status: r.status }); return j; };
 
-  /* Le Critique : appelle /api/claude (clé Anthropic côté serveur) */
+  /* Textes libres : /api/sample (IA gratuites configurées côté serveur) */
   const sample = async (input, opts = {}) => {
-    const j = await post('/api/claude', { input, tier: opts.modelTier || 'default', web: !!opts.webSearch });
+    const j = await post('/api/sample', { input });
     if (opts.onText && j.text) opts.onText({ text: j.text, delta: j.text });
     return { text: j.text, truncated: !!j.truncated, sources: j.sources || [] };
   };
@@ -43,7 +43,7 @@ if (!window.claude) {
 
   const status = fetch('/api/film?op=status').then(r => r.json()).catch(() => ({}));
   window.siteStatus = status;
-  window.claude = { use: async n => { const st = await status; if (n === 'sample') return st.claude ? sample : null; return ({ db, user })[n] ?? null; } };
+  window.claude = { use: async n => { const st = await status; if (n === 'sample') return st.ai ? sample : null; return ({ db, user, room: window.ccRoom })[n] ?? null; } };
   window.sitePerson = async n => { const r = await fetch('/api/film?op=person&n=' + encodeURIComponent(n)); if (!r.ok) throw new Error('personne'); return r.json(); };
   /* Affiches réelles : chargées au fil de l'eau pour les cartes visibles */
   const queue = [], busy = new Set(); let running = 0;

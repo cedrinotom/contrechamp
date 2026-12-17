@@ -284,7 +284,7 @@ function revealQ(res) {
   const q = G.q; G.st = 'reveal'; clearInterval(G.tmr); const f = q.f; if (f) applyPal(palOf(f)); snd('reveal');
   const multi = !solo() && !res;
   const ans = q.answer || (f ? title(f) : '');
-  const art = f ? `<div class="po">${posterHTML(f, 1)}</div>` : q.films ? `<div style="display:flex;gap:8px">${q.films.slice(0, 3).map(x => `<div class="po" style="width:90px">${posterHTML(x)}</div>`).join('')}</div>` : '';
+  const art = f ? `<div class="flip"><div class="fi"><div class="face-f po">${posterHTML(f, 1)}</div><div class="face-b" aria-hidden="true"></div></div></div>` : q.films ? `<div style="display:flex;gap:8px">${q.films.slice(0, 3).map(x => `<div class="po" style="width:90px">${posterHTML(x)}</div>`).join('')}</div>` : '';
   const exp = q.why || (q.kind === 'order' ? q.order.map(x => `${title(x)} (${x.y})`).join(' → ') : '') || (f ? `${f.y} · ${f.d.join(', ')}${f.co.length ? ' · ' + f.co.map(c => COUNTRIES[c] || c).join(', ') : ''}` : '');
   const verdict = res ? (res.ok ? 'Bonne réponse' : res.timeout ? 'Temps écoulé' : q.kind === 'order' && q.orderGood ? `${q.orderGood} sur ${q.films.length} bien placés` : 'Raté') : 'La réponse';
   const pts = res && res.A.tot ? `<div class="t-score acc" style="font-size:44px;margin-top:10px">+${res.A.tot}</div><div class="t-ann">${res.A.pts} pts${res.A.speed ? ` + ${res.A.speed} rapidité` : ''}${res.A.ser ? ` + ${res.A.ser} série` : ''}${q.mult > 1 ? ' · joker Double' : ''}</div>` : '';
@@ -389,7 +389,8 @@ function viewJouer() {
     <section class="sec rv">${secH(plural(avail.length, 'jeu disponible', 'jeux disponibles'), 'Les jeux', 'Touchez un jeu pour lancer une manche de cinq questions, seul ou à plusieurs.')}<div class="gcards">${avail.map(g => gameCard(g)).join('')}</div>
      ${off.length ? `<p class="t-ann" style="margin-top:16px">Sur ce support, ${off.map(g => '« ' + g.t + ' »').join(', ')} ${off.length > 1 ? 'nécessitent' : 'nécessite'} les images et synopsis de TMDB (site Contrechamp avec la clé TMDB).</p>` : ''}</section>
     <section class="sec rv split">
-     <div class="panel">${secH('', 'Rejoindre une partie')}${S.room ? `<p class="mut">Chacun sur son téléphone : rejoignez le quiz en direct lancé par l'hôte avec son code.</p><a class="btn" href="#quiz">Rejoindre ou héberger</a>` : `<p class="mut">Le jeu « chacun sur son téléphone » demande un serveur temps réel, absent de cette version. En attendant, tout le monde joue sur un seul écran : le meneur valide les réponses.</p>`}</div>
+     <div class="panel">${secH('', 'Rejoindre une partie')}${S.room ? `<p class="mut">Chacun sur son téléphone : l'écran principal affiche un QR code, chacun le scanne et répond en privé. L'écran principal arbitre et compte les points.</p><a class="btn" href="#quiz">Héberger ou rejoindre</a>` : `<p class="mut">Le jeu « chacun sur son téléphone » demande un serveur temps réel, absent de cette version. En attendant, tout le monde joue sur un seul écran : le meneur valide les réponses.</p>`}</div>
+     ${window.CC_SITE ? `<div class="panel mat-tint">${secH('', 'Le Maître du jeu')}<p class="mut">Décrivez les joueurs, leurs niveaux, les thèmes et le temps disponible : la partie est composée pour vous.</p><form id="gmF" class="cv-input"><input id="gmI" type="text" maxlength="400" placeholder="Six amis, deux cinéphiles, 30 minutes, plutôt années 90"><button class="btn accent">Composer</button></form><p class="t-ann" id="gmOut"></p></div>` : ''}
      <div class="panel">${secH('', 'Créer une partie sur mesure')}<p class="mut">Choisissez les jeux, le niveau, le nombre de questions, le chronomètre, les équipes ou le mode coopératif.</p><button class="btn" id="jCustom">Personnaliser</button></div>
     </section>
     <section class="sec rv">${secH('Le niveau', 'Pour qui ?')}<div class="lvls">${LV.map(l => `<div class="lvl" style="cursor:default"><b>${esc(l.t)}</b><span class="mut sm">${esc(l.d)}</span></div>`).join('')}</div><p class="t-ann" style="margin-top:12px">La difficulté s'adapte en solo : trois bonnes réponses d'affilée font monter d'un cran, deux erreurs le font redescendre.</p></section>
@@ -400,6 +401,7 @@ function viewJouer() {
   $('#jSolo').onclick = () => setup({ prog: 'rapide', solo: true });
   $('#jDefi').onclick = () => startDefi();
   $('#jCustom').onclick = () => setup({ custom: true });
+  $('#gmF') && ($('#gmF').onsubmit = async e => { e.preventDefault(); const v = $('#gmI').value.trim(); if (!v) return; $('#gmOut').innerHTML = '<span class="ld"><i></i><i></i></span> Le Maître du jeu compose…'; try { const j = await gameMaster(v); if (!j.rounds.length) throw { code: 'ai_error' }; $('#gmOut').textContent = j.why; setTimeout(() => newGame({ id: 'maitre', t: j.title || 'Partie du Maître du jeu', rounds: j.rounds, players: ls.get('players', []), lvl: j.level, timer: j.timer }), 700); } catch (err) { $('#gmOut').textContent = aiDown(err); } });
   $('#jCont') && ($('#jCont').onclick = () => { G = ls.get('game', null); if (!G?.rounds) return toast('Partie introuvable'); document.body.classList.add('ingame'); stage(); G.st === 'intro' || G.qi === 0 ? roundIntro() : nextQ(); });
 }
 function viewJeu(id) { viewJouer(); if (id === 'defi') startDefi(); else if (gameById(id)?.ok()) setup({ game: id }); else if (PROGS.find(p => p.id === id)) setup({ prog: id }); }

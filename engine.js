@@ -392,3 +392,26 @@ document.addEventListener('click', e => {
 /* Apparition progressive des sections */
 const revealIO = 'IntersectionObserver' in window ? new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); revealIO.unobserve(e.target); } }), { rootMargin: '0px 0px -8% 0px' }) : null;
 function reveal(root = document) { $$('.rv:not(.in)', root).forEach(el => revealIO ? revealIO.observe(el) : el.classList.add('in')); }
+
+/* ---------- micro-interactions : lumière qui suit le pointeur sur les surfaces, affiches en 3D légère ---------- */
+(() => {
+  const html = document.documentElement;
+  const lite = (navigator.deviceMemory && navigator.deviceMemory <= 2) || (navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 2) || navigator.connection?.saveData || /[?&]lite\b/.test(location.search);
+  if (lite) html.classList.add('lite');
+  if (!matchMedia('(hover:hover)').matches || RM.matches) return;
+  let raf = 0, ev = null, lastCard = null;
+  addEventListener('pointermove', e => { ev = e; if (!raf) raf = requestAnimationFrame(tick); }, { passive: true });
+  function tick() {
+    raf = 0; const e = ev; if (!e) return;
+    const m = e.target.closest?.('.mat-glass,.mat-frost,.mat-deep,.mat-tint');
+    if (m) { const r = m.getBoundingClientRect(); m.style.setProperty('--mx', (e.clientX - r.left) + 'px'); m.style.setProperty('--my', (e.clientY - r.top) + 'px'); }
+    const c = e.target.closest?.('.card');
+    if (lastCard && lastCard !== c) { const po = lastCard.querySelector('.po'); po?.style.removeProperty('--rx'); po?.style.removeProperty('--ry'); }
+    lastCard = c;
+    if (c) { const po = c.querySelector('.po'); if (!po) return; const r = po.getBoundingClientRect(); const x = (e.clientX - r.left) / r.width - .5, y = (e.clientY - r.top) / r.height - .5;
+      po.style.setProperty('--ry', (x * 9).toFixed(2) + 'deg'); po.style.setProperty('--rx', (-y * 7).toFixed(2) + 'deg'); po.style.setProperty('--gx', ((x + .5) * 100).toFixed(1) + '%'); po.style.setProperty('--gy', ((y + .5) * 100).toFixed(1) + '%'); }
+  }
+})();
+/* Ambiance de page (Univers, genres) : couche CSS légère */
+function setAmb(fx) { const el = document.querySelector('.ambfx'); if (!el) return; el.className = 'ambfx' + (fx ? ' fx-' + fx + ' on' : ''); }
+function ambFor(f) { const g = f?.g || []; return g.includes('sf') ? 'cold' : g.includes('ho') || g.includes('th') ? 'smoke' : g.includes('no') || g.includes('cr') ? 'noir' : g.includes('ro') || f?.m?.ae?.includes('ete') ? 'summer' : f?.m?.mo?.includes('con') ? 'calm' : ''; }

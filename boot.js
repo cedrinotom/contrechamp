@@ -14,6 +14,7 @@
     for (const [k, v] of Object.entries(ls.get('extra', {}))) addFilm({ ...v, src: 'ai' });
     if (window.siteStatus) window.siteStatus.then(st => { S.tmdbOK = !!st.tmdb; if (current === 'jouer') rerender(); }).catch(() => { });
     route();
+    catalogIdle(); document.addEventListener('catalog', () => { if (current === 'explorer' && $('#xgrid')) drawExplore(true); });
     initCaps();
   }).catch(e => { console.error(e); V.innerHTML = '<div class="view wrap pt"><h1 class="t-col">Contrechamp</h1><p class="mut">Le catalogue n\'a pas pu être chargé. Rechargez la page.</p></div>'; });
 }

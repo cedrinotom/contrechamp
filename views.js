@@ -1,9 +1,11 @@
 /* Contrechamp — navigation, recherche, genres, personnes (3D), mise en forme du texte */
 const V = $('#view');
 let current = '';
-const NAVMAP = { genre: 'explorer', film: 'explorer', personne: 'explorer', personnes: 'explorer', comme: 'explorer', concierge: 'explorer', melange: 'explorer', univers: 'univers', jeu: 'jouer', defi: 'jouer', quiz: 'jouer', critique: 'profil' };
+const NAVMAP = { rejoindre: 'jouer', oublie: 'explorer', genre: 'explorer', film: 'explorer', personne: 'explorer', personnes: 'explorer', comme: 'explorer', concierge: 'explorer', melange: 'explorer', univers: 'univers', jeu: 'jouer', defi: 'jouer', quiz: 'jouer', critique: 'profil' };
 function setView(html, da, cls = '') {
   pvClose && PV.id && pvClose(true);
+  if (window.SCENE) { window.SCENE.dispose(); window.SCENE = null; }
+  setAmb('');
   applyDA(da || null);
   V.innerHTML = `<div class="view ${cls}">${html}</div>`;
   $$('.nav a,.tabbar a').forEach(a => a.removeAttribute('aria-current'));
@@ -30,6 +32,7 @@ function route() {
     if (h.startsWith('film-')) return viewFilm(h.slice(5));
     if (h.startsWith('comme-')) return viewComme(h.slice(6));
     if (h === 'concierge') return viewConcierge();
+    if (h === 'oublie') return viewForgot();
     if (h === 'melange') return viewMelange();
     if (h === 'personnes') return viewPeople();
     if (h.startsWith('personne-')) return viewPerson(h.slice(9));
@@ -41,6 +44,7 @@ function route() {
     if (h === 'critique') return viewCritic();
     if (h === 'profil') return viewProfile();
     if (h === 'quiz') return viewQuiz();
+    if (h.startsWith('rejoindre-')) return viewJoin(h.slice(10));
     if (h === 'soiree') return viewSoiree();
     return viewHome();
   };
@@ -48,7 +52,7 @@ function route() {
   if (document.startViewTransition && !RM.matches) { try { const t = document.startViewTransition(run); [t.ready, t.finished, t.updateCallbackDone].forEach(pr => pr?.catch?.(() => { })); } catch { run(); } } else run();
 }
 function rerender() { const h = current; current = ''; if (!['critique', 'quiz', 'soiree', 'jeu', 'defi', 'concierge'].includes(h.split('-')[0]) || !V.firstChild) route(); else current = h; }
-window.addEventListener('hashchange', () => { sres.classList.remove('on'); route(); });
+window.addEventListener('hashchange', () => { if (SH.stack.length) { SH.stack.length = 0; hideSheet(); } route(); });
 
 /* ---------- briques visuelles réutilisables ---------- */
 function heroBd(f, soft) { return `<div class="bd ${hasBack(f) && !soft ? '' : 'soft'}" data-bd="${esc(f.id)}">${backHTML(f)}</div>`; }
@@ -64,43 +68,6 @@ function mosaic(films, n = 9) { return films.slice(0, n).map(f => `<div>${poster
 function fitTitle(t) { const n = String(t).length; return n <= 6 ? '13vw' : n <= 12 ? '10vw' : n <= 20 ? '7.4vw' : n <= 32 ? '5.6vw' : '4.4vw'; }
 /* Section avec en-tête */
 const secH = (lab, h, p = '', right = '') => `<div class="sech"><div>${lab ? `<div class="t-meta">${lab}</div>` : ''}<h2 class="t-col" style="margin-top:8px">${h}</h2>${p ? `<p>${p}</p>` : ''}</div>${right}</div>`;
-
-/* ---------- recherche ---------- */
-let pendingAsk = '';
-const qI = $('#q'), sres = $('#sres');
-function searchLocal(q, n = 8) {
-  const k = norm(q); if (k.length < 2) return { films: [], ppl: [] };
-  const words = k.split(' ');
-  const films = S.films.map(f => { const hay = norm([f.t, f.fr, f.o].join(' ')); let s = 0; if (hay.startsWith(k)) s = 3; else if (hay.includes(k)) s = 2; else if (words.every(w => hay.includes(w))) s = 1; return [f, s ? s + (f.cn ? .3 : 0) : 0]; }).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).slice(0, n).map(x => x[0]);
-  const ppl = [...people().values()].filter(p => norm(p.n).includes(k)).sort((a, b) => (b.dir.length * 2 + b.act.length) - (a.dir.length * 2 + a.act.length)).slice(0, 5);
-  return { films, ppl };
-}
-qI.addEventListener('input', () => {
-  const q = qI.value.trim();
-  if (q.length < 2) { sres.classList.remove('on'); return; }
-  const { films, ppl } = searchLocal(q);
-  sres.innerHTML = (films.length ? '<h4>Œuvres</h4>' + films.map(f => `<a href="#film-${esc(f.id)}"><span class="sp">${posterHTML(f)}</span><span><b>${esc(title(f))}</b><br><small>${esc(f.y)} · ${esc(f.d[0] || '')}${f.fr && S.tmode === 'vo' && norm(f.fr) !== norm(f.t) ? ' · ' + esc(f.fr) : ''}</small></span></a>`).join('') : '') +
-    (ppl.length ? '<h4>Cinéastes et interprètes</h4>' + ppl.map(p => { const kf = p.dir[0] || p.act[0]; return `<a href="#personne-${esc(p.s)}"><span class="sp r">${kf ? posterHTML(kf) : ''}</span><span><b>${esc(p.n)}</b><br><small>${p.dir.length ? plural(p.dir.length, 'réalisation') : ''}${p.dir.length && p.act.length ? ' · ' : ''}${p.act.length ? plural(p.act.length, 'rôle') : ''}</small></span></a>`; }).join('') : '') +
-    (`<h4>Une envie plutôt qu'un titre ?</h4><button id="sWish"><span class="sp" style="display:grid;place-items:center;font-size:20px">✦</span><span><b>Demander au Concierge : « ${esc(q)} »</b><br><small>Trois propositions réelles, expliquées</small></span></button>`) + (S.sample ? `<h4>Toute l'histoire du cinéma</h4><button id="sAI"><span class="sp" style="display:grid;place-items:center;font-size:20px">✦</span><span><b>Demander au Critique : « ${esc(q)} »</b><br><small>Retrouve n'importe quelle œuvre, même confidentielle</small></span></button><div id="sAIr"></div>` : '') +
-    '';
-  sres.classList.add('on');
-  const b = $('#sAI'); if (b) b.onclick = () => aiSearch(q);
-  const w = $('#sWish'); if (w) w.onclick = () => { S.wish = q; closeS(); qI.value = ''; current = ''; location.hash = 'concierge'; route(); };
-});
-qI.addEventListener('keydown', e => { if (e.key === 'Enter') { const a = sres.querySelector('a'); if (a) { location.hash = a.getAttribute('href').slice(1); closeS(); } else { S.wish = qI.value.trim(); closeS(); qI.value = ''; current = ''; location.hash = 'concierge'; route(); } } if (e.key === 'Escape') closeS(); });
-function closeS() { sres.classList.remove('on'); qI.blur(); }
-document.addEventListener('click', e => { if (!e.target.closest('.srch')) sres.classList.remove('on'); else if (e.target.closest('.sres a')) setTimeout(() => { sres.classList.remove('on'); qI.value = ''; }, 50); });
-async function aiSearch(q) {
-  const box = $('#sAIr'); if (!box) return; box.innerHTML = '<div style="padding:12px"><span class="spin"></span> Le Critique fouille sa mémoire…</div>';
-  try {
-    const res = await resolveFilms(q, 6);
-    if (!res.length) { box.innerHTML = '<div style="padding:12px" class="mut">Aucune œuvre trouvée. Reformulez ?</div>'; return; }
-    const films = res.map(r => findFilm(r.t, r.y) || addFilm({ ...r, src: 'ai' }));
-    box.innerHTML = films.map((f, i) => `<button data-i="${i}"><span class="sp">${posterHTML(f)}</span><span><b>${esc(title(f))}</b><br><small>${esc(f.y)} · ${esc(f.d.join(', '))}</small></span></button>`).join('');
-    $$('button[data-i]', box).forEach(b => b.onclick = () => { const f = films[+b.dataset.i]; persistFilm(f); sres.classList.remove('on'); qI.value = ''; location.hash = 'film-' + f.id; });
-  } catch (e) { box.innerHTML = `<div style="padding:12px" class="mut">${esc(aiMsg(e))}</div>`; }
-}
-
 
 /* ---------- genre ---------- */
 function viewGenre(k) {

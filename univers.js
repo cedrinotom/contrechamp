@@ -10,6 +10,8 @@ function buildUnivers() {
   window.UNIVERS = L.filter(u => u.films.length >= 4);
 }
 const uniById = id => window.UNIVERS.find(u => u.id === id);
+/* Chaque univers a sa lumière : froide pour la science-fiction, fumée pour les thrillers, solaire pour les étés, contrastée pour le noir, lente pour le contemplatif */
+function uniAmb(u) { const id = u.id; if (/nuits-la|hotels|pluie|noir|polar/.test(id)) return 'noir'; if (/etes|ete|medit|vacances/.test(id)) return 'summer'; if (/luxe|manip|apparen|narrat|descente|obsess|ambig|famill/.test(id)) return 'smoke'; if (/tokyo|sf|science|espace|futur/.test(id)) return 'cold'; if (u.fam === 'emo' || /contempl|encadre|lent/.test(id)) return 'calm'; return ambFor(u.films[0]) || 'calm'; }
 function uniProgress(u) { const s = u.films.filter(f => isSeen(f.id)).length; return { s, n: u.films.length, p: Math.round(s / u.films.length * 100) }; }
 function uniTile(u) {
   const k = u.films.find(f => backUrl(f.id)) || u.films[0]; const pr = uniProgress(u);
@@ -24,9 +26,10 @@ function viewUnivers() {
    <div class="acts"><a class="btn" href="#univers-${esc(feat.id)}">Entrer dans « ${esc(feat.t)} »</a></div></div></div></section>
    <div class="wrap">
     ${saved.length ? `<section class="sec rv">${secH('Vos univers enregistrés', 'À reprendre')}<div class="tiles">${saved.map(uniTile).join('')}</div></section>` : ''}
+    ${window.CC_SITE ? programmerBox() : ''}
     ${Object.entries(FAMS).map(([k, [t, d]]) => { const L = window.UNIVERS.filter(u => u.fam === k); return L.length ? `<section class="sec rv" id="fam-${k}">${secH(plural(L.length, 'univers'), t, d)}<div class="tiles">${L.map(uniTile).join('')}</div></section>` : ''; }).join('')}
    </div>`, feat.films[0]);
-  feat.films.slice(0, 5).forEach(upgradeBack);
+  feat.films.slice(0, 5).forEach(upgradeBack); if (window.CC_SITE) wireProgrammer();
   uSlides();
 }
 function uSlides() {
@@ -50,7 +53,7 @@ function viewUnivers1(id) {
       : `<section class="sec"><div class="split" style="grid-template-columns:repeat(auto-fit,minmax(min(380px,100%),1fr))">${u.films.slice(0, 2).map(f => uniBig(f)).join('')}</div><div class="grid" style="margin-top:28px">${u.films.slice(2).map(f => card(f)).join('')}</div></section>`}
     <section class="sec rv">${secH('Dans la même famille', FAMS[u.fam][0])}<div class="tiles">${sibs.map(uniTile).join('')}</div></section>
    </div>`, k);
-  u.films.slice(0, 6).forEach(upgradeBack); uSlides();
+  u.films.slice(0, 6).forEach(upgradeBack); uSlides(); setAmb(uniAmb(u));
   $('#uSave').onclick = () => { S.state.uniSaved = S.state.uniSaved || {}; if (S.state.uniSaved[u.id]) delete S.state.uniSaved[u.id]; else S.state.uniSaved[u.id] = today(); saveState(); const on = !!S.state.uniSaved[u.id]; $('#uSave').textContent = on ? '✓ Enregistré' : 'Enregistrer'; $('#uSave').setAttribute('aria-pressed', on); toast(on ? 'Univers enregistré dans votre profil' : 'Retiré de vos univers'); };
   $('#uShare').onclick = async () => { const url = location.href; try { if (navigator.share) await navigator.share({ title: u.t + ' · Contrechamp', text: u.d, url }); else { await navigator.clipboard.writeText(url); toast('Lien copié'); } } catch { } };
   $$('[data-seen]').forEach(b => b.onclick = () => { const on = toggleSeen(b.dataset.seen); b.textContent = on ? '✓ Vu' : 'Marquer comme vu'; b.setAttribute('aria-pressed', on); });

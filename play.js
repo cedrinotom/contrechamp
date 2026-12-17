@@ -6,7 +6,7 @@ function viewQuiz() {
   const themes = ['Tous', ...new Set(S.content.quiz.map(q => q.th))];
   const best = S.state.quiz || {};
   setView(`${bgWall()}<div class="wrap pt"><div class="qz"><section><div class="lab">125 questions vérifiées · 4 niveaux</div><h1 style="font-size:clamp(60px,10vw,128px)">Quiz entre mordus</h1><p class="mut" style="font-size:18px">Une banque de questions vérifiées, et un Critique qui en invente à l'infini sur le sujet de votre choix.</p>
-   <div class="chips" id="qm" style="margin:22px 0">${[['solo', 'Solo'], ['screen', 'Un seul écran'], ...(window.CC_SITE ? [] : [['live', 'En direct sur vos téléphones']])].map(([v, n]) => `<button class="chip" data-v="${v}" aria-pressed="${QZ.mode === v}">${n}</button>`).join('')}</div>
+   <div class="chips" id="qm" style="margin:22px 0">${[['solo', 'Solo'], ['screen', 'Un seul écran'], ...(S.room ? [['live', 'Chacun sur son téléphone']] : [])].map(([v, n]) => `<button class="chip" data-v="${v}" aria-pressed="${QZ.mode === v}">${n}</button>`).join('')}</div>
    <div id="qset"></div></section></div></div>`, { col: '#2b2bd0', g: 'co', tex: 'dots' });
   $$('#qm .chip').forEach(b => b.onclick = () => { QZ.mode = b.dataset.v; $$('#qm .chip').forEach(x => x.setAttribute('aria-pressed', x === b)); drawSet(); });
   function drawSet() {
@@ -15,7 +15,7 @@ function viewQuiz() {
     <h3 style="font-size:24px;margin:8px 0 12px">Niveau</h3><div class="lvls">${LEVELS.map(([v, n, d]) => `<button class="lvl" data-l="${v}" aria-pressed="${QZ.lvl === v}"><b>${n}</b><span class="mut sm">${d}</span>${best[v] ? `<span class="sm" style="display:block;margin-top:6px;font-weight:700">Record : ${best[v]} %</span>` : ''}</button>`).join('')}</div>
     <h3 style="font-size:24px;margin:24px 0 12px">Sujet</h3><div class="chips" id="qth">${themes.map(t => `<button class="chip" data-t="${esc(t)}" aria-pressed="${QZ.th === t}">${esc(t)}</button>`).join('')}<button class="chip" data-t="__free" aria-pressed="${QZ.th === '__free'}">Sujet libre…</button></div>
     <input type="text" id="qtopic" placeholder="Ex. Wong Kar-wai, les films d'horreur des années 80, Studio Ghibli…" value="${esc(QZ.topic)}" style="margin-top:10px" ${QZ.th === '__free' ? '' : 'hidden'}>
-    <h3 style="font-size:24px;margin:24px 0 12px">Questions</h3><div class="chips" id="qsrc">${[['bank', 'Banque vérifiée'], ['mix', 'Banque + Critique'], ['ai', 'Inventées par le Critique']].map(([v, n]) => `<button class="chip" data-v="${v}" aria-pressed="${QZ.src === v}" ${v !== 'bank' && !S.sample ? 'disabled' : ''}>${n}</button>`).join('')}</div>
+    <h3 style="font-size:24px;margin:24px 0 12px">Questions</h3><div class="chips" id="qsrc">${[['bank', 'Banque vérifiée'], ...(live ? [['jeux', 'Jeux variés (affiches, castings, résumés…)']] : []), ['mix', 'Banque + Critique'], ['ai', 'Inventées par le Critique']].map(([v, n]) => `<button class="chip" data-v="${v}" aria-pressed="${QZ.src === v}" ${!['bank', 'jeux'].includes(v) && !S.sample ? 'disabled title="Nécessite une IA gratuite configurée"' : ''}>${n}</button>`).join('')}</div>
     <div class="two" style="margin-top:16px"><div><label class="f" for="qn">Nombre</label><select id="qn">${[5, 10, 15, 20].map(n => `<option ${QZ.n === n ? 'selected' : ''}>${n}</option>`).join('')}</select></div><div><label class="f" for="qt">Chrono par question</label><select id="qt">${[[0, 'Sans chrono'], [15, '15 secondes'], [20, '20 secondes'], [30, '30 secondes']].map(([v, n]) => `<option value="${v}" ${QZ.t === v ? 'selected' : ''}>${n}</option>`).join('')}</select></div></div>
     ${QZ.mode === 'screen' ? `<h3 style="font-size:24px;margin:24px 0 12px">Joueurs</h3><div id="pl" style="display:grid;gap:8px">${QZ.players.map((n, i) => `<input type="text" data-p="${i}" value="${esc(n)}" placeholder="Joueur ${i + 1}">`).join('')}</div><button class="btn gl sm" id="padd" style="margin-top:8px">+ Joueur</button>` : ''}
     <div style="margin-top:28px"><button class="btn" id="qgo" style="min-height:56px;font-size:18px;padding:0 28px">${live ? 'Créer la partie' : 'Lancer le quiz'}</button></div>`;
@@ -27,6 +27,7 @@ function viewQuiz() {
     $$('#pl input').forEach(i => i.oninput = () => { QZ.players[+i.dataset.p] = i.value; ls.set('players', QZ.players); });
     $('#qgo').onclick = startQuiz;
     const jg = $('#jgo'); if (jg) jg.onclick = () => joinLive($('#jc').value.trim().toUpperCase(), $('#jn').value.trim() || 'Invité');
+    const H = ls.get('liveHost', null); if (H && Date.now() - H.at < 6 * 3600e3 && H.i < H.qs.length) { const d = document.createElement('div'); d.className = 'glass panel'; d.style.marginBottom = '20px'; d.innerHTML = `<p style="margin:0 0 10px"><b>Partie ${esc(H.code)} interrompue</b> à la question ${Math.max(1, H.i + 1)}/${H.qs.length}.</p><button class="btn accent" id="lres">Reprendre la partie</button> <button class="btn ghost" id="ldrop">Abandonner</button>`; $('#qset').prepend(d); $('#lres').onclick = () => hostLive(null, H); $('#ldrop').onclick = () => { ls.set('liveHost', null); d.remove(); }; }
   }
   drawSet();
 }
@@ -36,7 +37,9 @@ async function buildQuestions() {
   if (!bank.length) bank = S.content.quiz.filter(q => !lv || q.l === lv);
   bank = shuffle(bank).map(q => ({ ...q, src: 'bank' }));
   if (!lv) bank.sort((a, b) => a.l - b.l);
-  const nAI = QZ.src === 'bank' || !S.sample ? 0 : QZ.src === 'ai' || free ? QZ.n : Math.ceil(QZ.n / 2);
+  const conv = q => { const o = shuffle(q.a.map((t, i) => ({ t, ok: i === 0 }))); return { ...q, o: o.map(x => x.t), k: o.findIndex(x => x.ok) }; };
+  if (QZ.src === 'jeux') { const g = await liveGameQs(QZ.n, QZ.lvl); return shuffle([...g, ...bank.slice(0, Math.max(0, QZ.n - g.length)).map(conv)]); }
+  const nAI = ['bank', 'jeux'].includes(QZ.src) || !S.sample ? 0 : QZ.src === 'ai' || free ? QZ.n : Math.ceil(QZ.n / 2);
   let ai = [];
   if (nAI) {
     const used = S.content.quiz.map(q => q.q).slice(0, 60).join(' | ');
@@ -47,7 +50,7 @@ async function buildQuestions() {
   }
   const out = shuffle([...ai, ...bank.slice(0, QZ.n - ai.length)]).slice(0, QZ.n);
   if (!lv) out.sort((a, b) => (a.l || 2) - (b.l || 2));
-  return out.map(q => { const o = shuffle(q.a.map((t, i) => ({ t, ok: i === 0 }))); return { ...q, o: o.map(x => x.t), k: o.findIndex(x => x.ok) }; });
+  return out.map(conv);
 }
 async function startQuiz() {
   const b = $('#qgo'); b.disabled = true; b.innerHTML = '<span class="spin"></span> Préparation…';
@@ -63,7 +66,7 @@ let qTimer;
 function playQ() {
   const g = QG; const q = g.qs[g.i]; const pi = g.i % g.players.length; clearInterval(qTimer);
   $('#qset').innerHTML = `<div class="qcard glass">
-   <div style="display:flex;justify-content:space-between;gap:10px;font-weight:700"><span>Question ${g.i + 1}/${g.qs.length}${q.src === 'ai' ? ' · <span class="mut">par le Critique</span>' : ''}</span><span>${g.players.length > 1 ? 'À toi, ' + esc(g.players[pi]) : 'Score : ' + g.scores[0]}${g.streak > 1 ? ' · série ×' + g.streak : ''}</span></div>
+   <div style="display:flex;justify-content:space-between;gap:10px;font-weight:700"><span>Question ${g.i + 1}/${g.qs.length}${q.src === 'ai' ? ' · <span class="mut">par le Critique</span>' : ''}</span><span>${g.players.length > 1 ? 'À vous, ' + esc(g.players[pi]) : 'Score : ' + g.scores[0]}${g.streak > 1 ? ' · série ×' + g.streak : ''}</span></div>
    ${QZ.t ? '<div class="timer" style="margin-top:12px"><i id="tb"></i></div>' : ''}
    <div style="display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:start"><div><h2>${esc(q.q)}</h2><div class="opts">${q.o.map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div></div>${qPoster(q)}</div>
    <div id="qx" style="margin-top:16px"></div></div>
@@ -89,55 +92,105 @@ function endQuiz() {
   const up = $('#qup'); if (up) up.onclick = () => { QZ.lvl++; current = ''; route(); };
 }
 
-/* ---------- quiz en direct (room) ---------- */
+/* ---------- quiz en direct : chacun sur son téléphone ----------
+   L'écran principal est l'arbitre (questions, chronomètre, validation, scores). Chaque joueur est identifié par un
+   identifiant stable (pid) conservé dans son navigateur : s'il recharge la page ou perd le réseau, il retrouve sa place et ses points. */
 let LIVE = null;
-async function hostLive(qs) {
+const pidOf = () => { let p = ls.get('pid', ''); if (!p) { p = 'p' + Math.random().toString(36).slice(2, 10); ls.set('pid', p); } return p; };
+const liveSave = () => { if (!LIVE?.host) return; const { R, un, ...st } = LIVE; ls.set('liveHost', { ...st, scores: [...LIVE.scores], names: [...LIVE.names], ans: [], at: Date.now() }); };
+const joinUrl = code => `${location.origin}${location.pathname}#rejoindre-${code}`;
+// questions issues des jeux (affiches, castings, résumés…), converties en QCM : la question complète s'affiche sur l'écran principal
+async function liveGameQs(n, lvl) {
+  const ids = ['malresume', 'accroche', 'casting', 'commun', 'quiajoue', 'intrus', 'detail', 'palette', 'plan', 'infointox', 'avantapres', 'sanstitre'];
+  const out = []; const r = rng(Date.now() >>> 0); const Gf = { lvl: lvl || 1, players: [{ n: 'x' }], seed: 1, adapt: 0 };
+  for (let t = 0; t < n * 4 && out.length < n; t++) {
+    const g = gameById(ids[t % ids.length]); if (!g || !g.ok()) continue;
+    try { const q = await g.gen(Gf, r, Math.max(1, Math.min(2, lvl || 1))); if (!q) continue;
+      if (q.kind === 'qcm' && q.opts?.length >= 2) { const k = q.opts.findIndex(o => o.ok); if (k < 0 || out.some(x => x.key === q.key)) continue; out.push({ key: q.key, q: q.lead.replace(/<[^>]+>/g, ''), html: q.html || '', o: q.opts.map(o => o.l), k, x: q.f ? `${title(q.f)} (${q.f.y})${q.f.d?.[0] ? ', de ' + q.f.d[0] : ''}.` : (q.answer || ''), src: 'jeu', g: g.t }); }
+      else if (q.kind === 'tf') { if (out.some(x => x.key === q.key)) continue; out.push({ key: q.key, q: q.lead.replace(/<[^>]+>/g, ''), html: q.html || '', o: ['Info', 'Intox'], k: q.truth ? 0 : 1, x: q.reveal || q.answer || '', src: 'jeu', g: g.t }); }
+    } catch { }
+  }
+  return out;
+}
+function liveBoard(L) { return [...L.scores.entries()].map(([p, s]) => [L.names.get(p) || 'Invité', s, p]).sort((a, b) => b[1] - a[1]); }
+async function hostLive(qs, resume) {
   if (!S.room) { toast('Le direct n\'est pas disponible dans cette vue.'); current = ''; route(); return; }
-  const code = Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
-  let R; try { R = await S.room.join('quiz-' + code.toLowerCase()); } catch (e) { toast('Impossible de créer la salle.'); current = ''; route(); return; }
-  LIVE = { R, code, qs, i: -1, host: true, scores: new Map(), ans: new Map(), names: new Map(), un: [] };
-  R.presence({ role: 'host', name: ls.get('name', 'Hôte') });
+  const code = resume?.code || Array.from({ length: 4 }, () => 'ABCDEFGHJKLMNPQRSTUVWXYZ'[Math.floor(Math.random() * 24)]).join('');
+  $('#qset').innerHTML = '<div class="qcard glass" style="text-align:center"><span class="ld"><i></i><i></i></span><p class="mut">Ouverture du salon…</p></div>';
+  let R; try { R = await S.room.join('quiz-' + code.toLowerCase(), { host: true, resume: !!resume }); } catch (e) { $('#qset').innerHTML = `<div class="qcard glass"><p><b>Impossible d'ouvrir le salon.</b> ${esc(e.message || '')}</p><p class="mut">Le jeu sur téléphones utilise un service gratuit de mise en relation (PeerJS). Vérifiez la connexion Internet, puis réessayez. Sinon, jouez sur un seul écran.</p><button class="btn" onclick="current='';route()">Retour</button></div>`; return; }
+  LIVE = resume ? { ...resume, R, host: true, scores: new Map(resume.scores), names: new Map(resume.names), ans: new Map(), un: [] } : { R, code, qs, i: -1, host: true, scores: new Map(), ans: new Map(), names: new Map(), un: [] };
+  R.presence({ role: 'host' });
+  const L = LIVE; liveSave();
+  const players = () => R.peers().filter(p => p.presence?.role === 'player');
   const draw = () => {
-    if (LIVE.i >= 0) return; const ps = R.peers().filter(p => p.presence?.role === 'player');
-    $('#qset').innerHTML = `<div class="qcard glass" style="text-align:center"><p class="mut" style="font-weight:700">Rejoignez sur Contrechamp → Quiz → En direct, avec le code</p><div class="code">${code}</div><p style="font-weight:700;margin-top:18px">${plural(ps.length, 'joueur')} prêt${ps.length > 1 ? 's' : ''}</p><div class="chips" style="justify-content:center">${ps.map(p => `<span class="chip">${esc(String(p.presence.name || 'Invité').slice(0, 24))}</span>`).join('')}</div><button class="btn" id="lgo" style="margin-top:20px" ${ps.length ? '' : 'disabled'}>Commencer</button><p class="note" style="margin-top:14px">Les joueurs doivent avoir accès à cette page en tant que contributeurs.</p></div>`;
+    if (L.i >= 0) { const n = $('#lplayers'); if (n) n.textContent = players().length; return; }
+    const ps = players();
+    $('#qset').innerHTML = `<div class="qcard glass live-lobby"><div class="live-join"><div><p class="t-meta">Rejoindre la partie</p><div class="code" aria-label="Code ${code}">${code}</div><p class="mut sm">Scannez le QR code, ou ouvrez <b>${esc(location.host)}</b> → Jouer → Quiz → En direct, et tapez le code.</p><p class="sm"><a href="${esc(joinUrl(code))}" target="_blank" rel="noopener">${esc(joinUrl(code))}</a></p></div><div class="qr" id="lqr" aria-hidden="false"></div></div>
+     <p style="font-weight:700;margin-top:18px">${plural(ps.length, 'joueur')} connecté${ps.length > 1 ? 's' : ''}</p><div class="chips">${ps.map(p => `<span class="chip">${esc(String(p.presence.name || 'Invité').slice(0, 24))}</span>`).join('') || '<span class="mut sm">En attente des joueurs…</span>'}</div>
+     <button class="btn accent" id="lgo" style="margin-top:20px;min-height:52px" ${ps.length ? '' : 'disabled'}>Commencer (${L.qs.length} questions)</button>
+     <p class="t-ann" style="margin-top:14px">Cet écran est l'arbitre : gardez-le ouvert. Les réponses restent privées jusqu'à la révélation. Connexion directe entre appareils (WebRTC), mise en relation par le service gratuit PeerJS.</p></div>`;
+    window.ccQR?.(joinUrl(code), $('#lqr')).catch(() => { });
     const b = $('#lgo'); if (b) b.onclick = () => nextLive();
   };
-  LIVE.un.push(R.onPeers(draw));
-  LIVE.un.push(R.on('a', m => { const d = m.data || {}; if (d.i !== LIVE.i || LIVE.ans.has(m.peer)) return; LIVE.ans.set(m.peer, { c: +d.c, t: Date.now() }); LIVE.names.set(m.peer, String(d.name || 'Invité').slice(0, 24)); const n = $('#lcount'); if (n) n.textContent = LIVE.ans.size; const ps = R.peers().filter(p => p.presence?.role === 'player'); if (LIVE.ans.size >= ps.length) revealLive(); }));
-  draw();
+  // un joueur arrive (ou revient après une coupure) : il retrouve son nom, ses points et la question en cours
+  L.un.push(R.on('join', m => { const d = m.data || {}; if (d.role !== 'player' || !d.pid) return; L.names.set(d.pid, String(d.name || 'Invité').slice(0, 24)); if (!L.scores.has(d.pid)) L.scores.set(d.pid, 0); liveSave();
+    if (L.i >= 0 && L.i < L.qs.length) { const q = L.qs[L.i]; if (L.revealed === L.i) R.send(m.peer, 'r', { i: L.i, k: q.k, x: String(q.x || '').slice(0, 400), sc: liveBoard(L).slice(0, 20).map(x => x.slice(0, 2)) }); else R.send(m.peer, 'q', { i: L.i, n: L.qs.length, q: q.q.slice(0, 600), o: q.o.map(x => String(x).slice(0, 160)), d: Math.max(1000, L.T - (Date.now() - L.t0)), done: L.ans.has(d.pid) }); }
+    R.send(m.peer, 'me', { score: L.scores.get(d.pid) || 0, code }); draw(); }));
+  L.un.push(R.onPeers(draw));
+  L.un.push(R.on('a', m => { const d = m.data || {}; if (d.i !== L.i || L.revealed === L.i || !d.pid || L.ans.has(d.pid) || !L.names.has(d.pid)) return; const c = +d.c; if (!(c >= 0 && c < L.qs[L.i].o.length)) return; L.ans.set(d.pid, { c, t: Date.now() }); const n = $('#lcount'); if (n) n.textContent = L.ans.size; if (L.ans.size >= players().length) revealLive(); }));
+  // reprise : question déjà révélée → on passe à la suivante ; question interrompue → on la repose (réponses partielles annulées)
+  if (resume && L.i >= 0) { toast('Partie reprise'); if (resume.revealed !== resume.i) L.i--; setTimeout(nextLive, 2500); } else draw();
 }
 let lT;
 function nextLive() {
-  const L = LIVE; L.i++; L.ans = new Map(); clearInterval(lT);
-  if (L.i >= L.qs.length) { const sc = [...L.scores.entries()].map(([p, s]) => [L.names.get(p) || 'Invité', s]).sort((a, b) => b[1] - a[1]); L.R.emit('end', { sc: sc.slice(0, 30) }); $('#qset').innerHTML = `<div class="qcard glass" style="text-align:center"><p class="mut" style="font-weight:700">Victoire de</p><div class="big gold">${esc(sc[0]?.[0] || '—')}</div><div class="board" style="margin-top:20px;text-align:left">${sc.map(([n, s], i) => `<div><span>${i + 1}. ${esc(n)}</span><span>${s}</span></div>`).join('')}</div><button class="btn" style="margin-top:18px" onclick="LIVE.R.leave();LIVE=null;current='';route()">Terminer</button></div>`; return; }
+  const L = LIVE; L.i++; L.ans = new Map(); clearInterval(lT); liveSave();
+  if (L.i >= L.qs.length) { const sc = liveBoard(L); L.R.emit('end', { sc: sc.slice(0, 30).map(x => x.slice(0, 2)) }); ls.set('liveHost', null); $('#qset').innerHTML = `<div class="qcard glass" style="text-align:center"><p class="mut" style="font-weight:700">Victoire de</p><div class="big gold">${esc(sc[0]?.[0] || '—')}</div><div class="board" style="margin-top:20px;text-align:left">${sc.map(([n, s], i) => `<div><span>${i + 1}. ${esc(n)}</span><span>${s}</span></div>`).join('')}</div><button class="btn" style="margin-top:18px" id="lend">Terminer</button></div>`; $('#lend').onclick = () => { L.R.leave(); LIVE = null; current = ''; route(); }; return; }
   const q = L.qs[L.i]; const T = (QZ.t || 20) * 1000; L.t0 = Date.now(); L.T = T;
-  L.R.emit('q', { i: L.i, n: L.qs.length, q: q.q.slice(0, 600), o: q.o.map(x => x.slice(0, 160)), d: T });
-  $('#qset').innerHTML = `<div class="qcard glass"><div style="display:flex;justify-content:space-between;font-weight:700"><span>Question ${L.i + 1}/${L.qs.length} · code ${L.code}</span><span><span id="lcount">0</span> réponses</span></div><div class="timer" style="margin-top:12px"><i id="tb"></i></div><h2>${esc(q.q)}</h2><div class="opts">${q.o.map(o => `<div class="opt">${esc(o)}</div>`).join('')}</div><div id="qx" style="margin-top:14px"><button class="btn gl sm" id="lskip">Révéler</button></div></div>`;
+  L.R.emit('q', { i: L.i, n: L.qs.length, q: q.q.slice(0, 600), o: q.o.map(x => String(x).slice(0, 160)), d: T });
+  $('#qset').innerHTML = `<div class="qcard glass"><div style="display:flex;justify-content:space-between;font-weight:700;gap:10px;flex-wrap:wrap"><span>Question ${L.i + 1}/${L.qs.length} · code ${L.code}${q.g ? ' · ' + esc(q.g) : ''}</span><span><span id="lcount">0</span> réponse(s) sur <span id="lplayers">${L.R.peers().length}</span></span></div><div class="timer" style="margin-top:12px"><i id="tb"></i></div><h2>${esc(q.q)}</h2>${q.html ? `<div class="live-html">${q.html}</div>` : ''}<div class="opts">${q.o.map((o, i) => `<div class="opt"><span class="dim" style="margin-right:10px">${i + 1}</span>${esc(o)}</div>`).join('')}</div><div id="qx" style="margin-top:14px"><button class="btn gl sm" id="lskip">Révéler maintenant</button></div></div>`;
   $('#lskip').onclick = revealLive;
   lT = setInterval(() => { const r = 1 - (Date.now() - L.t0) / T; const tb = $('#tb'); if (tb) tb.style.width = Math.max(0, r * 100) + '%'; if (r <= 0) revealLive(); }, 100);
 }
 function revealLive() {
   const L = LIVE; if (!L || L.revealed === L.i) return; L.revealed = L.i; clearInterval(lT);
   const q = L.qs[L.i];
-  for (const [p, a] of L.ans) { if (a.c === q.k) L.scores.set(p, (L.scores.get(p) || 0) + 1000 + Math.round(500 * Math.max(0, 1 - (a.t - L.t0) / L.T))); else if (!L.scores.has(p)) L.scores.set(p, 0); }
-  const sc = [...L.scores.entries()].map(([p, s]) => [L.names.get(p) || 'Invité', s]).sort((a, b) => b[1] - a[1]);
-  L.R.emit('r', { i: L.i, k: q.k, x: String(q.x || '').slice(0, 400), sc: sc.slice(0, 20) });
+  for (const [p, a] of L.ans) if (a.c === q.k) L.scores.set(p, (L.scores.get(p) || 0) + 1000 + Math.round(500 * Math.max(0, 1 - (a.t - L.t0) / L.T)));
+  const sc = liveBoard(L); const good = [...L.ans.values()].filter(a => a.c === q.k).length;
+  L.R.emit('r', { i: L.i, k: q.k, x: String(q.x || '').slice(0, 400), sc: sc.slice(0, 20).map(x => x.slice(0, 2)) }); liveSave();
   $$('#qset .opt').forEach((b, j) => b.classList.toggle('ok', j === q.k));
-  $('#qx').innerHTML = `<p style="margin:0 0 12px">${esc(q.x || '')}</p><div class="board">${sc.slice(0, 8).map(([n, s], i) => `<div><span>${i + 1}. ${esc(n)}</span><span>${s}</span></div>`).join('')}</div><button class="btn" id="lnext" style="margin-top:14px">${L.i + 1 < L.qs.length ? 'Question suivante' : 'Podium'}</button>`;
-  $('#lnext').onclick = nextLive;
+  $('#qx').innerHTML = `<p style="margin:0 0 6px;font-weight:700">${good} bonne(s) réponse(s) sur ${L.ans.size}</p><p style="margin:0 0 12px">${esc(q.x || '')}</p><div class="board">${sc.slice(0, 8).map(([n, s], i) => `<div><span>${i + 1}. ${esc(n)}</span><span>${s}</span></div>`).join('')}</div><button class="btn accent" id="lnext" style="margin-top:14px">${L.i + 1 < L.qs.length ? 'Question suivante' : 'Podium'}</button>`;
+  $('#lnext').onclick = nextLive; $('#lnext').focus();
 }
 async function joinLive(code, name) {
-  if (!/^[A-Z]{4}$/.test(code)) { toast('Code à 4 lettres'); return; }
+  code = String(code || '').toUpperCase().trim();
+  if (!/^[A-Z]{4}$/.test(code)) { toast('Le code fait 4 lettres'); return; }
   if (!S.room) { toast('Le direct n\'est pas disponible dans cette vue.'); return; }
-  ls.set('name', name);
-  let R; try { R = await S.room.join('quiz-' + code.toLowerCase()); } catch { toast('Salle introuvable'); return; }
-  LIVE = { R, host: false, my: 0, cur: -1 };
-  R.presence({ role: 'player', name: name.slice(0, 24) });
-  $('#qset').innerHTML = `<div class="qcard glass" style="text-align:center"><div class="code">${esc(code)}</div><p style="font-weight:700">Connecté. En attente de la première question…</p></div>`;
+  name = String(name || '').trim().slice(0, 24) || 'Invité'; ls.set('name', name); const pid = pidOf();
+  $('#qset').innerHTML = `<div class="qcard glass" style="text-align:center"><span class="ld"><i></i><i></i></span><p class="mut">Connexion au salon ${esc(code)}…</p></div>`;
+  let R; try { R = await S.room.join('quiz-' + code.toLowerCase()); } catch (e) { $('#qset').innerHTML = `<div class="qcard glass"><p><b>${esc(e.message || 'Salon introuvable')}</b></p><button class="btn" id="jre">Réessayer</button></div>`; $('#jre').onclick = () => joinLive(code, name); return; }
+  LIVE = { R, host: false, cur: -1, pick: -1, code, me: 0 }; ls.set('liveJoin', { code, name, at: Date.now() });
+  R.presence({ role: 'player', name, pid });
+  const st = s => { const el = $('#lstat'); if (el) el.textContent = s === 'ok' ? '' : s === 'reconnexion' ? 'Connexion perdue : reconnexion en cours…' : 'Connexion perdue. Rechargez la page pour revenir dans la partie.'; };
+  R.onStatus?.(st);
+  const head = () => `<div style="display:flex;justify-content:space-between;font-weight:700;gap:8px"><span>${esc(name)} · salon ${esc(code)}</span><span id="lme">${LIVE.me} pts</span></div><p class="t-ann" id="lstat" role="status"></p>`;
+  $('#qset').innerHTML = `<div class="qcard glass" style="text-align:center">${head()}<div class="code">${esc(code)}</div><p style="font-weight:700">Vous êtes dans la partie. Regardez l'écran principal : la première question arrive.</p></div>`;
+  R.on('me', m => { LIVE.me = +m.data?.score || 0; const e = $('#lme'); if (e) e.textContent = LIVE.me + ' pts'; });
   let T0 = 0;
-  R.on('q', m => { const d = m.data || {}; LIVE.cur = d.i; T0 = Date.now(); const D = +d.d || 20000; $('#qset').innerHTML = `<div class="qcard glass"><div style="font-weight:700">Question ${(+d.i) + 1}/${+d.n}</div><div class="timer" style="margin-top:12px"><i id="tb"></i></div><h2>${esc(d.q)}</h2><div class="opts">${(d.o || []).map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="qx" style="margin-top:12px"></div></div>`; clearInterval(lT); lT = setInterval(() => { const r = 1 - (Date.now() - T0) / D; const tb = $('#tb'); if (tb) tb.style.width = Math.max(0, r * 100) + '%'; if (r <= 0) { clearInterval(lT); $$('.opt').forEach(b => b.disabled = true); } }, 100); $$('.opt').forEach(b => b.onclick = () => { $$('.opt').forEach(x => x.disabled = true); b.style.borderColor = 'var(--gold)'; LIVE.pick = +b.dataset.i; R.emit('a', { i: d.i, c: +b.dataset.i, name }); $('#qx').innerHTML = '<p class="mut">Réponse envoyée.</p>'; }); });
-  R.on('r', m => { const d = m.data || {}; if (d.i !== LIVE.cur) return; clearInterval(lT); $$('.opt').forEach((b, j) => { b.disabled = true; if (j === d.k) b.classList.add('ok'); else if (j === LIVE.pick) b.classList.add('ko'); }); const me = (d.sc || []).findIndex(x => x[0] === name); $('#qx').innerHTML = `<p style="font-weight:800;font-size:20px">${LIVE.pick === d.k ? 'Bonne réponse !' : 'Raté.'}</p><p>${esc(d.x || '')}</p>${me >= 0 ? `<p style="font-weight:700">Vous êtes ${me + 1}e avec ${d.sc[me][1]} points.</p>` : ''}`; LIVE.pick = -1; });
-  R.on('end', m => { const sc = m.data?.sc || []; $('#qset').innerHTML = `<div class="qcard glass" style="text-align:center"><p class="mut" style="font-weight:700">Victoire de</p><div class="big gold">${esc(sc[0]?.[0] || '—')}</div><div class="board" style="margin-top:20px;text-align:left">${sc.map(([n, s], i) => `<div><span>${i + 1}. ${esc(n)}</span><span>${s}</span></div>`).join('')}</div></div>`; });
+  R.on('q', m => { const d = m.data || {}; LIVE.cur = d.i; LIVE.pick = -1; T0 = Date.now(); const D = Math.max(1000, +d.d || 20000);
+    $('#qset').innerHTML = `<div class="qcard glass live-phone">${head()}<div style="font-weight:700">Question ${(+d.i) + 1}/${+d.n}</div><div class="timer" style="margin-top:12px"><i id="tb"></i></div><h2>${esc(d.q)}</h2><div class="opts">${(d.o || []).map((o, i) => `<button class="opt" data-i="${i}">${esc(o)}</button>`).join('')}</div><div id="qx" style="margin-top:12px"></div></div>`;
+    clearInterval(lT); lT = setInterval(() => { const r = 1 - (Date.now() - T0) / D; const tb = $('#tb'); if (tb) tb.style.width = Math.max(0, r * 100) + '%'; if (r <= 0) { clearInterval(lT); $$('.opt').forEach(b => b.disabled = true); } }, 100);
+    if (d.done) { $$('.opt').forEach(x => x.disabled = true); $('#qx').innerHTML = '<p class="mut">Réponse déjà envoyée.</p>'; }
+    $$('.opt').forEach(b => b.onclick = () => { $$('.opt').forEach(x => x.disabled = true); b.classList.add('sel'); LIVE.pick = +b.dataset.i; R.emit('a', { i: d.i, c: +b.dataset.i, pid }); $('#qx').innerHTML = '<p class="mut">Réponse envoyée. Résultat à la révélation.</p>'; }); });
+  R.on('r', m => { const d = m.data || {}; if (d.i !== LIVE.cur && LIVE.cur !== -1) return; clearInterval(lT); $$('.opt').forEach((b, j) => { b.disabled = true; if (j === d.k) b.classList.add('ok'); else if (j === LIVE.pick) b.classList.add('ko'); }); const me = (d.sc || []).findIndex(x => x[0] === name); if (me >= 0) { LIVE.me = d.sc[me][1]; const e = $('#lme'); if (e) e.textContent = LIVE.me + ' pts'; } const qx = $('#qx'); if (qx) qx.innerHTML = `<p style="font-weight:800;font-size:20px">${LIVE.pick === d.k ? 'Bonne réponse !' : LIVE.pick < 0 ? 'Pas de réponse.' : 'Raté.'}</p><p>${esc(d.x || '')}</p>${me >= 0 ? `<p style="font-weight:700">Vous êtes ${me + 1}${me ? 'e' : 'er'} avec ${d.sc[me][1]} points.</p>` : ''}`; });
+  R.on('end', m => { const sc = m.data?.sc || []; ls.set('liveJoin', null); $('#qset').innerHTML = `<div class="qcard glass" style="text-align:center"><p class="mut" style="font-weight:700">Victoire de</p><div class="big gold">${esc(sc[0]?.[0] || '—')}</div><div class="board" style="margin-top:20px;text-align:left">${sc.map(([n, s], i) => `<div><span>${i + 1}. ${esc(n)}</span><span>${s}</span></div>`).join('')}</div></div>`; });
+}
+/* lien direct ou QR code : #rejoindre-ABCD */
+function viewJoin(code) {
+  QZ.mode = 'live'; viewQuiz(); const c = String(code || '').toUpperCase().slice(0, 4);
+  const saved = ls.get('liveJoin', null);
+  $('#qset').innerHTML = `<div class="qcard glass" style="max-width:520px"><h2 style="margin-top:0">Rejoindre la partie ${esc(c)}</h2><label class="f" for="jn2">Votre nom</label><input type="text" id="jn2" maxlength="24" autocomplete="nickname" value="${esc(saved?.code === c ? saved.name : ls.get('name', ''))}"><button class="btn accent" id="jgo2" style="margin-top:12px;min-height:52px;width:100%">Rejoindre</button><p class="t-ann" style="margin-top:10px">Aucun compte n'est nécessaire. Votre nom n'est visible que des joueurs de cette partie.</p></div>`;
+  $('#jgo2').onclick = () => joinLive(c, $('#jn2').value); $('#jn2').onkeydown = e => { if (e.key === 'Enter') $('#jgo2').click(); };
+  if (saved?.code === c && Date.now() - saved.at < 3 * 3600e3) joinLive(c, saved.name); else $('#jn2').focus();
 }
 
 /* ---------- mode soirée ---------- */
