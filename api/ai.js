@@ -55,6 +55,8 @@ export default async function handler(req, res) {
       const seenIdx = new Set(I.seenIndices.map(i => shown[i - 1]?.tm).filter(Boolean));
       const keep = shown.filter((s, i) => I.replaceIndices.length && !I.replaceIndices.includes(i + 1));
       const exclude = [...shown.filter((s, i) => I.replaceIndices.includes(i + 1)).map(s => s.tm), ...seenIdx, ...keep.map(s => s.tm)];
+      // affinage (« plus récent », « frères »…) : de nouveaux films plutôt que les mêmes ; sauf « quelque chose comme le deuxième »
+      if (I.intent === 'refine' && !I.replaceIndices.length && !I.likeIndex) exclude.push(...shown.map(s => s.tm));
       // choisir entre plusieurs titres : on compare seulement ceux-là
       if (I.intent === 'choose_between' && I.choices.length >= 2) {
         const R = (await Promise.all(I.choices.map(c => resolveTitle(C, c.title, c.year).catch(() => null)))).filter(Boolean);

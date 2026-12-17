@@ -108,7 +108,7 @@ L('noir et blanc', { vs: ['noir et blanc'], kw: ['black and white'], bw: true })
 L('muet|muets|cinema muet|film muet', { maxY: 1929, kw: ['silent film'] });
 L('riche|riches|luxe|luxueux|hotel|hotels|belles maisons|villa|villas|manoir|privilegies|jet set|grande bourgeoisie|fortune', { kw: ['wealth', 'luxury', 'rich', 'upper class', 'mansion'], fr: ['riche', 'luxe', 'fortune', 'hotel'], m: ['elg'] });
 // thèmes (mots-clés anglais TMDB + mots français pour les synopsis)
-export const KWFR = new Map();
+export const KWFR = new Map([['explosion', 'explosions'], ['shootout', 'fusillades'], ['car chase', 'course-poursuite'], ['war', 'guerre'], ['superhero', 'super-héros'], ['psychological thriller', 'thriller psychologique'], ['dystopia', 'dystopie'], ['based on true story', 'histoire vraie'], ['satire', 'satire'], ['moral dilemma', 'dilemme moral'], ['character study', 'portrait de personnage'], ['silent film', 'cinéma muet'], ['black and white', 'noir et blanc'], ['twist ending', 'fin à retournement'], ['heist', 'braquage'], ['coming of age', 'passage à l\'âge adulte'], ['road movie', 'road movie'], ['single location', 'huis clos']]);
 const T = (p, kw, fr = '') => { const first = p.split('|')[0]; kw.split(',').forEach(k => KWFR.has(k) || KWFR.set(k, first)); L(p, { kw: kw.split(','), fr: fr ? fr.split(',') : [] }); };
 T('relation pere fille|pere et fille|avec sa fille|sa fille|pere fille', 'father daughter relationship,parent child relationship', 'fille,pere');
 T('pere et fils|pere fils|avec son fils|son fils', 'father son relationship,parent child relationship', 'fils,pere');
