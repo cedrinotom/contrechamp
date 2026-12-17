@@ -9,21 +9,25 @@ function filmKeys(f) { if (!f._k) { f._k = norm([f.t, f.fr, f.o].filter(Boolean)
 function scoreText(q, qc, k, kc) {
   if (k === q) return 100; if (k.startsWith(q)) return 80; if ((' ' + k).includes(' ' + q)) return 65; if (kc.includes(qc)) return 50;
   const words = q.split(' '); if (words.length > 1 && words.every(w => k.includes(w))) return 45; // mots dans le désordre
-  if (qc.length >= 5) { const pre = kc.slice(0, qc.length + 1); const d = lev(qc, pre.slice(0, qc.length)); if (d <= (qc.length >= 9 ? 2 : 1)) return 40 - d * 5; }
+  if (qc.length >= 5 && (kc[0] === qc[0] || kc[1] === qc[1])) { const pre = kc.slice(0, qc.length + 1); const d = lev(qc, pre.slice(0, qc.length)); if (d <= (qc.length >= 9 ? 2 : 1)) return 40 - d * 5; }
   return 0;
 }
 function searchAll(q) {
   const n = norm(q), c = compact(q); if (n.length < 2) return [];
   const R = [];
-  const films = []; for (const f of S.films) { filmKeys(f); const s = scoreText(n, c, f._k, f._kc); if (s) films.push([f, s + Math.min(12, Math.log10((f.vc || (f.cn ? 3000 : 50)) + 1) * 3) + (f.cn ? 3 : 0)]); }
+  // requêtes très courtes (1 ou 2 lettres) : seulement les débuts de mots, sinon des dizaines de milliers de résultats
+  const minS = n.length < 3 ? 65 : 1;
+  const films = []; for (const f of S.films) { filmKeys(f); const s = scoreText(n, c, f._k, f._kc); if (s >= minS) films.push([f, s + Math.min(12, Math.log10((f.vc || (f.cn ? 3000 : 50)) + 1) * 3) + (f.cn ? 3 : 0)]); }
   films.sort((a, b) => b[1] - a[1]);
   const fl = films.filter(x => x[0].k !== 's').slice(0, 7), se = films.filter(x => x[0].k === 's').slice(0, 3);
   if (fl.length) R.push(['Films', fl.map(([f]) => ({ kind: 'film', f }))]);
   if (se.length) R.push(['Séries', se.map(([f]) => ({ kind: 'film', f }))]);
   // personnes : index du catalogue (identifiants TMDB) puis personnes des fiches historiques
   const P = []; const seen = new Set();
-  if (CAT.people) for (const p of CAT.people.values()) { const s = scoreText(n, c, p.k, p.k.replace(/ /g, '')); if (s) P.push([{ kind: 'person', id: p.id, n: p.n, ph: p.ph, roles: p.roles, cnt: p.cnt }, s + Math.min(10, p.cnt)]); }
-  for (const p of people().values()) { const k = norm(p.n); if (P.some(x => norm(x[0].n) === k)) continue; const s = scoreText(n, c, k, k.replace(/ /g, '')); if (s) P.push([{ kind: 'person', id: 0, n: p.n, roles: (p.dir.length ? 'R' : '') + (p.act.length ? 'A' : ''), cnt: p.dir.length + p.act.length }, s + Math.min(10, p.dir.length + p.act.length)]); }
+  // dédoublonnage par nom normalisé (ensemble) : coût linéaire, même avec des dizaines de milliers de personnes
+  const pk = new Set();
+  if (CAT.people) for (const p of CAT.people.values()) { if (!p.kc) p.kc = p.k.replace(/ /g, ''); const s = scoreText(n, c, p.k, p.kc); if (s >= minS) { pk.add(p.k); P.push([{ kind: 'person', id: p.id, n: p.n, ph: p.ph, roles: p.roles, cnt: p.cnt }, s + Math.min(10, p.cnt)]); } }
+  for (const p of people().values()) { const k = p._k || (p._k = norm(p.n)); if (pk.has(k)) continue; if (!p._kc) p._kc = k.replace(/ /g, ''); const s = scoreText(n, c, k, p._kc); if (s >= minS) pk.add(k), P.push([{ kind: 'person', id: 0, n: p.n, roles: (p.dir.length ? 'R' : '') + (p.act.length ? 'A' : ''), cnt: p.dir.length + p.act.length }, s + Math.min(10, p.dir.length + p.act.length)]); }
   P.sort((a, b) => b[1] - a[1]); if (P.length) R.push(['Personnes', P.slice(0, 5).map(x => x[0]).filter(x => !seen.has(x.n) && seen.add(x.n))]);
   // facettes
   const F = [];
