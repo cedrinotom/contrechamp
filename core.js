@@ -79,10 +79,10 @@ function findFilm(title, year) {
 }
 function people() {
   if (S.people) return S.people;
-  const P = new Map();
+  const P = new Map(); const SL = new Map(); const sl = n => { let v = SL.get(n); if (v === undefined) SL.set(n, v = slug(n)); return v; }; // un seul calcul par nom
   for (const f of S.films) {
-    f.d.forEach(n => { const p = P.get(slug(n)) || { n, s: slug(n), dir: [], act: [] }; p.dir.push(f); P.set(p.s, p); });
-    f.c.forEach(n => { const p = P.get(slug(n)) || { n, s: slug(n), dir: [], act: [] }; p.act.push(f); P.set(p.s, p); });
+    for (const n of f.d) { const k = sl(n); let p = P.get(k); if (!p) P.set(k, p = { n, s: k, dir: [], act: [] }); p.dir.push(f); }
+    for (const n of f.c) { const k = sl(n); let p = P.get(k); if (!p) P.set(k, p = { n, s: k, dir: [], act: [] }); p.act.push(f); }
   }
   return S.people = P;
 }

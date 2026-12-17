@@ -17,17 +17,16 @@ function searchAll(q) {
   const R = [];
   // requêtes très courtes (1 ou 2 lettres) : seulement les débuts de mots, sinon des dizaines de milliers de résultats
   const minS = n.length < 3 ? 65 : 1;
-  const films = []; for (const f of S.films) { filmKeys(f); const s = scoreText(n, c, f._k, f._kc); if (s >= minS) films.push([f, s + Math.min(12, Math.log10((f.vc || (f.cn ? 3000 : 50)) + 1) * 3) + (f.cn ? 3 : 0)]); }
-  films.sort((a, b) => b[1] - a[1]);
-  const fl = films.filter(x => x[0].k !== 's').slice(0, 7), se = films.filter(x => x[0].k === 's').slice(0, 3);
+  // on ne garde que les meilleurs au fil de l'eau (pas de grand tri) : coût constant par œuvre
+  const top = (arr, item, sc, max) => { if (arr.length >= max && sc <= arr[arr.length - 1][1]) return; let i = arr.length; while (i && arr[i - 1][1] < sc) i--; arr.splice(i, 0, [item, sc]); if (arr.length > max) arr.pop(); };
+  const fl = [], se = [];
+  for (const f of S.films) { filmKeys(f); const s = scoreText(n, c, f._k, f._kc); if (s >= minS) top(f.k === 's' ? se : fl, f, s + Math.min(12, Math.log10((f.vc || (f.cn ? 3000 : 50)) + 1) * 3) + (f.cn ? 3 : 0), f.k === 's' ? 3 : 7); }
   if (fl.length) R.push(['Films', fl.map(([f]) => ({ kind: 'film', f }))]);
   if (se.length) R.push(['Séries', se.map(([f]) => ({ kind: 'film', f }))]);
-  // personnes : index du catalogue (identifiants TMDB) puis personnes des fiches historiques
+  // personnes : index du catalogue (identifiants TMDB) ; les personnes des fiches historiques seulement s'il n'est pas chargé
   const P = []; const seen = new Set();
-  // dédoublonnage par nom normalisé (ensemble) : coût linéaire, même avec des dizaines de milliers de personnes
-  const pk = new Set();
-  if (CAT.people) for (const p of CAT.people.values()) { if (!p.kc) p.kc = p.k.replace(/ /g, ''); const s = scoreText(n, c, p.k, p.kc); if (s >= minS) { pk.add(p.k); P.push([{ kind: 'person', id: p.id, n: p.n, ph: p.ph, roles: p.roles, cnt: p.cnt }, s + Math.min(10, p.cnt)]); } }
-  for (const p of people().values()) { const k = p._k || (p._k = norm(p.n)); if (pk.has(k)) continue; if (!p._kc) p._kc = k.replace(/ /g, ''); const s = scoreText(n, c, k, p._kc); if (s >= minS) pk.add(k), P.push([{ kind: 'person', id: 0, n: p.n, roles: (p.dir.length ? 'R' : '') + (p.act.length ? 'A' : ''), cnt: p.dir.length + p.act.length }, s + Math.min(10, p.dir.length + p.act.length)]); }
+  if (CAT.people) for (const p of CAT.people.values()) { const s = scoreText(n, c, p.k, p.kc || (p.kc = p.k.replace(/ /g, ''))); if (s >= minS) top(P, { kind: 'person', id: p.id, n: p.n, ph: p.ph, roles: p.roles, cnt: p.cnt }, s + Math.min(10, p.cnt), 8); }
+  else for (const p of people().values()) { const k = p._k || (p._k = norm(p.n)); const s = scoreText(n, c, k, p._kc || (p._kc = k.replace(/ /g, ''))); if (s >= minS) top(P, { kind: 'person', id: 0, n: p.n, roles: (p.dir.length ? 'R' : '') + (p.act.length ? 'A' : ''), cnt: p.dir.length + p.act.length }, s + Math.min(10, p.dir.length + p.act.length), 8); }
   P.sort((a, b) => b[1] - a[1]); if (P.length) R.push(['Personnes', P.slice(0, 5).map(x => x[0]).filter(x => !seen.has(x.n) && seen.add(x.n))]);
   // facettes
   const F = [];
@@ -48,12 +47,13 @@ function ckOpen(q = '') {
     el.innerHTML = `<div class="cmdk-dim" data-ckx></div><div class="cmdk-box mat-deep" role="dialog" aria-modal="true" aria-label="Recherche"><div class="cmdk-in"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><input id="ckI" type="search" autocomplete="off" spellcheck="false" placeholder="Un film, une personne, un genre, une ambiance…" aria-label="Rechercher" aria-controls="ckL" role="combobox" aria-expanded="true"><kbd>Échap</kbd></div><div class="cmdk-list" id="ckL" role="listbox"></div><div class="cmdk-foot"><span><kbd>↑</kbd><kbd>↓</kbd> naviguer · <kbd>Entrée</kbd> ouvrir</span><span id="ckState"></span></div></div>`;
     document.body.append(el); CK.el = el;
     el.querySelector('[data-ckx]').onclick = ckClose;
-    $('#ckI').addEventListener('input', () => ckRun($('#ckI').value));
+    // la recherche part quand la frappe marque une courte pause : chaque lettre s'affiche immédiatement
+    $('#ckI').addEventListener('input', () => { clearTimeout(CK.deb); CK.deb = setTimeout(() => ckRun($('#ckI').value), 90); });
     $('#ckI').addEventListener('keydown', ckKeys);
   }
   CK.lastFocus = document.activeElement; CK.el.classList.add('on'); document.documentElement.classList.add('ck-open');
   const i = $('#ckI'); i.value = q; i.focus(); ckRun(q);
-  if (CAT.state === 'idle') loadCatalog().then(() => ckRun($('#ckI').value)); loadPeople().then(() => ckRun($('#ckI').value));
+  if (CAT.state !== 'ready' || !CAT.people) Promise.all([loadCatalog(), loadPeople()]).then(() => { if (CK.el?.classList.contains('on')) ckRun($('#ckI').value); });
 }
 function ckClose() { if (!CK.el) return; CK.el.classList.remove('on'); document.documentElement.classList.remove('ck-open'); CK.ctl?.abort(); CK.lastFocus?.focus?.({ preventScroll: true }); }
 function ckRun(q) {

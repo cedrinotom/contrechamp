@@ -13,15 +13,21 @@ function loadCatalog() {
   if (CAT.p) return CAT.p;
   if (!window.CC_SITE) { CAT.state = 'none'; return CAT.p = Promise.resolve(false); }
   CAT.state = 'loading';
-  return CAT.p = fetch('data/cat/index.json').then(r => r.ok ? r.json() : null).then(j => {
+  // traitement par tranches de 1 000 œuvres, en rendant la main au navigateur entre chaque tranche : la page ne se fige jamais
+  const pause = () => new Promise(r => setTimeout(r, 0));
+  return CAT.p = fetch('data/cat/index.json').then(r => r.ok ? r.json() : null).then(async j => {
     if (!j?.rows) { CAT.state = 'none'; return false; }
-    for (const a of j.rows) {
+    for (let i = 0; i < j.rows.length; i++) {
+      if (i && i % 1000 === 0) await pause();
+      const a = j.rows[i];
       const f = rowToFilm(a, j.cols); if (!f.tm) continue;
       const known = S.byId.get(f.id);
       if (known) { Object.assign(known, { tm: f.tm, p: f.p || known.p, b: f.b || known.b, rt: f.rt || known.rt, v: f.v, vc: f.vc, pop: f.pop, lvl: f.lvl, la: f.la }); if (!known.m) known.m = f.mAuto; CAT.byTm.set(f.tm, known); continue; }
       f.m = f.mAuto; const g = addFilm(f); CAT.byTm.set(f.tm, g);
     }
     CAT.n = j.rows.length; CAT.at = j.at; CAT.state = 'ready'; S.people = null; TASTE = null;
+    // index de recherche préparé à l'avance, par tranches, quand le navigateur est libre
+    (async () => { for (let i = 0; i < S.films.length; i++) { if (i % 2000 === 0) await pause(); filmKeys(S.films[i]); } })();
     document.dispatchEvent(new CustomEvent('catalog'));
     return true;
   }).catch(() => { CAT.state = 'none'; return false; });
@@ -50,10 +56,10 @@ const COLS_ROW = ['id', 'tm', 't', 'fr', 'o', 'y', 'k', 'rt', 'g', 'co', 'la', '
 /* Index des personnes (réalisation, interprétation, scénario, image, musique) */
 function loadPeople() {
   if (CAT.peopleP) return CAT.peopleP;
-  return CAT.peopleP = (window.CC_SITE ? fetch('data/cat/people.json').then(r => r.ok ? r.json() : []).catch(() => []) : Promise.resolve([])).then(a => {
-    const M = new Map(); for (const [id, n, ph, roles, cnt] of a) M.set(id, { id, n, ph, roles, cnt, k: norm(n) }); return CAT.people = M;
+  return CAT.peopleP = (window.CC_SITE ? fetch('data/cat/people.json').then(r => r.ok ? r.json() : []).catch(() => []) : Promise.resolve([])).then(async a => {
+    const M = new Map(); let i = 0; for (const [id, n, ph, roles, cnt] of a) { if (++i % 3000 === 0) await new Promise(r => setTimeout(r, 0)); const k = norm(n); M.set(id, { id, n, ph, roles, cnt, k, kc: k.replace(/ /g, '') }); } return CAT.people = M;
   });
 }
 const ROLE_FR = { R: 'Réalisation', A: 'Interprétation', S: 'Scénario', P: 'Image', M: 'Musique' };
 /* Chargement différé : après l'affichage, quand le navigateur est libre */
-function catalogIdle() { const go = () => loadCatalog(); ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 2500); }
+function catalogIdle() { const go = () => { loadCatalog(); loadPeople(); }; ('requestIdleCallback' in window) ? requestIdleCallback(go, { timeout: 4000 }) : setTimeout(go, 2500); }
