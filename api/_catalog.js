@@ -7,10 +7,11 @@ export const tokens = s => norm(s).split(' ').filter(w => w.length > 1 && !STOP.
 let CACHE = null, AT = 0;
 export function origin(req) { const h = req.headers['x-forwarded-host'] || req.headers.host; const pr = req.headers['x-forwarded-proto'] || (/^localhost|^127\./.test(h) ? 'http' : 'https'); return `${pr}://${h}`; }
 export async function catalog(req) {
-  if (CACHE && Date.now() - AT < 6 * 3600e3) return CACHE;
+  // catalogue absent : on revérifie toutes les 2 minutes (l'import peut être publié entre-temps)
+  if (CACHE && Date.now() - AT < (CACHE.empty ? 120e3 : 6 * 3600e3)) return CACHE;
   const base = origin(req);
   const [idx, txt] = await Promise.all([fetch(base + '/data/cat/index.json').then(r => r.ok ? r.json() : null).catch(() => null), fetch(base + '/data/cat/text.json').then(r => r.ok ? r.json() : null).catch(() => null)]);
-  if (!idx?.rows) return CACHE = { rows: [], byTm: new Map(), bm: null, empty: true };
+  if (!idx?.rows) { AT = Date.now(); return CACHE = { rows: [], byTm: new Map(), bm: null, empty: true }; }
   const rows = idx.rows.map(a => { const r = Object.fromEntries(idx.cols.map((k, i) => [k, a[i]])); r.g = r.g ? String(r.g).split(',') : []; r.co = r.co ? String(r.co).split(',') : []; r.d = r.d ? String(r.d).split('|') : []; r.c = r.c ? String(r.c).split('|') : []; r.e = String(r.e || ''); r.m = r.m ? String(r.m).split(',') : []; return r; });
   const byTm = new Map(rows.map(r => [r.tm, r]));
   // index inversé BM25
