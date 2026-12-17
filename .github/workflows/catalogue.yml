@@ -43,38 +43,51 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 20
+      - name: Préparer la publication
+        run: |
+          git config user.name "contrechamp-catalogue"
+          git config user.email "contrechamp-catalogue@users.noreply.github.com"
+          cat > /tmp/publier.sh <<'SH'
+          git add data/cat
+          git commit -q -m "Catalogue : $1 ($(date -u '+%F %H:%M'))" || { echo "Rien de nouveau à publier"; exit 0; }
+          git pull -q --rebase && git push -q && echo "Publié : $1"
+          SH
+          chmod +x /tmp/publier.sh
       - name: Synchronisation avec TMDB (modifications depuis la dernière fois)
         if: github.event_name == 'schedule'
-        run: node import-all.mjs --changes --max-minutes 40 || true
-      - name: Fiches détaillées (reprise automatique)
+        run: |
+          node import-all.mjs --changes --max-minutes 40 || true
+          /tmp/publier.sh "synchronisation"
+      - name: Fiches détaillées (publiées dès qu'elles sont prêtes)
         id: core
         if: env.MODE == 'tout' || env.MODE == 'detaille'
         run: |
           set +e
           node import-catalog.mjs --target "$TARGET" --max-minutes 140
           node check-catalog.mjs --expect "$TARGET" > /dev/null; echo "incomplet=$?" >> "$GITHUB_OUTPUT"
-      - name: Toute la base TMDB (catalogue étendu, reprise automatique)
+          /tmp/publier.sh "fiches détaillées"
+      - name: Toute la base TMDB (publiée toutes les 30 minutes)
         id: ext
         if: env.MODE == 'tout' || env.MODE == 'etendu'
         run: |
           set +e
-          node import-all.mjs --min-votes "$MINVOTES" --max-minutes 150
-          code=$?; echo "code=$code" >> "$GITHUB_OUTPUT"; if [ "$code" != "0" ] && [ "$code" != "3" ]; then exit $code; fi
+          for tranche in 1 2 3 4 5; do
+            node import-all.mjs --min-votes "$MINVOTES" --max-minutes 30
+            code=$?
+            /tmp/publier.sh "toute la base, tranche $tranche"
+            if [ "$code" != "3" ]; then break; fi
+          done
+          echo "code=$code" >> "$GITHUB_OUTPUT"; if [ "$code" != "0" ] && [ "$code" != "3" ]; then exit $code; fi
       - name: Séries
         if: env.MODE == 'series'
-        run: node import-catalog.mjs --kind tv --target 2000 --max-minutes 300 || true
-      - name: Contrôle des niveaux de complétude
-        if: always()
-        run: node check-catalog.mjs || true
-      - name: Publier les fichiers du catalogue
+        run: |
+          node import-catalog.mjs --kind tv --target 2000 --max-minutes 300 || true
+          /tmp/publier.sh "séries"
+      - name: Contrôle et dernière publication (même en cas d'arrêt)
         if: always()
         run: |
-          git config user.name "contrechamp-catalogue"
-          git config user.email "contrechamp-catalogue@users.noreply.github.com"
-          git add data/cat
-          git commit -m "Catalogue : mise à jour du $(date -u +%F)" || echo "Rien de nouveau à publier"
-          git pull --rebase
-          git push
+          node check-catalog.mjs || true
+          /tmp/publier.sh "fin d'exécution" || true
       - name: Relancer automatiquement si l'import n'est pas terminé
         if: success() && (steps.ext.outputs.code == '3' || steps.core.outputs.incomplet == '1') && fromJSON(env.RELANCE) < 15
         env:
