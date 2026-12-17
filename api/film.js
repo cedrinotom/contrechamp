@@ -1,6 +1,8 @@
 // Données en direct d'une œuvre : TMDB (affiche, durée, résumé, plateformes en France via JustWatch),
 // OMDb (IMDb, Rotten Tomatoes, Metacritic), AlloCiné et Letterboxd (lecture des pages publiques, au mieux).
 // Variables : TMDB_API_KEY (obligatoire pour ce module), OMDB_API_KEY (facultative).
+import { providerNames } from './_llm.js';
+import { tget as T2, fetchMovie, buildMovie, IMG as IMG2 } from './_tmdb.js';
 const UA = { 'user-agent': 'Mozilla/5.0 (Macintosh; Intel Mac OS X 14_0) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/130 Safari/537.36', 'accept-language': 'fr-FR,fr;q=0.9,en;q=0.8' };
 const num = s => { const n = parseFloat(String(s ?? '').replace(',', '.')); return isNaN(n) ? null : n; };
 const get = async (u, opt = {}) => { const ctl = new AbortController(); const t = setTimeout(() => ctl.abort(), 7000); try { return await fetch(u, { ...opt, signal: ctl.signal }); } finally { clearTimeout(t); } };
@@ -96,8 +98,33 @@ export default async function handler(req, res) {
   const q = req.query || {}; const clip = (v, n) => String(v ?? '').slice(0, n);
   const op = clip(q.op || 'film', 10), t = clip(q.t, 200), y = /^\d{0,4}$/.test(q.y || '') ? q.y : '', k = ['f', 's', 'd'].includes(q.k) ? q.k : 'f', fr = clip(q.fr, 200), n = clip(q.n, 120);
   try {
-    if (op === 'status') { return res.json({ claude: !!process.env.ANTHROPIC_API_KEY, tmdb: !!process.env.TMDB_API_KEY, omdb: !!process.env.OMDB_API_KEY, store: !!((process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL) && (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN)) }); }
+    if (op === 'status') { const ia = providerNames(); return res.json({ ai: ia.length > 0, ia, moteur: true, tmdb: !!process.env.TMDB_API_KEY, omdb: !!process.env.OMDB_API_KEY, store: !!((process.env.UPSTASH_REDIS_REST_URL || process.env.KV_REST_API_URL) && (process.env.UPSTASH_REDIS_REST_TOKEN || process.env.KV_REST_API_TOKEN)) }); }
     if (op === 'img') { if (!t) return res.status(400).json({ error: 't manquant' }); const F = await find(t, y, k, fr); res.setHeader('Cache-Control', 's-maxage=2592000, stale-while-revalidate=2592000'); return res.json({ poster: F ? IMG(F.hit.poster_path) : null, backdrop: F ? IMG(F.hit.backdrop_path, 'w1280') : null }); }
+    if (op === 'movie') {
+      // Fiche d'une œuvre absente de la base, construite à la volée (mêmes règles que l'import, rien d'inventé)
+      const id = String(q.id || '').replace(/\D/g, '').slice(0, 9); if (!id) return res.status(400).json({ error: 'id manquant' });
+      const kind = q.kind === 'tv' ? 'tv' : 'movie';
+      if (kind === 'tv') { const d = await T2('tv/' + id, { append_to_response: 'credits,keywords,images,videos,watch/providers,external_ids' }); if (!d) return res.status(404).json({ error: 'introuvable' }); return res.json({ row: { id: '', tm: d.id, t: d.original_name || d.name, fr: d.name !== d.original_name ? d.name : '', o: '', y: parseInt(d.first_air_date) || 0, k: 's', rt: (d.episode_run_time || [])[0] || 0, g: [], co: d.origin_country || [], la: d.original_language, d: (d.created_by || []).map(x => x.name), c: (d.credits?.cast || []).slice(0, 4).map(x => x.name), p: d.poster_path || '', b: d.backdrop_path || '', pop: d.popularity, v: d.vote_average, vc: d.vote_count, lvl: '', e: '', m: '' }, detail: { tm: d.id, ov: d.overview || '', ovl: d.overview ? 'fr' : '', b: d.backdrop_path || '', gal: [], d: (d.created_by || []).map(x => [x.id, x.name]), c: (d.credits?.cast || []).slice(0, 15).map(x => [x.id, x.name, x.character || '', x.profile_path || '']), crew: {}, kw: [], alt: [], tr: '', prov: null, rec: [] } }); }
+      const d = await fetchMovie(id); if (!d) return res.status(404).json({ error: 'introuvable' });
+      const B = buildMovie(d); res.setHeader('Cache-Control', 's-maxage=86400, stale-while-revalidate=604800');
+      return res.json({ row: B.row, detail: B.detail, announced: B.announced, short: B.shortFilm });
+    }
+    if (op === 'person2') {
+      // Personne par identifiant TMDB : biographie et filmographie complète (rôles, notes, popularité)
+      const id = String(q.id || '').replace(/\D/g, '').slice(0, 9); if (!id) return res.status(400).json({ error: 'id manquant' });
+      const d = await T2('person/' + id, { append_to_response: 'combined_credits' }); if (!d) return res.status(404).json({ error: 'introuvable' });
+      let bio = d.biography || '', bioLang = bio ? 'fr' : '';
+      if (!bio) { const e = await T2('person/' + id, {}, { lang: 'en-US' }); bio = e?.biography || ''; bioLang = bio ? 'en' : ''; }
+      const cr = d.combined_credits || {}; const seen = new Map();
+      for (const x of [...(cr.cast || []).map(c => ({ ...c, role: 'A' })), ...(cr.crew || []).map(c => ({ ...c, role: { Director: 'R', Screenplay: 'S', Writer: 'S', 'Director of Photography': 'P', 'Original Music Composer': 'M', Editor: 'E', Producer: 'X' }[c.job] || '' }))]) {
+        if (!x.role || (x.media_type !== 'movie' && x.media_type !== 'tv')) continue;
+        if (x.media_type === 'tv' && x.role === 'A' && (x.episode_count || 0) < 3) continue;
+        const k = x.media_type + x.id; const e = seen.get(k) || { tm: x.id, kind: x.media_type, t: x.original_title || x.original_name, fr: x.title || x.name, y: parseInt(x.release_date || x.first_air_date) || 0, p: x.poster_path || '', v: x.vote_average || 0, vc: x.vote_count || 0, pop: x.popularity || 0, roles: '', ch: '' };
+        if (!e.roles.includes(x.role)) e.roles += x.role; if (x.character && !e.ch) e.ch = String(x.character).slice(0, 60); seen.set(k, e);
+      }
+      res.setHeader('Cache-Control', 's-maxage=604800, stale-while-revalidate=2592000');
+      return res.json({ id: d.id, n: d.name, photo: d.profile_path || '', dept: d.known_for_department || '', bio: bio.slice(0, 1600), bioLang, birth: d.birthday || null, death: d.deathday || null, place: d.place_of_birth || '', aka: (d.also_known_as || []).slice(0, 4), works: [...seen.values()].filter(w => w.y || w.vc).sort((a, b) => b.pop - a.pop).slice(0, 160) });
+    }
     if (op === 'lite') { if (!t) return res.status(400).json({ error: 't manquant' }); const L = await lite(t, y, k, fr); res.setHeader('Cache-Control', 's-maxage=604800, stale-while-revalidate=2592000'); return L ? res.json(L) : res.status(404).json({ error: 'introuvable' }); }
     if (op === 'person') { if (!n) return res.status(400).json({ error: 'n manquant' }); const P = await person(n); res.setHeader('Cache-Control', 's-maxage=604800'); return P ? res.json(P) : res.status(404).json({ error: 'introuvable' }); }
     if (!t) return res.status(400).json({ error: 't manquant' });
