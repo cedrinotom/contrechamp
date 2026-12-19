@@ -1,7 +1,7 @@
 /* Contrechamp — navigation, recherche, genres, personnes (3D), mise en forme du texte */
 const V = $('#view');
 let current = '';
-const NAVMAP = { rejoindre: 'jouer', oublie: 'explorer', genre: 'explorer', film: 'explorer', personne: 'explorer', personnes: 'explorer', comme: 'explorer', concierge: 'explorer', melange: 'explorer', univers: 'univers', jeu: 'jouer', defi: 'jouer', quiz: 'jouer', critique: 'profil' };
+const NAVMAP = { cineaste: 'univers', rejoindre: 'jouer', oublie: 'explorer', genre: 'explorer', film: 'explorer', personne: 'explorer', personnes: 'explorer', comme: 'explorer', concierge: 'explorer', melange: 'explorer', univers: 'univers', jeu: 'jouer', defi: 'jouer', quiz: 'jouer', critique: 'profil' };
 function setView(html, da, cls = '') {
   pvClose && PV.id && pvClose(true);
   if (window.SCENE) { window.SCENE.dispose(); window.SCENE = null; }
@@ -25,6 +25,7 @@ function route() {
   const lg = legacy(h); if (lg) { history.replaceState(null, '', '#' + lg); h = lg; }
   if (h === current && V.firstChild) return; current = h;
   document.body.classList.remove('ingame');
+  if (document.getElementById('gstage') && typeof endStage === 'function') { try { saveGame(); } catch { } endStage(); } // la partie reste disponible dans « Reprendre »
   const go = () => {
     if (h === 'accueil') return viewHome();
     if (h === 'explorer') return viewExplore();
@@ -46,6 +47,8 @@ function route() {
     if (h === 'quiz') return viewQuiz();
     if (h.startsWith('rejoindre-')) return viewJoin(h.slice(10));
     if (h === 'soiree') return viewSoiree();
+    if (h.startsWith('soiree-')) return viewSoireeJoin(h.slice(7));
+    if (h.startsWith('cineaste-')) return viewCineaste(h.slice(9));
     return viewHome();
   };
   const run = () => { go(); window.scrollTo({ top: 0, behavior: 'instant' }); V.focus({ preventScroll: true }); };

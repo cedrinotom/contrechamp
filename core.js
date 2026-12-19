@@ -222,9 +222,11 @@ const backUrl = id => { if (!window.CC_SITE) return null; const f = S.byId.get(i
 const NOPOSTER = new Set();
 window.S = S;
 /* Images responsives : TMDB propose plusieurs tailles, le navigateur choisit la bonne */
-const imgTag = (u, alt, eager) => {
+/* « sizes » : largeur réelle d'affichage, pour que le navigateur télécharge la plus petite image suffisante
+   (une vignette de 300 px n'a pas besoin d'une image de 1 280 px) */
+const imgTag = (u, alt, eager, sizes) => {
   const m = String(u).match(/^(https:\/\/image\.tmdb\.org\/t\/p\/)(w\d+|original)(\/.+)$/);
-  const ss = !m ? '' : /^w(185|342|500)$/.test(m[2]) ? ` srcset="${m[1]}w185${m[3]} 185w, ${m[1]}w342${m[3]} 342w, ${m[1]}w500${m[3]} 500w" sizes="(max-width:600px) 42vw, 220px"` : /^w(780|1280)$/.test(m[2]) ? ` srcset="${m[1]}w780${m[3]} 780w, ${m[1]}w1280${m[3]} 1280w" sizes="100vw"` : '';
+  const ss = !m ? '' : /^w(185|342|500)$/.test(m[2]) ? ` srcset="${m[1]}w185${m[3]} 185w, ${m[1]}w342${m[3]} 342w, ${m[1]}w500${m[3]} 500w" sizes="${sizes || '(max-width:600px) 42vw, 220px'}"` : /^w(300|780|1280)$/.test(m[2]) ? ` srcset="${m[1]}w300${m[3]} 300w, ${m[1]}w780${m[3]} 780w, ${m[1]}w1280${m[3]} 1280w" sizes="${sizes || '100vw'}"` : '';
   return `<img src="${esc(u)}"${ss} alt="${esc(alt || '')}" ${eager ? 'fetchpriority="high"' : 'loading="lazy"'} decoding="async">`;
 };
 window.ccPosterFound = (id, u, b) => {
@@ -237,7 +239,7 @@ function setPoster(id, u) { if (!u || !/^https:\/\/image\.tmdb\.org\//.test(u)) 
 function setBack(id, u) { if (!u || !/^https:\/\/image\.tmdb\.org\//.test(u)) return; BACKS = BACKS || ls.get('backs', {}); if (BACKS[id] !== u) { BACKS[id] = u; ls.set('backs', BACKS); } }
 function posterHTML(f, big) { const u = posterUrl(f.id); return u ? imgTag(u, title(f)) : (window.CC_SITE && !NOPOSTER.has(f.id) ? `<div data-need="${esc(f.id)}">${poster(f, big)}</div>` : poster(f, big)); }
 /* Image de fond : la vraie image du film si connue, sinon son affiche (floutée par le CSS) */
-function backHTML(f) { const b = backUrl(f.id); if (b) return imgTag(b, ''); const u = posterUrl(f.id); if (u) return imgTag(u, ''); return window.CC_SITE && !NOPOSTER.has(f.id) ? `<div data-need="${esc(f.id)}" data-needb="${esc(f.id)}">${poster(f, 1, true)}</div>` : poster(f, 1, true); }
+function backHTML(f, sizes) { const b = backUrl(f.id); if (b) return imgTag(b, '', false, sizes); const u = posterUrl(f.id); if (u) return imgTag(u, ''); return window.CC_SITE && !NOPOSTER.has(f.id) ? `<div data-need="${esc(f.id)}" data-needb="${esc(f.id)}">${poster(f, 1, true)}</div>` : poster(f, 1, true); }
 function hasBack(f) { return !!backUrl(f.id); }
 
 /* ---------- cartes, rangées, carrousels 3D ---------- */

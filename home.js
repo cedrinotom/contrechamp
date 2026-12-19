@@ -50,7 +50,7 @@ function wireHero(f) {
 const WISH_EX = ['Un film mélancolique mais pas déprimant', 'Quelque chose de drôle à deux, moins de 2 h', 'Un thriller japonais peu connu', 'Un film qui ressemble à Her et Lost in Translation', 'Un classique en noir et blanc', 'Un film réconfortant après une longue journée'];
 function tileFeel(e) {
   const f = S.films.filter(x => x.m && e.m.some(k => x.m.mo[0] === k) && x.m.pop <= 2).sort((a, b) => hash(a.id + today()) - hash(b.id + today()))[0] || S.films[0];
-  return `<a class="tile" href="#explorer" data-feel="${e.k}"><div class="bd">${backHTML(f)}</div><div><b>${esc(e.t)}</b><small>${esc(e.d)}</small></div></a>`;
+  return `<a class="tile" href="#explorer" data-feel="${e.k}"><div class="bd">${backHTML(f, '(max-width:600px) 92vw, 420px')}</div><div><b>${esc(e.t)}</b><small>${esc(e.d)}</small></div></a>`;
 }
 function likedFilms() {
   const L = []; if (S.me?.map) for (const [id, x] of S.me.map) if (x.r >= 4.5 || x.l) L.push([S.byId.get(id), x.r + (x.l ? .5 : 0)]);
@@ -90,7 +90,7 @@ function viewHome() {
    <section class="sec rv">${secH('Collections éditoriales', 'Les Univers Contrechamp', 'Des familles de films reliées par une émotion, une esthétique, une obsession ou une histoire.', '<a class="btn ghost sm" href="#univers">Tous les Univers</a>')}<div class="tiles">${unis.map(u => uniTile(u)).join('')}</div></section>
 
    <section class="sec rv">${secH(mix ? 'Entre ' + esc(title(mix[0])) + ' et ' + esc(title(mix[1])) : 'Composez votre propre croisement', 'Un mélange de vos films préférés', mix ? 'Des films qui partagent l\'ADN de vos deux coups de cœur.' : 'Choisissez deux films : Contrechamp cherche ceux qui se situent entre les deux.', '<a class="btn ghost sm" href="#melange">Composer un mélange</a>')}
-    ${mix ? `<div class="pairs" style="margin-bottom:18px"><a href="#film-${esc(mix[0].id)}">${backHTML(mix[0])}<span>${esc(title(mix[0]))}</span></a><a href="#film-${esc(mix[1].id)}">${backHTML(mix[1])}<span>${esc(title(mix[1]))}</span></a></div>${rowOf(blend(mix[0], mix[1], 14))}` : `<a class="band" href="#melange" style="text-decoration:none;min-height:260px"><div class="bd">${backHTML(S.byId.get('her-2013') || S.films[0])}</div><div><div class="t-acc">Her × Lost in Translation, Alien × The Thing, Amélie × Paddington…</div><span class="btn" style="margin-top:14px">Essayer</span></div></a>`}</section>
+    ${mix ? `<div class="pairs" style="margin-bottom:18px"><a href="#film-${esc(mix[0].id)}">${backHTML(mix[0], '(max-width:600px) 92vw, 420px')}<span>${esc(title(mix[0]))}</span></a><a href="#film-${esc(mix[1].id)}">${backHTML(mix[1], '(max-width:600px) 92vw, 420px')}<span>${esc(title(mix[1]))}</span></a></div>${rowOf(blend(mix[0], mix[1], 14))}` : `<a class="band" href="#melange" style="text-decoration:none;min-height:260px"><div class="bd">${backHTML(S.byId.get('her-2013') || S.films[0])}</div><div><div class="t-acc">Her × Lost in Translation, Alien × The Thing, Amélie × Paddington…</div><span class="btn" style="margin-top:14px">Essayer</span></div></a>`}</section>
 
    <section class="sec rv split">
     <div class="panel">${secH('Votre culture cinéma', cu.seenCanon ? cu.seenCanon + ' sur ' + cu.canonN : 'À découvrir')}
@@ -244,7 +244,7 @@ function viewComme(id) {
 function pickCard(p) {
   const f = p.f; const acc = accroche(f); const syn = synopsisOf(f); const si = seenInfo(f); const rt = durOf(f);
   return `<article class="panel stg" style="padding:0;overflow:hidden;display:flex;flex-direction:column">
-   <a href="#film-${esc(f.id)}" style="position:relative;display:block;aspect-ratio:16/9;overflow:hidden" data-bd="${esc(f.id)}">${backHTML(f)}</a>
+   <a href="#film-${esc(f.id)}" style="position:relative;display:block;aspect-ratio:16/9;overflow:hidden" data-bd="${esc(f.id)}">${backHTML(f, '(max-width:600px) 92vw, 420px')}</a>
    <div style="padding:20px;display:flex;flex-direction:column;gap:10px;flex:1">
     <div><div class="t-meta acc">${esc(p.label)}</div><div class="sm dim">${esc(p.sub)}</div></div>
     <h3 style="font-size:clamp(28px,2.6vw,38px)"><a href="#film-${esc(f.id)}" style="text-decoration:none">${tt(f)}</a></h3>
@@ -267,7 +267,7 @@ function viewMelange() {
    <div id="mOut" style="margin-top:28px"></div></div>`, a);
   const find = v => { const m = String(v).match(/^(.*)\s\((\d{4})\)$/); return m ? (S.films.find(f => title(f) === m[1] && f.y === +m[2]) || findFilm(m[1], +m[2])) : findFilm(v); };
   const draw = () => { const A = find($('#mA').value), B = find($('#mB').value); if (!A || !B || A === B) { $('#mOut').innerHTML = '<div class="empty">Choisissez deux œuvres différentes du catalogue.</div>'; return; } S.mel = [A.id, B.id]; applyDA(A);
-    $('#mOut').innerHTML = `<div class="pairs" style="margin-bottom:24px"><a href="#film-${esc(A.id)}">${backHTML(A)}<span>${esc(title(A))}</span></a><a href="#film-${esc(B.id)}">${backHTML(B)}<span>${esc(title(B))}</span></a></div><div class="grid">${blend(A, B, 24).map(f => card(f)).join('')}</div>`; };
+    $('#mOut').innerHTML = `<div class="pairs" style="margin-bottom:24px"><a href="#film-${esc(A.id)}">${backHTML(A, '(max-width:600px) 92vw, 420px')}<span>${esc(title(A))}</span></a><a href="#film-${esc(B.id)}">${backHTML(B, '(max-width:600px) 92vw, 420px')}<span>${esc(title(B))}</span></a></div><div class="grid">${blend(A, B, 24).map(f => card(f)).join('')}</div>`; };
   $('#mF').onsubmit = e => { e.preventDefault(); draw(); }; draw();
 }
 

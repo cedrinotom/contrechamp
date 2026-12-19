@@ -125,7 +125,7 @@ async function hostLive(qs, resume) {
   const draw = () => {
     if (L.i >= 0) { const n = $('#lplayers'); if (n) n.textContent = players().length; return; }
     const ps = players();
-    $('#qset').innerHTML = `<div class="qcard glass live-lobby"><div class="live-join"><div><p class="t-meta">Rejoindre la partie</p><div class="code" aria-label="Code ${code}">${code}</div><p class="mut sm">Scannez le QR code, ou ouvrez <b>${esc(location.host)}</b> → Jouer → Quiz → En direct, et tapez le code.</p><p class="sm"><a href="${esc(joinUrl(code))}" target="_blank" rel="noopener">${esc(joinUrl(code))}</a></p></div><div class="qr" id="lqr" aria-hidden="false"></div></div>
+    $('#qset').innerHTML = `<div class="qcard glass live-lobby"><div class="live-join"><div><p class="t-meta">Rejoindre la partie</p><div class="code" aria-label="Code ${code}">${code}</div><p class="mut sm">Scannez le QR code, ou ouvrez <b>${esc(location.host)}</b>, page Jouer, case « Un code reçu ? ».</p><p class="sm"><a href="${esc(joinUrl(code))}" target="_blank" rel="noopener">${esc(joinUrl(code))}</a></p></div><div class="qr" id="lqr" aria-hidden="false"></div></div>
      <p style="font-weight:700;margin-top:18px">${plural(ps.length, 'joueur')} connecté${ps.length > 1 ? 's' : ''}</p><div class="chips">${ps.map(p => `<span class="chip">${esc(String(p.presence.name || 'Invité').slice(0, 24))}</span>`).join('') || '<span class="mut sm">En attente des joueurs…</span>'}</div>
      <button class="btn accent" id="lgo" style="margin-top:20px;min-height:52px" ${ps.length ? '' : 'disabled'}>Commencer (${L.qs.length} questions)</button>
      <p class="t-ann" style="margin-top:14px">Cet écran est l'arbitre : gardez-le ouvert. Les réponses restent privées jusqu'à la révélation. Connexion directe entre appareils (WebRTC), mise en relation par le service gratuit PeerJS.</p></div>`;
@@ -163,11 +163,11 @@ function revealLive() {
 }
 async function joinLive(code, name) {
   code = String(code || '').toUpperCase().trim();
-  if (!/^[A-Z]{4}$/.test(code)) { toast('Le code fait 4 lettres'); return; }
+  if (!/^[A-Z]{4}$/.test(code)) { if (/^[A-Z0-9]{4}$/.test(code)) { location.hash = '#soiree-' + code; return; } toast('Le code fait 4 lettres'); return; }
   if (!S.room) { toast('Le direct n\'est pas disponible dans cette vue.'); return; }
   name = String(name || '').trim().slice(0, 24) || 'Invité'; ls.set('name', name); const pid = pidOf();
   $('#qset').innerHTML = `<div class="qcard glass" style="text-align:center"><span class="ld"><i></i><i></i></span><p class="mut">Connexion au salon ${esc(code)}…</p></div>`;
-  let R; try { R = await S.room.join('quiz-' + code.toLowerCase()); } catch (e) { $('#qset').innerHTML = `<div class="qcard glass"><p><b>${esc(e.message || 'Salon introuvable')}</b></p><button class="btn" id="jre">Réessayer</button></div>`; $('#jre').onclick = () => joinLive(code, name); return; }
+  let R; try { R = await S.room.join('quiz-' + code.toLowerCase()); } catch (e) { $('#qset').innerHTML = `<div class="qcard glass"><p><b>${esc(e.message || 'Salon introuvable')}</b></p><div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="jre">Réessayer</button><a class="btn ghost" href="#soiree-${esc(code)}">C'est un code de Soirée ?</a></div></div>`; $('#jre').onclick = () => joinLive(code, name); return; }
   LIVE = { R, host: false, cur: -1, pick: -1, code, me: 0 }; ls.set('liveJoin', { code, name, at: Date.now() });
   R.presence({ role: 'player', name, pid });
   const st = s => { const el = $('#lstat'); if (el) el.textContent = s === 'ok' ? '' : s === 'reconnexion' ? 'Connexion perdue : reconnexion en cours…' : 'Connexion perdue. Rechargez la page pour revenir dans la partie.'; };
@@ -196,13 +196,13 @@ function viewJoin(code) {
 /* ---------- mode soirée ---------- */
 const PARTY = { guests: [], tab: 'debats', deck: [], di: 0 };
 async function viewSoiree() {
-  setView(`<div class="wrap pt"><div class="t-meta">Soirée</div><h1 class="t-film" style="--fit:9vw;margin-top:10px">Ce soir, on regarde quoi ?</h1><p class="t-syn" style="margin-top:12px">Chacun dit ce qui lui fait envie et ce qu'il veut éviter : Contrechamp cherche les films qui réunissent tout le monde, puis vous votez.</p><section id="tonight" style="margin-top:22px"></section></div>
+  setView(`<div class="wrap pt"><div class="t-meta">Soirée</div><h1 class="t-film" style="--fit:9vw;margin-top:10px">Ce soir, on regarde quoi ?</h1><p class="t-syn" style="margin-top:12px">Chacun choisit ses envies et ses no-go parmi plus de 2 500 étiquettes, sur cet écran ou sur son téléphone. Contrechamp cherche les films qui réunissent tout le monde, puis vous votez.</p><section id="tonight" style="margin-top:22px"></section></div>
   <div class="wrap"><section class="sec"><div class="t-meta">Débats et jeux à partir de vos Letterboxd</div><h2 class="t-col" style="margin-top:8px">Le mode débat</h2><p class="mut" style="font-size:18px;max-width:62ch">Réunissez les Letterboxd de vos invités : le Critique repère les désaccords, les notes qui font scandale et les sujets qui vont animer la soirée.</p>
    <div class="glass panel" style="margin-top:22px"><h3 style="font-size:24px;margin-bottom:10px">Qui est là ?</h3><div class="guests" id="gl"><span class="mut"><span class="spin"></span> Chargement des profils…</span></div>
     <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px">${window.CC_SITE ? '<form id="gpf" style="display:flex;gap:8px"><input type="text" id="gpu" placeholder="Pseudo Letterboxd d\'un invité" style="min-width:200px"><button class="btn sm">Ajouter</button></form>' : ''}<button class="btn gl sm" id="gadd">+ Invité avec son export Letterboxd</button></div>
     <p class="t-ann" style="margin-top:10px">N'apparaissent ici que les amis qui ont choisi de partager leur profil dans Contrechamp. Un invité peut aussi ajouter son pseudo ou son export : il n'est pas enregistré et reste sur cet appareil. Les historiques ne sont jamais affichés en entier, seulement les films notés que vous avez en commun.</p></div>
    <div id="party" style="margin-top:22px"></div></section></div>`, { col: '#b8432a' });
-  tonight();
+  soireeMount($('#tonight'));
   const L = await listProfiles();
   const all = L.filter(x => x.id !== S.uid);
   if (S.me && !PARTY.guests.some(g => g.me)) PARTY.guests.unshift({ me: true, id: 'me', name: S.me.name || 'Moi', p: S.me });
@@ -336,43 +336,4 @@ function qPoster(q) {
   for (const x of S.films) { for (const tt_ of [x.t, x.fr]) { const k = norm(tt_); if (k.length >= 4 && (' ' + txt + ' ').includes(' ' + k + ' ')) { if (!f || k.length > norm(f.t).length) f = x; } } }
   if (!f) f = pick(S.films.filter(x => x.cn));
   return `<div style="width:clamp(90px,14vw,170px);perspective:800px" class="card" data-tilt><div class="po">${posterHTML(f)}</div></div>`;
-}
-
-
-/* ---------- « Ce soir, on regarde quoi ? » : envies et limites de chacun, propositions équitables, vote ---------- */
-const TN = { people: [], votes: {}, picks: [] };
-const LIMS = [['vio', 'Pas de violence'], ['peur', 'Pas d\'horreur'], ['long', 'Moins de 2 h'], ['lourd', 'Rien de déprimant'], ['cpx', 'Pas trop exigeant'], ['vu', 'Pas déjà vu']];
-function tonight() {
-  const el = $('#tonight'); if (!el) return;
-  if (!TN.people.length) TN.people = (ls.get('players', []).slice(0, 4).length ? ls.get('players', []).slice(0, 4) : ['', '']).map(n => ({ n, mo: [], lim: [] }));
-  el.innerHTML = `<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(min(300px,100%),1fr));gap:14px">${TN.people.map((p, i) => `<div class="panel" style="display:grid;gap:10px"><div style="display:flex;gap:8px"><input type="text" data-tn="${i}" value="${esc(p.n)}" placeholder="Prénom ${i + 1}" maxlength="24" aria-label="Prénom">${TN.people.length > 2 ? `<button class="btn ghost icon sm" data-tnx="${i}" aria-label="Retirer">✕</button>` : ''}</div>
-     <div class="t-meta">Envies</div><div class="chips">${FEEL.map(e => `<button class="chip" data-tm="${i}:${e.k}" aria-pressed="${p.mo.includes(e.k)}">${esc(e.t)}</button>`).join('')}</div>
-     <div class="t-meta">Limites</div><div class="chips">${LIMS.map(([k, t]) => `<button class="chip neg" data-tl="${i}:${k}" aria-pressed="${p.lim.includes(k)}">${esc(t)}</button>`).join('')}</div></div>`).join('')}</div>
-   <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px"><button class="btn ghost" id="tnAdd">+ Une personne</button><button class="btn accent" id="tnGo">Trouver nos films</button></div>
-   <p class="t-ann" style="margin-top:8px">Calcul fait sur cet appareil. Si des invités Letterboxd sont ajoutés plus bas, les films déjà vus par l'un d'eux sont écartés quand « Pas déjà vu » est coché, sans révéler qui les a vus.</p><div id="tnOut" style="margin-top:22px"></div>`;
-  $$('[data-tn]', el).forEach(x => x.oninput = () => { TN.people[+x.dataset.tn].n = x.value.trim(); });
-  $$('[data-tm]', el).forEach(b => b.onclick = () => { const [i, k] = b.dataset.tm.split(':'); const a = TN.people[+i].mo; a.includes(k) ? a.splice(a.indexOf(k), 1) : a.push(k); b.setAttribute('aria-pressed', a.includes(k)); });
-  $$('[data-tl]', el).forEach(b => b.onclick = () => { const [i, k] = b.dataset.tl.split(':'); const a = TN.people[+i].lim; a.includes(k) ? a.splice(a.indexOf(k), 1) : a.push(k); b.setAttribute('aria-pressed', a.includes(k)); });
-  $$('[data-tnx]', el).forEach(b => b.onclick = () => { TN.people.splice(+b.dataset.tnx, 1); tonight(); });
-  $('#tnAdd').onclick = () => { if (TN.people.length < 10) { TN.people.push({ n: '', mo: [], lim: [] }); tonight(); } };
-  $('#tnGo').onclick = () => tonightRun();
-}
-function tonightRun() {
-  const P = TN.people.map((p, i) => ({ ...p, n: p.n || 'Personne ' + (i + 1) }));
-  const lim = new Set(P.flatMap(p => p.lim));
-  const seenBy = new Set(); if (lim.has('vu')) { (PARTY.guests || []).forEach(g => g.p?.map?.forEach((x, id) => seenBy.add(id))); Object.keys(S.state.seen || {}).forEach(id => seenBy.add(id)); S.me?.map?.forEach((x, id) => seenBy.add(id)); }
-  const C = S.films.filter(f => f.m && !isNope(f.id) && f.k !== 's').filter(f => {
-    const d = f.m.d; if (lim.has('vio') && d[6] >= 2) return false; if (lim.has('peur') && (f.g.includes('ho') || f.m.mo.includes('eff'))) return false;
-    if (lim.has('long') && (durOf(f) || 999) > 120) return false; if (lim.has('lourd') && (d[8] >= 3 || d[11] >= 3) && d[9] < 2) return false; if (lim.has('cpx') && (d[5] >= 3 || d[7] >= 3)) return false; if (seenBy.has(f.id)) return false; return true;
-  });
-  const happy = (p, f) => { if (!p.mo.length) return 1.5; let s = 0; p.mo.forEach(k => { const e = FEEL.find(x => x.k === k); s += e.m.filter(m => f.m.mo.includes(m)).length * 1.4; }); return s; };
-  const R = C.map(f => { const h = P.map(p => happy(p, f)); return { f, h, s: Math.min(...h) * 1.5 + h.reduce((a, b) => a + b, 0) / h.length + (f.m.cx.includes('a') || f.m.cx.includes('d') ? .4 : 0) + (f.m.pop <= 2 ? .2 : 0) }; }).sort((a, b) => b.s - a.s);
-  const picks = []; for (const x of R) { if (picks.length >= 3) break; if (picks.every(p => !p.f.d.some(d => x.f.d.includes(d)) && !p.f.g.every(g => x.f.g.includes(g)))) picks.push(x); }
-  TN.picks = picks; TN.votes = {};
-  const out = $('#tnOut');
-  if (!picks.length) { out.innerHTML = '<div class="empty">Aucun film ne respecte toutes les limites réunies. Retirez-en une.</div>'; return; }
-  out.innerHTML = `<div class="split" style="grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))">${picks.map((x, k) => { const f = x.f; return `<article class="panel" style="padding:0;overflow:hidden"><a href="#film-${esc(f.id)}" style="display:block;aspect-ratio:16/9;overflow:hidden" data-bd="${esc(f.id)}">${backHTML(f)}</a><div style="padding:18px;display:grid;gap:8px"><h3 style="font-size:30px">${tt(f)}</h3><div class="t-meta seps"><span>${f.y}</span><span>${esc(f.d[0] || '')}</span>${durOf(f) ? `<span>${rtLabel(durOf(f))}</span>` : ''}</div>${accroche(f) ? `<p class="t-acc" style="font-size:20px">${esc(accroche(f))}</p>` : ''}<ul class="why sm">${P.map((p, i) => { const m = p.mo.map(k => FEEL.find(e => e.k === k)).filter(e => e.m.some(mm => f.m.mo.includes(mm))).map(e => e.t.toLowerCase()); return `<li>${esc(p.n)} : ${m.length ? esc(m.join(', ')) : p.mo.length ? 'un compromis' : 'pas d\'envie précise'}</li>`; }).join('')}</ul><div class="t-meta" style="margin-top:6px">Votes</div><div class="chips">${P.map((p, i) => `<button class="chip" data-vt="${k}:${i}" aria-pressed="false">${esc(p.n)}</button>`).join('')}</div></div></article>`; }).join('')}</div><div style="margin-top:16px"><button class="btn accent" id="tnRes">Révéler le choix de la soirée</button></div><div id="tnWin" style="margin-top:16px"></div>`;
-  $$('[data-vt]', out).forEach(b => b.onclick = () => { const [k, i] = b.dataset.vt.split(':'); TN.votes[i] = +k; $$(`[data-vt$=":${i}"]`, out).forEach(x => x.setAttribute('aria-pressed', x === b)); });
-  $('#tnRes').onclick = () => { const c = [0, 0, 0]; Object.values(TN.votes).forEach(k => c[k]++); if (!Object.keys(TN.votes).length) return toast('Votez d\'abord'); const max = Math.max(...c); const W = picks.map((x, k) => [x, c[k]]).filter(x => x[1] === max); const w = W.length > 1 ? W.sort((a, b) => b[0].s - a[0].s)[0][0] : W[0][0]; snd && snd('win');
-    $('#tnWin').innerHTML = `<a class="band" href="#film-${esc(w.f.id)}" style="text-decoration:none;min-height:300px"><div class="bd">${backHTML(w.f)}</div><div><div class="t-meta">${W.length > 1 ? 'Égalité départagée par l\'accord du groupe' : `${max} vote${max > 1 ? 's' : ''}`}</div><h2 class="t-col" style="margin-top:8px">Ce soir : ${esc(title(w.f))}</h2><span class="btn" style="margin-top:12px">Voir la fiche et où le regarder</span></div></a>`; };
 }

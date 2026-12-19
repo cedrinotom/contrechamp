@@ -1,80 +1,60 @@
-# Contrechamp v6 : mise à jour pas à pas
+# Contrechamp v7 : mise à jour pas à pas
 
-Tout est gratuit : plus besoin de clé Anthropic.
+Nouveautés : Soirée refaite (plus de 2 500 envies et no-go, chacun sur son téléphone, vote par balayage), Jeux simplifiés, vraies affiches partout, fin expliquée en deux touchers, palmarès, 106 grands cinéastes, option pour élargir la base. Le détail est dans **DIAGNOSTIC.md**.
 
-Documents :
-- **DOCUMENTATION.md** : architecture, services, API, IA gratuites et moteur maison ;
-- **RAPPORT-QUALITE.md** : tests et mesures ;
-- **TECH-SUIVI.md** : ce qui reste à faire.
+Toujours gratuit, sans nouvelle clé.
 
 ## Étape 1 — Envoyer les fichiers sur GitHub (10 min)
 
 1. **Fichiers à la racine**
-   - Ouvrez votre dépôt, puis **Add file → Upload files**.
-   - Glissez tous les fichiers qui sont à la racine du zip (sans les dossiers), dont les nouveaux `room.js`, `peerjs.min.js`, `qrcode.js` et `import-all.mjs`.
+   - Ouvrez votre dépôt `contrechamp`, puis **Add file → Upload files**.
+   - Glissez **tous les fichiers à la racine du zip** (pas les dossiers). Les fichiers qui existent déjà sont remplacés, c'est voulu.
+   - Nouveaux fichiers parmi eux : `soiree.js`, `palmares.js`, `build-extras.mjs`, `import-awards.mjs`, `etiquettes.tsv`, `fins.json`, `cineastes.json`, `DIAGNOSTIC.md`.
    - Cliquez sur **Commit changes**.
 2. **Dossier `api`**
-   - Ouvrez le dossier `api` dans le dépôt, puis **Add file → Upload files**.
-   - Glissez tout le contenu du dossier `api` du zip, dont les nouveaux `_llm.js`, `_nlu.js`, `_local.js`, `browse.js` et `sample.js`.
+   - Ouvrez le dossier `api` du dépôt, puis **Add file → Upload files**.
+   - Glissez le fichier `wiki.js` (dossier `api` du zip).
    - Cliquez sur **Commit changes**.
-3. **Supprimer l'ancien fichier `api/claude.js`** : ouvrez-le dans le dépôt, cliquez sur **…** (en haut à droite) → **Delete file** → **Commit changes**.
-4. **Fichier d'import automatique**
-   - Dans le dépôt, ouvrez `.github/workflows/catalogue.yml`, puis cliquez sur le crayon (**Edit**).
-   - Remplacez tout son contenu par celui du fichier `catalogue.yml` du zip (dossier `.github/workflows`, caché sur Mac : dans le Finder, Cmd+Maj+Point affiche les fichiers cachés).
+3. **Fichier du robot d'import**
+   - Ouvrez `.github/workflows/catalogue.yml` dans le dépôt et cliquez sur le crayon (**Edit**).
+   - Remplacez tout son contenu par celui du `catalogue.yml` du zip (dossier `.github/workflows`, caché sur Mac : dans le Finder, Cmd + Maj + Point affiche les fichiers cachés).
    - Cliquez sur **Commit changes**.
-   - S'il n'existe pas encore : **Add file → Create new file**, tapez exactement `.github/workflows/catalogue.yml`, collez le contenu, puis cliquez sur **Commit changes**.
-5. **Dossier `tests`** : facultatif, il ne sert qu'aux vérifications.
 
 Vercel met le site à jour tout seul en une minute environ.
 
-## Étape 2 — Importer toute la base TMDB (5 min de votre temps, puis automatique)
+## Étape 2 — Fabriquer les étiquettes de la Soirée, les affiches rapides et le palmarès (2 min, puis 10 à 30 min automatiques)
 
-1. **Ajouter votre clé TMDB comme « secret » GitHub** (une seule fois)
-   - Dans le dépôt : **Settings → Secrets and variables → Actions → New repository secret**.
-   - Name : `TMDB_API_KEY`. Secret : la même clé que dans Vercel.
-   - Cliquez sur **Add secret**.
-2. **Autoriser l'import à relancer la suite tout seul** (une seule fois)
-   - **Settings → Actions → General**, en bas : « Workflow permissions ».
-   - Cochez **Read and write permissions**, puis cliquez sur **Save**.
-3. **Lancer l'import**
-   - Ouvrez l'onglet **Actions → Catalogue Contrechamp → Run workflow** (bouton à droite).
-   - Laissez les valeurs proposées (`tout`, `20000`, `3`), puis cliquez sur le bouton vert **Run workflow**.
-4. **Laisser tourner**
-   - Chaque exécution dure environ 5 heures, publie ce qu'elle a importé (le site se met à jour), puis relance la suivante toute seule.
-   - Comptez 1 à 3 jours pour tout parcourir : TMDB recense plus d'un million de films, et chacun doit être vérifié.
-   - Vous pouvez fermer votre ordinateur pendant ce temps.
-5. **Suivre l'avancement**
-   - Ouvrez l'onglet **Actions**, cliquez sur la dernière exécution, puis sur l'étape « Toute la base TMDB » : la ligne `terminé · catalogue étendu : … films` donne le total.
-   - Sur le site, la page **Découvrir** affiche, en bas, « Toute la base TMDB » avec le nombre de films.
-6. **Ensuite, c'est automatique** : chaque nuit, l'action applique les modifications publiées par TMDB (nouveaux films, affiches, notes, plateformes).
+1. Onglet **Actions → Catalogue Contrechamp → Run workflow**.
+2. Dans le champ **mode**, remplacez `tout` par `annexes`. Laissez le reste tel quel.
+3. Cliquez sur le bouton vert **Run workflow**.
 
-### Ce que « temps réel » veut dire ici
-- **Recherche et fiches** : la recherche (Cmd+K) et les fiches interrogent TMDB en direct. Tout film présent chez TMDB, même sorti ce matin, est trouvable et consultable immédiatement.
-- **Filtres, Découvrir, recommandations** : ils s'appuient sur une copie locale, rafraîchie chaque nuit avec les modifications de TMDB (pas à la seconde, mais chaque jour).
+Quand la ligne devient verte, le site dispose de 4 nouveaux fichiers dans `data/cat/x` :
+- `tags.json` et `ft.json` : les étiquettes de la Soirée ;
+- `legacy.json` : les affiches immédiates ;
+- `awards.json` : le palmarès.
 
-### Combien de films ?
-- **20 000 fiches détaillées** : synopsis, distribution, galerie, mots-clés…
-- **La totalité des autres longs-métrages de TMDB qui ont une affiche et au moins 3 votes** : sans doute plusieurs centaines de milliers. Le nombre exact sera connu à la fin de l'import.
-- Pour aller encore plus loin, mettez `0` dans « minvotes » au lancement : vous aurez absolument tous les films avec affiche, y compris des films que personne n'a notés.
+Ensuite, ils sont refaits automatiquement chaque nuit.
 
-## Étape 3 (facultative) — Une IA gratuite pour des réponses plus fines
+Si une importation complète est déjà en cours, lancez quand même : le robot attend son tour.
 
-Sans rien faire, le Concierge fonctionne avec le **moteur Contrechamp**, la compréhension maison sans IA. Pour des réponses plus nuancées, ajoutez une ou plusieurs clés gratuites dans **Vercel → Settings → Environment Variables**, puis cliquez sur **Redeploy**.
+## Étape 3 (facultative) — Ajouter environ 100 000 films
 
-1. **Google Gemini** (recommandé)
-   - Allez sur aistudio.google.com et connectez-vous avec un compte Google.
-   - Cliquez sur **Get API key → Create API key**, puis copiez la clé.
-   - Dans Vercel, nom : `GEMINI_API_KEY`.
-2. **Groq**
-   - Allez sur console.groq.com, créez un compte (sans carte bancaire).
-   - Ouvrez **API Keys → Create API Key**, puis copiez la clé.
-   - Dans Vercel, nom : `GROQ_API_KEY`.
-3. **OpenRouter**
-   - Allez sur openrouter.ai, puis ouvrez **Keys → Create key**.
-   - Dans Vercel, nom : `OPENROUTER_API_KEY`.
+1. **Actions → Catalogue Contrechamp → Run workflow**.
+2. Laissez **mode** sur `tout`.
+3. Dans **elargir**, écrivez `oui`.
+4. Cliquez sur **Run workflow**.
 
-Avec ces trois clés, vous disposez d'environ 1 000 à 1 300 demandes gratuites par jour. Une recherche du Concierge en consomme deux. Quand les quotas du jour sont épuisés, le moteur maison prend le relais tout seul.
+Le robot revérifie une seule fois tous les films écartés jusqu'ici. Il garde ceux qui ont une affiche et une durée d'au moins 40 minutes, ou une durée inconnue, même sans vote. Cela prend plusieurs heures, avec une publication toutes les 30 minutes et des relances automatiques. Vous n'avez rien à surveiller.
 
-## Étape 4 — Vérifier
-- Ouvrez `https://votre-site.vercel.app/api/film?op=status` : `"tmdb":true`, `"moteur":true`, et `"ia"` liste les IA branchées.
-- Sur **Jouer → Quiz → Chacun sur son téléphone**, cliquez sur **Créer la partie** : un QR code s'affiche. Scannez-le avec un téléphone.
+Pour avoir **plus de fiches détaillées** (synopsis, distribution, mots-clés pour la Soirée), lancez une autre fois avec **target** à `40000` au lieu de `20000`.
+
+## Vérifier que tout marche
+
+- **Soirée** : le sélecteur propose des familles (Humeurs, Genres, Thèmes, Lieux…) et la recherche trouve par exemple « huis clos » ou « Spielberg ». Si seules les humeurs et les genres apparaissent, l'étape 2 n'est pas encore terminée.
+- **Soirée sur téléphones** : touchez « Chacun sur son téléphone », puis scannez le QR code avec un téléphone.
+- **Jouer** : la page commence par « 1. Comment jouez-vous ? ».
+- **Fiche d'Inception** : une section « La fin » avec le bouton à toucher deux fois.
+- **Fiche du Parrain** (après l'étape 2) : une section « Palmarès ».
+- **Les Univers** : la rangée « Les grands cinéastes ».
+
+Rappel : regardez toujours le site à son adresse principale (contrechamp-t8x9.vercel.app), pas une ancienne prévisualisation Vercel.

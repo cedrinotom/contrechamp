@@ -143,3 +143,18 @@ Il recompte les fiches détaillées par niveau, le catalogue étendu, les doublo
 - 429 : trop de demandes depuis la même adresse.
 - 503 : `no_catalog`, ou `no_ai` (Critique sans IA).
 - 502 : erreur inattendue.
+
+## v7 — nouveaux fichiers
+
+| Fichier | Rôle |
+|---|---|
+| `soiree.js` | Soirée : sélecteur d'étiquettes (envies et no-go), salon téléphones (PeerJS, comme les jeux), calcul équitable sur l'appareil, vote par balayage |
+| `palmares.js` | Palmarès (icônes originales) sur les fiches films et personnes ; pages « grands cinéastes » (`#cineaste-…`) |
+| `etiquettes.tsv` | 2 227 mots-clés TMDB traduits en français, avec leur famille (ton, thème, relation, personnage, surnaturel, lieu, époque, sous-genre, forme) |
+| `build-extras.mjs` | Fabrique `data/cat/x/tags.json`, `ft.json` (étiquettes de chaque fiche détaillée) et `legacy.json` (affiches de la base éditoriale) |
+| `import-awards.mjs` | Palmarès depuis Wikidata (SPARQL, CC0) → `data/cat/x/awards.json` ; Oscars, BAFTA, César, Golden Globes, Cannes, Venise, Berlin |
+| `fins.json` | 110 analyses de fins rédigées par Contrechamp, indexées par numéro TMDB |
+| `cineastes.json` | 106 portraits : texte, marques de fabrique, film « par où commencer » |
+| `api/wiki.js` | `GET /api/wiki?tm=…` : fin de l'intrigue d'après Wikipédia (Wikidata P4947 → article fr, sinon en → section Synopsis/Plot), avec lien et licence CC BY-SA ; `&check=1` pour savoir s'il existe |
+
+Options d'import ajoutées : `import-all.mjs --revisit --keep-unknown` (revérifie une fois les films écartés) ; workflow : modes `annexes` et champ `elargir`.

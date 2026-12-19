@@ -1,0 +1,2229 @@
+# Étiquettes de la Soirée : mot-clé TMDB (anglais) <tab> libellé français <tab> famille. « - » = ignoré.
+# Familles : ton (ambiances), theme, rel (relations), perso (personnages), crea (créatures et surnaturel), lieu, epoque, genre (sous-genres), forme (forme et origine)
+based on novel or book	adapté d'un roman	forme
+sequel	suite	forme
+murder	meurtre	theme
+woman director	réalisé par une femme	forme
+based on true story	histoire vraie	forme
+black and white	noir et blanc	forme
+revenge	vengeance	theme
+anime	anime japonais	genre
+new york city	New York	lieu
+musical	comédie musicale	genre
+biography	biographie	genre
+world war ii	Seconde Guerre mondiale	epoque
+friendship	amitié	rel
+3d animation	animation 3D	forme
+love	amour	theme
+duringcreditsstinger	-	-
+martial arts	arts martiaux	genre
+silent film	cinéma muet	forme
+paris, france	Paris	lieu
+lgbt	LGBT	theme
+based on comic	adapté d'une BD ou d'un comics	forme
+police	police	theme
+remake	remake	forme
+aftercreditsstinger	-	-
+london, england	Londres	lieu
+serial killer	tueur en série	theme
+coming of age	passage à l'âge adulte	genre
+superhero	super-héros	genre
+parent child relationship	parents et enfants	rel
+19th century	XIXe siècle	epoque
+japan	Japon	lieu
+husband wife relationship	couple marié	rel
+gay theme	thème gay	theme
+family	famille	rel
+based on play or musical	adapté d'une pièce de théâtre	forme
+magic	magie	crea
+monster	monstre	crea
+dark comedy	comédie noire	genre
+dystopia	dystopie	genre
+detective	détective	perso
+kidnapping	enlèvement	theme
+halloween	Halloween	theme
+sibling relationship	frères et sœurs	rel
+alien	extraterrestre	crea
+rape	viol	theme
+sports	sport	genre
+gangster	gangster	perso
+amused	amusant	ton
+supernatural	surnaturel	crea
+los angeles, california	Los Angeles	lieu
+prison	prison	lieu
+high school	lycée	lieu
+villain	méchant mémorable	perso
+suicide	suicide	theme
+based on manga	adapté d'un manga	forme
+romance	romance	genre
+1970s	années 1970	epoque
+loss of loved one	perte d'un proche	theme
+christmas	Noël	theme
+film noir	film noir	genre
+small town	petite ville	lieu
+dog	chien	perso
+absurd	absurde	ton
+time travel	voyage dans le temps	genre
+1940s	années 1940	epoque
+investigation	enquête	theme
+female protagonist	héroïne	perso
+death	mort	theme
+adult animation	animation pour adultes	genre
+survival	survie	genre
+gore	gore	theme
+slasher	slasher	genre
+drugs	drogue	theme
+surrealism	surréalisme	genre
+vampire	vampire	crea
+love triangle	triangle amoureux	rel
+ghost	fantôme	crea
+1960s	années 1960	epoque
+family relationships	relations familiales	rel
+france	France	lieu
+satire	satire	genre
+spy	espion	genre
+island	île	lieu
+prostitute	prostitution	perso
+super power	super-pouvoirs	crea
+infidelity	infidélité	rel
+1980s	années 1980	epoque
+neo-noir	néo-noir	genre
+dramatic	dramatique	ton
+zombie	zombies	genre
+holiday	vacances et fêtes	theme
+scientist	scientifique	perso
+torture	torture	theme
+robbery	vol à main armée	theme
+admiring	admiratif	ton
+romcom	comédie romantique	genre
+nazi	nazis	epoque
+hilarious	hilarant	ton
+teacher	professeur	perso
+hospital	hôpital	lieu
+fight	bagarre	theme
+wedding	mariage	rel
+jealousy	jalousie	theme
+short film	court métrage	forme
+doctor	médecin	perso
+marriage	vie de couple	rel
+escape	évasion	theme
+father son relationship	père et fils	rel
+corruption	corruption	theme
+1950s	années 1950	epoque
+psychopath	psychopathe	perso
+cartoon	dessin animé	forme
+school	école	lieu
+demon	démon	crea
+suspenseful	suspense haletant	ton
+based on tv series	adapté d'une série	forme
+lawyer	avocat	perso
+father daughter relationship	père et fille	rel
+witch	sorcière	crea
+flashback	flash-back	forme
+intense	intense	ton
+terrorism	terrorisme	theme
+politics	politique	theme
+pregnancy	grossesse	theme
+conspiracy	complot	theme
+adultery	adultère	rel
+1930s	années 1930	epoque
+road trip	road trip	theme
+mexico	Mexique	lieu
+post-apocalyptic future	post-apocalyptique	genre
+soldier	soldat	perso
+assassin	tueur à gages	perso
+betrayal	trahison	theme
+england	Angleterre	lieu
+desert	désert	lieu
+hotel	hôtel	lieu
+creature	créature	theme
+money	argent	theme
+nostalgic	nostalgique	ton
+shootout	fusillade	theme
+heist	braquage	genre
+dreams	rêves	theme
+future	futur	theme
+psychological thriller	thriller psychologique	genre
+aggressive	agressif	ton
+period drama	drame d'époque	genre
+italy	Italie	lieu
+train	train	lieu
+teenage girl	adolescente	perso
+hitman	tueur à gages	perso
+religion	religion	theme
+romantic	romantique	ton
+space	espace	lieu
+extramarital affair	liaison extraconjugale	rel
+orphan	orphelin	perso
+friends	bande d'amis	rel
+thief	voleur	perso
+adoring	tendre admiration	ton
+male friendship	amitié masculine	rel
+campy	kitsch	ton
+daughter	fille	perso
+obsession	obsession	theme
+robot	robot	crea
+action hero	héros d'action	perso
+dying and death	mourir	theme
+parody	parodie	genre
+chase	course-poursuite	genre
+racism	racisme	theme
+australia	Australie	lieu
+1990s	années 1990	epoque
+samurai	samouraï	genre
+inspirational	inspirant	ton
+tokyo, japan	Tokyo	lieu
+fbi	FBI	theme
+organized crime	crime organisé	theme
+california	Californie	lieu
+castle	château	lieu
+affectation	maniéré	ton
+village	village	lieu
+experiment	expérience scientifique	theme
+airplane	avion	lieu
+sword fight	combat à l'épée	theme
+playful	espiègle	ton
+paranoia	paranoïa	theme
+widow	veuve	perso
+based on children's book	adapté d'un livre pour enfants	forme
+journalist	journaliste	perso
+kung fu	kung-fu	genre
+singer	chanteur	perso
+pre-code	pré-code Hays	forme
+criminal	criminel	theme
+based on video game	adapté d'un jeu vidéo	forme
+forest	forêt	lieu
+eroticism	érotisme	theme
+cat	chat	perso
+countryside	campagne	lieu
+blackmail	chantage	theme
+fairy tale	conte de fées	crea
+rescue	sauvetage	theme
+mother daughter relationship	mère et fille	rel
+priest	prêtre	perso
+beach	plage	lieu
+slapstick comedy	burlesque	genre
+based on short story	adapté d'une nouvelle	forme
+shounen	shōnen	genre
+hero	héros	perso
+female friendship	amitié féminine	rel
+haunted house	maison hantée	crea
+found footage	found footage	forme
+alien invasion	invasion extraterrestre	genre
+awestruck	émerveillé	ton
+whodunit	qui a tué ?	genre
+transformation	métamorphose	theme
+animals	animaux	theme
+killer	tueur	perso
+africa	Afrique	lieu
+princess	princesse	perso
+bullying	harcèlement	theme
+tragedy	tragédie	theme
+rock 'n' roll	rock'n'roll	theme
+melancholy	mélancolie	ton
+bold	audacieux	ton
+gang	gang	theme
+on the run	en cavale	theme
+based on young adult novel	adapté d'un roman jeunesse	forme
+nightmare	cauchemar	theme
+curse	malédiction	crea
+explosion	explosions	theme
+anthropomorphism	animaux qui parlent	theme
+sadism	sadisme	theme
+concert	concert	theme
+giant monster	monstre géant	genre
+prostitution	prostitution	theme
+rural area	monde rural	theme
+poverty	pauvreté	theme
+cheerful	joyeux	ton
+relationship	relation amoureuse	rel
+rome, italy	Rome	lieu
+mental illness	maladie mentale	theme
+excited	enthousiasmant	ton
+writer	écrivain	perso
+battle	bataille	theme
+1920s	années 1920	epoque
+san francisco, california	San Francisco	lieu
+male homosexuality	homosexualité masculine	theme
+shocking	choquant	ton
+supernatural horror	horreur surnaturelle	genre
+alcoholic	alcoolique	theme
+dysfunctional family	famille dysfonctionnelle	rel
+ambiguous	ambigu	ton
+mother son relationship	mère et fils	rel
+artificial intelligence (a.i.)	intelligence artificielle	crea
+rivalry	rivalité	theme
+anthology	film à sketches	forme
+jungle	jungle	lieu
+horse	cheval	perso
+movie business	coulisses du cinéma	theme
+mafia	mafia	theme
+best friend	meilleur ami	rel
+philosophical	philosophique	ton
+jidaigeki	jidai-geki	genre
+yakuza	yakuza	genre
+snow	neige	theme
+hostage	prise d'otages	theme
+complex	complexe	ton
+disaster	catastrophe	genre
+divorce	divorce	rel
+incest	inceste	theme
+central intelligence agency (cia)	CIA	theme
+dinosaur	dinosaures	crea
+single mother	mère célibataire	rel
+live action and animation	prises de vues réelles et animation	forme
+secret agent	agent secret	perso
+alcoholism	alcoolisme	theme
+spacecraft	vaisseau spatial	theme
+teenager	adolescent	perso
+army	armée	theme
+audacious	culotté	ton
+texas	Texas	lieu
+china	Chine	lieu
+military	militaire	theme
+1910s	années 1910	epoque
+chicago, illinois	Chicago	lieu
+kaiju	kaijū	genre
+space travel	voyage spatial	theme
+filmmaking	tournage d'un film	theme
+whimsical	fantaisiste	ton
+erotic movie	film érotique	genre
+loneliness	solitude	theme
+native american	Amérindiens	theme
+falling in love	coup de foudre	rel
+independent film	cinéma indépendant	forme
+brutality	brutalité	theme
+nurse	infirmière	perso
+church	église	lieu
+grief	deuil	theme
+mad scientist	savant fou	perso
+18th century	XVIIIe siècle	epoque
+ship	navire	lieu
+dancing	danse	theme
+espionage	espionnage	theme
+depression	dépression	theme
+drug dealer	dealer	perso
+world war i	Première Guerre mondiale	epoque
+winter	hiver	theme
+bank robbery	braquage de banque	theme
+photographer	photographe	perso
+amnesia	amnésie	theme
+angry	colère	ton
+gambling	jeux d'argent	theme
+road movie	road movie	genre
+suicide attempt	tentative de suicide	theme
+lighthearted	léger	ton
+gun	armes à feu	theme
+werewolf	loup-garou	crea
+cannibal	cannibale	theme
+pirate	pirates	perso
+undercover	infiltration	perso
+seduction	séduction	theme
+neighbor	voisins	perso
+professor	professeur d'université	perso
+spoof	pastiche	genre
+car accident	accident de voiture	theme
+mutant	mutants	crea
+germany	Allemagne	lieu
+child abuse	maltraitance d'enfant	theme
+hong kong	Hong Kong	lieu
+hopeful	plein d'espoir	ton
+mask	masque	theme
+cyberpunk	cyberpunk	genre
+sword	épée	theme
+adventure	aventure	genre
+summer	été	theme
+cliché	clichés assumés	ton
+football (soccer)	football	theme
+sheriff	shérif	perso
+assassination	assassinat	theme
+nightclub	boîte de nuit	lieu
+drug addiction	toxicomanie	theme
+good versus evil	le bien contre le mal	theme
+prequel	préquelle	forme
+forbidden love	amour interdit	rel
+artist	artiste	perso
+love of one's life	l'amour de sa vie	rel
+police officer	policier	perso
+motorcycle	moto	theme
+marijuana	cannabis	theme
+mysterious	mystérieux	ton
+new love	nouvel amour	rel
+baby	bébé	perso
+enthusiastic	enthousiaste	ton
+17th century	XVIIe siècle	epoque
+brother sister relationship	frère et sœur	rel
+comforting	réconfortant	ton
+1900s	années 1900	epoque
+stop motion	stop motion	forme
+berlin, germany	Berlin	lieu
+restaurant	restaurant	lieu
+prince	prince	perso
+murder mystery	énigme criminelle	genre
+vigilante	justicier	theme
+survival horror	survival horror	genre
+occult	occultisme	crea
+insanity	folie	theme
+possession	possession	crea
+reporter	reporter	perso
+vacation	vacances	theme
+cult	secte	theme
+secret identity	identité secrète	theme
+psychiatrist	psychiatre	perso
+alcohol	alcool	theme
+submarine	sous-marin	lieu
+fire	incendie	theme
+musician	musicien	perso
+scotland	Écosse	lieu
+deception	tromperie	theme
+hollywood	Hollywood	lieu
+unrequited love	amour non partagé	rel
+spain	Espagne	lieu
+vibrant	vibrant	ton
+historical fiction	fiction historique	genre
+interview	interviews	forme
+thoughtful	réfléchi	ton
+competition	compétition	theme
+funeral	enterrement	theme
+gunfight	duel au pistolet	theme
+appreciative	bienveillant	ton
+sea	mer	lieu
+cold war	guerre froide	epoque
+mountain	montagne	lieu
+class differences	lutte des classes	theme
+fugitive	fugitif	theme
+car crash	carambolage	theme
+exploitation	cinéma d'exploitation	genre
+trial	procès	theme
+joyful	joyeux	ton
+isolation	isolement	theme
+travel	voyage	theme
+pilot	pilote	theme
+hallucination	hallucinations	theme
+dragon	dragon	crea
+farm	ferme	lieu
+author	auteur	perso
+voyeurism	voyeurisme	theme
+college	université	lieu
+based on toy	adapté d'un jouet	forme
+disturbed	troublé	ton
+femme fatale	femme fatale	perso
+police corruption	corruption policière	theme
+based on memoir or autobiography	adapté de mémoires	forme
+missing person	disparition	theme
+greed	cupidité	theme
+wizard	magicien	theme
+new year's eve	réveillon du Nouvel An	theme
+screwball comedy	screwball comedy	genre
+helicopter	hélicoptère	theme
+tense	tendu	ton
+disappearance	disparition mystérieuse	theme
+nun	religieuse	perso
+boat	bateau	theme
+gold	or	theme
+compassionate	compatissant	ton
+saving the world	sauver le monde	theme
+historical figure	personnage historique	theme
+spin off	spin-off	forme
+tokusatsu	tokusatsu	genre
+madrid, spain	Madrid	lieu
+brother	frère	perso
+courtroom	tribunal	lieu
+brother brother relationship	frères	rel
+candid	franc	ton
+king	roi	perso
+homophobia	homophobie	theme
+inheritance	héritage	theme
+mercenary	mercenaire	theme
+cautionary	édifiant	ton
+prisoner	prisonnier	perso
+anti hero	antihéros	perso
+circus	cirque	theme
+singing	chant	theme
+brothel	maison close	lieu
+twins	jumeaux	rel
+tragic	tragique	ton
+bomb	bombe	theme
+buddy cop	duo de flics	genre
+christianity	christianisme	theme
+faith	foi	theme
+devil	diable	crea
+macabre	macabre	ton
+india	Inde	lieu
+depressing	déprimant	ton
+lesbian	lesbienne	perso
+sex comedy	comédie sexy	genre
+dark fantasy	dark fantasy	genre
+gothic horror	horreur gothique	genre
+street gang	gang de rue	theme
+animal attack	attaque d'animaux	theme
+anxious	anxieux	ton
+woods	bois	theme
+astronaut	astronaute	theme
+bible	Bible	theme
+pets	animaux de compagnie	theme
+washington dc, usa	Washington	lieu
+home invasion	home invasion	genre
+prison escape	évasion de prison	theme
+slice of life	tranche de vie	genre
+witty	spirituel	ton
+nature	nature	theme
+cancer	cancer	theme
+complicated	compliqué	ton
+wilderness	nature sauvage	theme
+surreal	surréaliste	ton
+teenage boy	adolescent garçon	perso
+body horror	body horror	genre
+showdown	affrontement final	theme
+redemption	rédemption	theme
+sentimental	sentimental	ton
+marriage crisis	crise conjugale	rel
+mistaken identity	quiproquo sur l'identité	theme
+dance	danse	theme
+married couple	couple marié	rel
+softcore	érotique soft	genre
+older man younger woman relationship	homme mûr et jeune femme	rel
+mansion	manoir	lieu
+boxing	boxe	theme
+egypt	Égypte	lieu
+queen	reine	perso
+war	guerre	epoque
+historical drama	drame historique	genre
+usa president	président des États-Unis	perso
+series of murders	série de meurtres	theme
+spaghetti western	western spaghetti	genre
+gothic	gothique	genre
+sexuality	sexualité	theme
+millionaire	millionnaire	perso
+outlaw	hors-la-loi	theme
+video game	jeu vidéo	theme
+florida	Floride	lieu
+vietnam war	guerre du Viêt Nam	epoque
+horror	horreur	genre
+fantasy world	monde imaginaire	theme
+animal horror	animaux tueurs	genre
+shark	requin	perso
+police detective	inspecteur de police	perso
+kids	enfants	theme
+satirical	satirique	ton
+android	androïde	crea
+post-traumatic stress disorder (ptsd)	stress post-traumatique	theme
+cyborg	cyborg	crea
+journey	voyage initiatique	theme
+empathetic	empathique	ton
+cemetery	cimetière	lieu
+revolution	révolution	epoque
+fistfight	bagarre à poings nus	theme
+teacher student relationship	professeur et élève	rel
+warrior	guerrier	perso
+first love	premier amour	rel
+virus	virus	theme
+evil	le mal	theme
+treasure	trésor	theme
+reflective	contemplatif	ton
+victorian england	Angleterre victorienne	epoque
+painter	peintre	perso
+baffled	déroutant	ton
+sacrifice	sacrifice	theme
+reboot	reboot	forme
+one man army	seul contre tous	theme
+court case	affaire judiciaire	theme
+casino	casino	lieu
+poison	poison	theme
+space opera	space opera	genre
+memory	mémoire	theme
+fear	peur	theme
+love affair	liaison	rel
+music documentary	documentaire musical	genre
+immigrant	immigration	perso
+mother	mère	perso
+civil war	guerre civile	epoque
+rescue mission	mission de sauvetage	theme
+murder investigation	enquête criminelle	theme
+cop	flic	perso
+violence	violence	theme
+trauma	traumatisme	theme
+massacre	massacre	theme
+police brutality	violences policières	theme
+mission	mission	theme
+cocaine	cocaïne	theme
+private detective	détective privé	perso
+somber	sombre	ton
+resistance	résistance	theme
+car race	course automobile	theme
+based on fairy tale	adapté d'un conte	forme
+manipulation	manipulation	theme
+provocative	provocant	ton
+working class	classe ouvrière	theme
+ex-con	ancien détenu	theme
+training	entraînement	theme
+wuxia	wu xia pian	genre
+concert film	film de concert	genre
+canada	Canada	lieu
+stand-up comedy	stand-up	genre
+guilt	culpabilité	theme
+apocalypse	apocalypse	theme
+family secrets	secrets de famille	rel
+wonder	émerveillement	ton
+lesbian relationship	amour entre femmes	rel
+celebrity	célébrité	theme
+kingdom	royaume	lieu
+war veteran	vétéran de guerre	perso
+disguise	déguisement	theme
+end of the world	fin du monde	theme
+loving	aimant	ton
+sister sister relationship	sœurs	rel
+japanese high school	lycée japonais	lieu
+sister	sœur	perso
+alien life-form	forme de vie extraterrestre	crea
+judge	juge	theme
+ambivalent	ambivalent	ton
+childhood friends	amis d'enfance	rel
+post world war ii	après-guerre	epoque
+based on graphic novel	adapté d'un roman graphique	forme
+corpse	cadavre	theme
+social satire	satire sociale	genre
+steampunk	steampunk	genre
+teen movie	teen movie	genre
+god	Dieu	crea
+jail	prison	lieu
+swimming pool	piscine	theme
+sympathetic	attachant	ton
+critical	critique	ton
+painting	peinture	theme
+stalker	harceleur	perso
+antagonistic	conflictuel	ton
+adoption	adoption	rel
+quest	quête	theme
+knife	couteau	theme
+fairy	fée	crea
+love at first sight	coup de foudre	rel
+suspense	suspense	genre
+16th century	XVIe siècle	epoque
+undercover agent	agent infiltré	perso
+comedy	comédie	genre
+moon	Lune	lieu
+ireland	Irlande	lieu
+edo period	époque d'Edo	epoque
+sweden	Suède	lieu
+co-workers relationship	collègues de travail	rel
+ocean	océan	lieu
+sniper	sniper	perso
+treasure hunt	chasse au trésor	theme
+computer	ordinateur	theme
+memory loss	perte de mémoire	theme
+new orleans, louisiana	La Nouvelle-Orléans	lieu
+wealth	richesse	theme
+fake identity	fausse identité	theme
+ninja	ninja	perso
+older woman younger man relationship	femme mûre et jeune homme	rel
+criminal underworld	pègre	theme
+father	père	perso
+adolescence	adolescence	theme
+boxer	boxeur	perso
+struggle for survival	lutte pour la survie	theme
+intimate	intimiste	ton
+new jersey	New Jersey	lieu
+psychological horror	horreur psychologique	genre
+human animal relationship	l'homme et l'animal	rel
+decapitation	décapitation	theme
+slavery	esclavage	epoque
+sword and sorcery	heroic fantasy	genre
+capitalism	capitalisme	theme
+drug trafficking	trafic de drogue	theme
+semi autobiographical	semi-autobiographique	forme
+earthquake	tremblement de terre	theme
+post war japan	Japon d'après-guerre	epoque
+child kidnapping	enlèvement d'enfant	theme
+knight	chevalier	perso
+katana	katana	theme
+mystery	mystère	genre
+mythology	mythologie	crea
+psychological drama	drame psychologique	genre
+lie	mensonge	theme
+true crime	faits divers réels	genre
+buddy	duo	rel
+fascism	fascisme	theme
+calm	calme	ton
+based on myths, legends or folklore	mythes et légendes	forme
+orphanage	orphelinat	theme
+ridiculous	ridicule	ton
+buddy comedy	comédie de duo	genre
+high school student	lycéen	perso
+witchcraft	sorcellerie	crea
+ghetto	ghetto	lieu
+sexual abuse	abus sexuels	theme
+duel	duel	theme
+mass murder	tuerie de masse	theme
+assertive	affirmé	ton
+mobster	mafieux	perso
+falsely accused	accusé à tort	theme
+debt	dettes	theme
+cheating	tricherie	theme
+canuxploitation	-	-
+virgin	virginité	perso
+santa claus	Père Noël	theme
+dreary	morne	ton
+soviet union	Union soviétique	lieu
+video nasty	video nasty	genre
+inventor	inventeur	perso
+royalty	royauté	theme
+afterlife	au-delà	crea
+boyfriend girlfriend relationship	couple	rel
+manhattan, new york city	Manhattan	lieu
+river	rivière	lieu
+breaking the fourth wall	brise le quatrième mur	forme
+spirit	esprit	crea
+madness	démence	theme
+government	gouvernement	theme
+court	cour royale	theme
+italian	italien	theme
+juvenile delinquent	délinquance juvénile	theme
+melodramatic	mélodramatique	ton
+unemployment	chômage	theme
+urban setting	décor urbain	theme
+laboratory	laboratoire	theme
+hoodlum	voyou	theme
+demonic possession	possession démoniaque	crea
+middle ages (476-1453)	Moyen Âge	epoque
+double life	double vie	theme
+communism	communisme	theme
+talking animal	animal qui parle	crea
+theft	vol	theme
+boarding school	pensionnat	lieu
+waitress	serveuse	theme
+ranch	ranch	lieu
+shipwreck	naufrage	lieu
+race against time	course contre la montre	theme
+mind control	contrôle de l'esprit	theme
+prisoner of war	prisonnier de guerre	lieu
+bewildered	déconcertant	ton
+childhood	enfance	theme
+folk horror	folk horror	genre
+catholic	catholique	theme
+europe	Europe	lieu
+letter	lettres	theme
+child murder	meurtre d'enfant	theme
+cave	grotte	lieu
+airport	aéroport	lieu
+journalism	journalisme	theme
+death game	jeu mortel	theme
+defiant	insoumis	ton
+drug abuse	abus de drogue	theme
+supernatural power	pouvoir surnaturel	crea
+breakup	rupture	rel
+frantic	frénétique	ton
+terminal illness	maladie incurable	theme
+immortality	immortalité	crea
+blunt	cru	ton
+fighting	combats	theme
+exorcism	exorcisme	crea
+drunkenness	ivresse	theme
+familiar	familier	ton
+lover	amant	rel
+con artist	escroc	perso
+newspaper	journal	theme
+las vegas	Las Vegas	lieu
+bounty hunter	chasseur de primes	perso
+underdog	outsider	perso
+fish out of water	poisson hors de l'eau	theme
+curious	curieux	ton
+ambition	ambition	theme
+hypnosis	hypnose	theme
+stranded	naufragés	theme
+cowboy	cow-boy	perso
+coming out	coming out	theme
+businessman	homme d'affaires	perso
+based on movie	adapté d'un film	forme
+godzilla	Godzilla	crea
+pop star	pop star	theme
+chaos	chaos	theme
+archive footage	images d'archives	forme
+south korea	Corée du Sud	lieu
+philosophy	philosophie	theme
+camping	camping	lieu
+basketball	basket-ball	theme
+underwater	sous l'eau	lieu
+disaster movie	film catastrophe	genre
+rape and revenge	rape and revenge	genre
+superhero team	équipe de super-héros	crea
+fraud	fraude	theme
+factory	usine	lieu
+childhood trauma	traumatisme d'enfance	theme
+exuberant	exubérant	ton
+pianist	pianiste	perso
+surveillance	surveillance	theme
+black humor	humour noir	genre
+historical	historique	theme
+mutation	mutation	crea
+enchant	enchanteur	ton
+doppelgänger	double maléfique	crea
+man woman relationship	homme et femme	rel
+live action remake	remake en prises de vues réelles	forme
+game	jeu	theme
+magic realism	réalisme magique	genre
+illness	maladie	theme
+shotgun	fusil à pompe	theme
+amusement park	parc d'attractions	lieu
+punk rock	punk rock	theme
+narration	voix off	forme
+exhilarated	exaltant	ton
+grim	sinistre	ton
+rock band	groupe de rock	theme
+trapped	pris au piège	theme
+introspective	introspectif	ton
+cruelty	cruauté	theme
+distressing	éprouvant	ton
+giant robot	robot géant	crea
+carnival	fête foraine	theme
+agent	agent	perso
+virtual reality	réalité virtuelle	crea
+venice, italy	Venise	lieu
+drowning	noyade	theme
+monkey	singe	perso
+self sacrifice	sacrifice de soi	theme
+2000s	années 2000	epoque
+politician	homme politique	perso
+fame	gloire	theme
+group of friends	groupe d'amis	rel
+ambush	embuscade	theme
+medieval	médiéval	epoque
+taxi driver	chauffeur de taxi	perso
+summer vacation	vacances d'été	theme
+powerful	puissant	ton
+bank	banque	theme
+sexual obsession	obsession sexuelle	theme
+desperate	désespéré	ton
+grave	tombe	theme
+wheelchair	fauteuil roulant	theme
+hell	enfer	crea
+alternative reality	réalité alternative	crea
+university	université	lieu
+biting	mordant	ton
+arranged marriage	mariage arrangé	rel
+misunderstanding	malentendu	theme
+courtroom drama	film de procès	genre
+docudrama	docufiction	genre
+celebratory	festif	ton
+psychotronic	psychotronique	ton
+ritual	rituel	theme
+comedian	humoriste	perso
+kiss	baiser	theme
+argentina	Argentine	lieu
+holocaust (shoah)	Shoah	epoque
+ancient rome	Rome antique	epoque
+space marine	soldats de l'espace	theme
+motel	motel	lieu
+grand	grandiose	ton
+prophecy	prophétie	crea
+bitter	amer	ton
+identity	identité	theme
+great depression	Grande Dépression	epoque
+art	art	theme
+marriage proposal	demande en mariage	rel
+execution	exécution	theme
+strong woman	femme forte	perso
+secret love	amour secret	rel
+philadelphia, pennsylvania	Philadelphie	lieu
+teenage crush	béguin adolescent	rel
+police investigation	enquête de police	theme
+black magic	magie noire	crea
+vietnam	Viêt Nam	lieu
+heroin	héroïne (drogue)	theme
+farmer	agriculteur	perso
+technology	technologie	theme
+peasant	paysans	perso
+boston, massachusetts	Boston	lieu
+live performance	captation de spectacle	genre
+cynical	cynique	ton
+b movie	série B	forme
+voyeur	voyeur	theme
+father son conflict	conflit père-fils	rel
+killing	tuerie	theme
+marvel cinematic universe (mcu)	univers Marvel	theme
+super villain	super-méchant	crea
+museum	musée	lieu
+lion	lion	perso
+southern france	sud de la France	lieu
+rebel	rebelle	theme
+war crimes	crimes de guerre	epoque
+multiple storylines	récits croisés	forme
+addiction	addiction	theme
+subway	métro	lieu
+wolf	loup	perso
+resurrection	résurrection	crea
+psychological	psychologique	genre
+legend	légende	crea
+maniac	maniaque	perso
+photography	photographie	theme
+secret organization	organisation secrète	theme
+dancer	danseur	perso
+frightened	effrayé	ton
+wife	épouse	perso
+mecha	mecha	genre
+gas station	station-service	lieu
+hand to hand combat	combat au corps à corps	theme
+suspicion	soupçons	theme
+political corruption	corruption politique	theme
+psychologist	psychologue	perso
+monk	moine	perso
+swordplay	escrime	theme
+undead	morts-vivants	crea
+vengeance	vengeance	theme
+nature documentary	documentaire animalier	genre
+northern england	nord de l'Angleterre	lieu
+bodyguard	garde du corps	theme
+film director	cinéaste	perso
+interrogation	interrogatoire	theme
+horrified	horrifié	ton
+parallel world	monde parallèle	crea
+atomic bomb	bombe atomique	theme
+anarchic comedy	comédie anarchique	genre
+architect	architecte	theme
+blindness	cécité	theme
+police chase	poursuite policière	theme
+jazz	jazz	theme
+adventurer	aventurier	perso
+rain	pluie	theme
+maid	domestique	perso
+seoul, south korea	Séoul	lieu
+voodoo	vaudou	crea
+joyous	radieux	ton
+scotland yard	Scotland Yard	theme
+mistress	maîtresse	rel
+israel	Israël	lieu
+norway	Norvège	lieu
+intelligence	intelligence	theme
+mischievous	malicieux	ton
+food	nourriture	theme
+archaeologist	archéologue	perso
+reunion	retrouvailles	rel
+lake	lac	lieu
+bank robber	braqueur de banque	perso
+clown	clown	perso
+doll	poupée	theme
+widower	veuf	perso
+novelist	romancier	perso
+flying	voler dans les airs	theme
+christian film	film chrétien	genre
+release from prison	sortie de prison	theme
+compilation	compilation	forme
+children in wartime	enfants dans la guerre	theme
+vietnam veteran	vétéran du Viêt Nam	perso
+family conflict	conflit familial	rel
+bear	ours	perso
+con man	arnaqueur	perso
+diary	journal intime	theme
+reincarnation	réincarnation	crea
+evil spirit	esprit maléfique	crea
+dracula	Dracula	crea
+film in film	film dans le film	forme
+young love	amour de jeunesse	rel
+murderer	meurtrier	theme
+double cross	double jeu	theme
+birthday	anniversaire	theme
+false accusations	fausses accusations	theme
+observational documentary	documentaire d'observation	genre
+pimp	proxénète	perso
+french noir	polar français	genre
+couple	couple	rel
+gang war	guerre des gangs	theme
+u.s. navy	marine américaine	theme
+us army	armée américaine	theme
+mummy	momie	crea
+shōwa era (1926-89)	ère Shōwa	epoque
+earnest	sincère	ton
+hacker	hacker	perso
+family drama	drame familial	genre
+grandparent grandchild relationship	grands-parents et petits-enfants	rel
+music	musique	theme
+sociopath	sociopathe	perso
+rebellion	rébellion	theme
+confession	confession	theme
+dating	rendez-vous amoureux	rel
+gunslinger	as de la gâchette	perso
+hitchhiker	auto-stoppeur	perso
+gypsy	gens du voyage	theme
+social issues	questions de société	theme
+diamond	diamants	theme
+portrait of an artist	portrait d'artiste	theme
+stalking	traque	theme
+anti war	antimilitariste	genre
+avant-garde	avant-garde	genre
+coffin	cercueil	theme
+death of father	mort du père	theme
+roommates	colocataires	rel
+storm	tempête	theme
+natural disaster	catastrophe naturelle	theme
+amazon rainforest	forêt amazonienne	lieu
+lust	désir	theme
+informative	instructif	ton
+disheartening	décourageant	ton
+poet	poète	theme
+inter-korean relations	les deux Corées	theme
+model	mannequin	perso
+beautiful woman	femme fatale	perso
+factory worker	ouvrier d'usine	perso
+saloon	saloon	lieu
+becoming an adult	devenir adulte	theme
+yorkshire	Yorkshire	lieu
+mute	muet	theme
+policeman	gendarme	perso
+girlfriend	petite amie	rel
+drug lord	baron de la drogue	theme
+secret society	société secrète	theme
+lovers	amants	rel
+fashion	mode	theme
+teen comedy	comédie adolescente	genre
+swashbuckler	film de cape et d'épée	genre
+ex-husband ex-wife relationship	ex-époux	rel
+alien planet	planète extraterrestre	crea
+culture clash	choc des cultures	theme
+behind the scenes	coulisses	forme
+criminal gang	bande criminelle	theme
+social commentary	commentaire social	theme
+roman catholic church	Église catholique	lieu
+elves	elfes	crea
+zealous	zélé	ton
+snake	serpent	perso
+school life	vie scolaire	theme
+coma	coma	theme
+pig	cochon	perso
+mermaid	sirène	crea
+homicide	homicide	theme
+college student	étudiant	perso
+autism	autisme	theme
+unlikely friendship	amitié improbable	rel
+chef	chef cuisinier	perso
+age difference	différence d'âge	rel
+summer camp	colonie de vacances	lieu
+prehistory	préhistoire	epoque
+vikings (norsemen)	Vikings	epoque
+catholicism	catholicisme	theme
+domestic violence	violences conjugales	theme
+nasa	NASA	theme
+farcical	farce	ton
+cross dressing	travestissement	theme
+pacific war	guerre du Pacifique	epoque
+single father	père célibataire	rel
+traitor	traître	perso
+mayor	maire	perso
+roman empire	Empire romain	epoque
+feudal japan	Japon féodal	epoque
+honor	honneur	theme
+upper class	haute société	theme
+refugee	réfugiés	perso
+sailor	marin	perso
+political thriller	thriller politique	genre
+fate	destin	theme
+accident	accident	theme
+american abroad	Américain à l'étranger	theme
+one against many	un contre tous	theme
+house	maison	lieu
+concentration camp	camp de concentration	theme
+mockumentary	faux documentaire	genre
+vigilante justice	justice expéditive	theme
+pseudo-documentary	pseudo-documentaire	forme
+stripper	strip-teaseuse	perso
+transhumanism	transhumanisme	theme
+general	général	perso
+wistful	mélancolique	ton
+bravery	courage	theme
+bridge	pont	lieu
+boys' love (bl)	boys' love	genre
+psychotic	psychotique	theme
+chainsaw	tronçonneuse	theme
+spider	araignée	perso
+crime	crime	genre
+housewife	femme au foyer	perso
+sherlock holmes	Sherlock Holmes	perso
+plague	épidémie	theme
+smuggling (contraband)	contrebande	theme
+angel	ange	crea
+missing child	enfant disparu	theme
+secret mission	mission secrète	theme
+expedition	expédition	theme
+talking dog	chien qui parle	crea
+skeleton	squelette	theme
+cover-up	étouffement d'affaire	theme
+puppet	marionnette	perso
+ransom	rançon	theme
+bisexuality	bisexualité	theme
+interracial relationship	couple mixte	rel
+patriotism	patriotisme	theme
+surgeon	chirurgien	perso
+disability	handicap	theme
+sadomasochism	sadomasochisme	theme
+blind	aveugle	theme
+telekinesis	télékinésie	crea
+turkey	Turquie	lieu
+asylum	asile	lieu
+death penalty	peine de mort	theme
+arizona	Arizona	lieu
+told in flashback	raconté en flash-back	forme
+undercover cop	flic infiltré	perso
+emperor	empereur	perso
+rock star	rock star	theme
+swamp	marais	lieu
+new zealand	Nouvelle-Zélande	theme
+rat	rat	perso
+meditative	méditatif	ton
+cruel	cruel	ton
+teenage romance	amour adolescent	rel
+thailand	Thaïlande	lieu
+midlife crisis	crise de la quarantaine	theme
+self-discovery	découverte de soi	theme
+airplane crash	crash d'avion	theme
+wish	vœu	crea
+joseon dynasty (1392–1910)	dynastie Joseon	epoque
+abduction	rapt	theme
+teachers and students	profs et élèves	theme
+bully	brute	perso
+combat	combat	theme
+lgbt teen	adolescent LGBT	theme
+single parent	parent seul	rel
+drug smuggling	trafic de drogue	theme
+battlefield	champ de bataille	theme
+hostage situation	prise d'otages	theme
+satanism	satanisme	crea
+son	fils	perso
+gun battle	fusillade	theme
+1st century	Ier siècle	epoque
+teleportation	téléportation	crea
+sadness	tristesse	theme
+nostalgia	nostalgie	theme
+single	célibataire	theme
+frankenstein	Frankenstein	crea
+tourist	touristes	perso
+drinking	boire	theme
+aging	vieillir	theme
+ominous	menaçant	ton
+harsh	âpre	ton
+radio	radio	theme
+15th century	XVe siècle	epoque
+feminism	féminisme	theme
+crime boss	parrain du crime	theme
+department store	grand magasin	lieu
+pregnant woman	femme enceinte	perso
+horseback riding	équitation	theme
+fisherman	pêcheur	perso
+existentialism	existentialisme	theme
+female villain	méchante	perso
+cabin	chalet isolé	lieu
+schizophrenia	schizophrénie	theme
+naples, italy	Naples	lieu
+greek mythology	mythologie grecque	crea
+ballet	ballet	theme
+relationship problems	problèmes de couple	rel
+nihilism	nihilisme	theme
+kgb	KGB	theme
+suburb	banlieue	lieu
+death of mother	mort de la mère	theme
+unsociability	misanthropie	theme
+volcano	volcan	lieu
+womanizer	séducteur	perso
+witness	témoin	theme
+telepathy	télépathie	crea
+crush	béguin	rel
+new england	Nouvelle-Angleterre	lieu
+lovesickness	chagrin d'amour	rel
+making of	making-of	forme
+shark attack	attaque de requin	theme
+internet	internet	theme
+propaganda	propagande	theme
+sincere	sincère	ton
+family vacation	vacances en famille	theme
+babysitter	baby-sitter	perso
+aids	sida	theme
+spaceship	vaisseau spatial	lieu
+approving	approbateur	ton
+based on cartoon	adapté d'un dessin animé	forme
+drifter	vagabond	perso
+zoo	zoo	lieu
+ex-girlfriend	ex-petite amie	rel
+british army	armée britannique	theme
+illegal prostitution	prostitution clandestine	theme
+callous	impitoyable	ton
+factual	factuel	ton
+truck	camion	lieu
+loss of virginity	première fois	theme
+taxi	taxi	lieu
+time loop	boucle temporelle	crea
+tragic love	amour tragique	rel
+coup d'etat	coup d'État	theme
+twin brother	frère jumeau	perso
+bdsm	BDSM	theme
+tomb	tombeau	theme
+psychology	psychologie	theme
+romantic drama	drame romantique	genre
+firefighter	pompier	perso
+slave	esclave	theme
+abusive father	père violent	perso
+erotic thriller	thriller érotique	genre
+pornography	pornographie	theme
+strip club	club de strip-tease	lieu
+exotic island	île exotique	lieu
+planet mars	Mars	lieu
+movie star	star de cinéma	theme
+computer animation	animation numérique	forme
+man vs machine	l'homme contre la machine	theme
+moscow, russia	Moscou	lieu
+religious fundamentalism	fondamentalisme religieux	theme
+detroit, michigan	Détroit	lieu
+morgue	morgue	lieu
+denmark	Danemark	lieu
+sign languages	langue des signes	theme
+southern usa	sud des États-Unis	lieu
+diner	diner américain	lieu
+tiger	tigre	perso
+oslo, norway	Oslo	lieu
+truck driver	routier	perso
+british empire	Empire britannique	epoque
+women's prison	prison pour femmes	lieu
+poetry	poésie	theme
+extraterrestrial technology	technologie extraterrestre	crea
+criminal investigation	enquête criminelle	theme
+miami, florida	Miami	lieu
+disfigurement	défiguration	theme
+little boy	petit garçon	perso
+questioning	interrogation	ton
+secret service	services secrets	theme
+genocide	génocide	theme
+nazi occupation	occupation nazie	epoque
+rifle	fusil	theme
+escaped convict	évadé	perso
+killer robot	robot tueur	crea
+loss	perte	theme
+hippie	hippies	perso
+burlesque	burlesque	theme
+rio de janeiro	Rio de Janeiro	lieu
+hotel room	chambre d'hôtel	lieu
+young adult	jeune adulte	theme
+seinen	seinen	genre
+edited from tv series	montage d'une série	forme
+gorilla	gorille	perso
+sexual awakening	éveil sexuel	theme
+teenage love	amour adolescent	rel
+zatoichi	Zatoichi	theme
+diving	plongée	theme
+loyalty	loyauté	theme
+documentary	documentaire	genre
+individual	individu	theme
+infection	infection	theme
+freedom	liberté	theme
+zombie apocalypse	apocalypse zombie	theme
+composer	compositeur	perso
+teenage protagonist	héros adolescent	perso
+australian outback	outback australien	lieu
+underground	souterrain	lieu
+basement	cave	lieu
+flood	inondation	theme
+wrestling	catch	theme
+housekeeper	gouvernante	perso
+fish	poisson	perso
+radiation	radiations	theme
+panic	panique	theme
+based on song, poem or rhyme	adapté d'une chanson ou d'un poème	forme
+seaside town	ville balnéaire	lieu
+uncle	oncle	rel
+manhunt	chasse à l'homme	theme
+dramedy	comédie dramatique	genre
+based on anime	adapté d'un anime	forme
+cigarette	cigarette	theme
+paranormal	paranormal	crea
+sports documentary	documentaire sportif	genre
+insane asylum	asile d'aliénés	lieu
+religion and supernatural	religion et surnaturel	theme
+greece	Grèce	lieu
+chimpanzee	chimpanzé	perso
+riddle	énigme	theme
+forgiveness	pardon	theme
+bride	mariée	rel
+killing spree	folie meurtrière	theme
+attempted murder	tentative de meurtre	theme
+post war	après-guerre	epoque
+sorcerer	sorcier	crea
+time	le temps	theme
+scuba diving	plongée sous-marine	theme
+south africa	Afrique du Sud	lieu
+suspicion of murder	soupçonné de meurtre	theme
+frustrated	frustré	ton
+ufo	OVNI	crea
+sexual violence	violences sexuelles	theme
+social & cultural documentary	documentaire de société	genre
+sea monster	monstre marin	crea
+carry on	-	-
+brooklyn, new york city	Brooklyn	lieu
+honeymoon	lune de miel	rel
+nerd	geek	perso
+mouse	souris	perso
+piano	piano	theme
+rabbit	lapin	perso
+society	société	theme
+near future	futur proche	theme
+poland	Pologne	lieu
+held captive	séquestration	theme
+mad doctor	médecin fou	perso
+bachelor	célibataire endurci	perso
+christmas eve	réveillon de Noël	theme
+fantasy	fantasy	genre
+tattoo	tatouage	theme
+himalaya mountain range	Himalaya	lieu
+scandal	scandale	theme
+flying saucer	soucoupe volante	crea
+optimistic	optimiste	ton
+apathetic	apathique	ton
+alaska	Alaska	lieu
+american football	football américain	theme
+homeless person	sans-abri	perso
+20th century	XXe siècle	epoque
+playwright	dramaturge	theme
+ancient egypt	Égypte antique	epoque
+alternate dimension	autre dimension	crea
+immigration	immigration	theme
+country house	maison de campagne	lieu
+dwarf	nain	crea
+plantation	plantation	lieu
+love letter	lettre d'amour	theme
+2010s	années 2010	epoque
+conflict	conflit	theme
+therapist	thérapeute	perso
+delusion	délire	theme
+sexploitation	sexploitation	genre
+clone	clone	crea
+opposites attract	les contraires s'attirent	rel
+puberty	puberté	theme
+sicily, italy	Sicile	lieu
+jazz singer or musician	musicien de jazz	perso
+humiliation	humiliation	theme
+convict	bagnard	perso
+mexico city, mexico	Mexico	lieu
+railroad	chemin de fer	theme
+paranoid	paranoïaque	theme
+life and death	la vie et la mort	theme
+domestic abuse	maltraitance familiale	theme
+drag queen	drag queen	perso
+cinepanettone	cinepanettone	genre
+actor	acteur	perso
+disabled	handicapé	theme
+switzerland	Suisse	lieu
+elephant	éléphant	perso
+framed for murder	accusé d'un meurtre qu'il n'a pas commis	theme
+sorcery	magie noire	crea
+mutiny	mutinerie	theme
+urban gothic	gothique urbain	genre
+body swap	échange de corps	theme
+heavy metal	heavy metal	theme
+anger	rage	theme
+futuristic	futuriste	theme
+pastor	pasteur	perso
+shanghai, china	Shanghai	lieu
+hijacking	détournement	theme
+deaf	sourd	theme
+dual identity	double identité	theme
+creature feature	film de créature	genre
+cat and mouse	jeu du chat et de la souris	theme
+italian american	Italo-Américains	theme
+palace	palais	lieu
+power struggle	lutte de pouvoir	theme
+superstition	superstition	theme
+japanese new wave	Nouvelle Vague japonaise	genre
+haunting	hantise	crea
+ex-cop	ancien flic	perso
+tradition	tradition	theme
+sabotage	sabotage	theme
+office	bureau	lieu
+american	américain	theme
+psychic	médium	crea
+mountain climbing	alpinisme	theme
+death of wife	mort de l'épouse	theme
+satanic cult	culte satanique	crea
+symbolism	symbolisme	theme
+buddhism	bouddhisme	theme
+newlywed	jeunes mariés	rel
+new mexico	Nouveau-Mexique	lieu
+dead body	cadavre	theme
+hungary	Hongrie	lieu
+heiress	héritière	perso
+scam	arnaque	theme
+based on light novel	adapté d'un light novel	forme
+little girl	petite fille	perso
+bet	pari	theme
+alps mountains	Alpes	lieu
+olympic games	Jeux olympiques	theme
+hunter	chasseur	perso
+bourgeoisie	bourgeoisie	theme
+hip-hop	hip-hop	theme
+runaway	fugue	theme
+french revolution	Révolution française	epoque
+malicious	malveillant	ton
+masturbation	masturbation	theme
+pennsylvania, usa	Pennsylvanie	lieu
+victim	victime	theme
+based on short film	adapté d'un court métrage	forme
+catholic priest	prêtre catholique	perso
+british noir	polar britannique	genre
+barcelona, spain	Barcelone	lieu
+school teacher	instituteur	perso
+family history	histoire de famille	theme
+neighborhood	quartier	theme
+apache nation	Apaches	theme
+romantic rivalry	rivalité amoureuse	theme
+troll	troll	crea
+seattle, washington	Seattle	lieu
+racing	course	theme
+stuntman	cascadeur	perso
+arson	incendie criminel	theme
+quarantine	quarantaine	theme
+crucifix	crucifix	theme
+space mission	mission spatiale	theme
+celebration	célébration	theme
+tribe	tribu	theme
+desire	désir	theme
+nonlinear timeline	récit non linéaire	forme
+afghanistan	Afghanistan	lieu
+speculative	spéculatif	ton
+giant spider	araignée géante	crea
+tank	char d'assaut	lieu
+deaf-mute	sourd-muet	theme
+date	rendez-vous	rel
+ladykiller	tombeur	perso
+dream sequence	séquence onirique	forme
+menage a trois	ménage à trois	theme
+moral dilemma	dilemme moral	theme
+stranger	inconnu	perso
+family holiday	fêtes en famille	theme
+drug dealing	deal de drogue	theme
+prom	bal de promo	theme
+paranormal phenomena	phénomènes paranormaux	crea
+american dream	rêve américain	theme
+career	carrière	theme
+hustler	arnaqueur de bas étage	perso
+crime fighter	justicier masqué	perso
+political satire	satire politique	genre
+human sacrifice	sacrifice humain	theme
+space station	station spatiale	lieu
+oregon, usa	Oregon	lieu
+abortion	avortement	theme
+cannibalism	cannibalisme	theme
+illegal immigration	immigration clandestine	theme
+invasion	invasion	theme
+bandit	bandit	theme
+orgy	orgie	theme
+one-night stand	aventure d'un soir	theme
+planet	planète	lieu
+antisemitism	antisémitisme	theme
+serious	sérieux	ton
+antiquity	Antiquité	epoque
+crocodile	crocodile	perso
+xenophobia	xénophobie	theme
+sexism	sexisme	theme
+fighter	combattant	theme
+cinema history	histoire du cinéma	forme
+gun violence	violence armée	theme
+cinema on cinema	le cinéma sur le cinéma	forme
+inspector	inspecteur	perso
+hawaii	Hawaï	lieu
+allegory	allégorie	theme
+vienna, austria	Vienne	lieu
+sex	sexe	theme
+sisters	sœurs	rel
+social media	réseaux sociaux	theme
+east asian lead	premier rôle asiatique	perso
+hard	dur	ton
+cell phone	téléphone portable	theme
+mississippi river	Mississippi	lieu
+old man	vieil homme	perso
+toxic relationship	relation toxique	rel
+rage	fureur	theme
+cooking	cuisine	theme
+folklore	folklore	crea
+time machine	machine à remonter le temps	crea
+mental breakdown	effondrement psychique	theme
+beer	bière	theme
+louisiana	Louisiane	lieu
+insect	insectes	perso
+miracle	miracle	crea
+fishing	pêche	theme
+hypnotism	hypnotisme	theme
+stolen money	argent volé	theme
+protest	manifestation	theme
+kyoto, japan	Kyoto	lieu
+thriller	thriller	genre
+broadway	Broadway	lieu
+fortune teller	diseuse de bonne aventure	perso
+slum	bidonville	lieu
+police operation	opération de police	theme
+bombing	attentat à la bombe	theme
+disrespectful	irrévérencieux	ton
+u.s. air force	armée de l'air américaine	theme
+nanny	nourrice	perso
+christmas party	fête de Noël	theme
+muslim	musulman	theme
+authoritarian	autoritaire	perso
+secretary	secrétaire	perso
+show business	show-business	theme
+interracial romance	romance mixte	rel
+dictator	dictateur	perso
+witness to murder	témoin d'un meurtre	perso
+mathematics	mathématiques	theme
+rock music	rock	theme
+smoking	tabac	theme
+unassuming	modeste	ton
+normandy, france	Normandie	lieu
+apartment building	immeuble	lieu
+bakumatsu	Bakumatsu	epoque
+growing up	grandir	theme
+pop culture	culture pop	theme
+guitar	guitare	theme
+morocco	Maroc	lieu
+epidemic	épidémie	theme
+documentary filmmaking	tournage d'un documentaire	forme
+disco	disco	theme
+wild west	Far West	epoque
+high fantasy	high fantasy	genre
+woman between two men	une femme entre deux hommes	rel
+casual	décontracté	ton
+urban legend	légende urbaine	crea
+retirement	retraite	theme
+research	recherche	theme
+american civil war	guerre de Sécession	epoque
+slaughter	carnage	theme
+ronin	rōnin	perso
+bureaucracy	bureaucratie	theme
+street race	course de rue	theme
+isolated house	maison isolée	lieu
+austria	Autriche	lieu
+mixed martial arts (mma)	MMA	theme
+sadist	sadique	perso
+baseball	baseball	theme
+socialite	mondaine	perso
+hostile	hostile	ton
+psycho	psychopathe	perso
+giant insect	insecte géant	crea
+musketeer	mousquetaire	perso
+gentle	doux	ton
+euphoric	euphorique	ton
+motorcycle gang	gang de motards	theme
+biographical documentary	documentaire biographique	genre
+phone call	appel téléphonique	theme
+bondage	bondage	theme
+corrupt politician	politicien corrompu	perso
+alzheimer's disease	maladie d'Alzheimer	theme
+heart attack	crise cardiaque	theme
+police inspector	commissaire	perso
+embarrassed	gêné	ton
+cowardliness	lâcheté	theme
+medium	médium	theme
+murder trial	procès pour meurtre	theme
+billionaire	milliardaire	perso
+mafia boss	parrain de la mafia	theme
+fictional war	guerre imaginaire	theme
+innocence	innocence	theme
+drunk	ivre	theme
+colonisation	colonisation	epoque
+magician	magicien	perso
+hunting	chasse	theme
+child prodigy	enfant prodige	perso
+new french extremism	nouvelle extrémité française	genre
+sewer	égouts	lieu
+turtle	tortue	perso
+teenage sexuality	sexualité adolescente	theme
+hostage-taking	prise d'otages	theme
+partially lost film	film partiellement perdu	forme
+hope	espoir	theme
+toy comes to life	jouet qui prend vie	crea
+theater play	pièce de théâtre	theme
+business	affaires	theme
+riot	émeute	theme
+based on webcomic or webtoon	adapté d'un webtoon	forme
+one night	une seule nuit	theme
+royal family	famille royale	theme
+karate	karaté	theme
+servant	serviteur	perso
+fashion designer	créateur de mode	perso
+nightclub singer	chanteuse de cabaret	perso
+distant future	futur lointain	theme
+pedophilia	pédophilie	theme
+camp	camp	theme
+beauty	beauté	theme
+space battle	bataille spatiale	theme
+sinister	sinistre	ton
+transvestite	travesti	perso
+horror anthology	anthologie d'horreur	genre
+young boy	jeune garçon	perso
+justice	justice	theme
+commanding	autoritaire	ton
+security guard	vigile	theme
+mentor protégé relationship	mentor et protégé	rel
+mental health	santé mentale	theme
+transvestism	travestissement	theme
+library	bibliothèque	lieu
+middle east	Moyen-Orient	lieu
+iceland	Islande	lieu
+on the road	sur la route	theme
+strike	grève	theme
+dark secret	sombre secret	theme
+plastic surgery	chirurgie esthétique	theme
+sexual assault	agression sexuelle	theme
+disease	maladie	theme
+colonialism	colonialisme	epoque
+accidental death	mort accidentelle	theme
+classroom	salle de classe	lieu
+based on real person	inspiré d'une personne réelle	forme
+prehistoric creature	créature préhistorique	crea
+pop music	pop	theme
+governess	gouvernante	perso
+valentine's day	Saint-Valentin	theme
+lighthouse	phare	lieu
+opera	opéra	lieu
+identity crisis	crise d'identité	theme
+celebrity interview	entretien avec une célébrité	forme
+faux documentary	faux documentaire	forme
+the white house	Maison-Blanche	lieu
+tournament	tournoi	theme
+female lover	amante	perso
+global warming	réchauffement climatique	theme
+cousin	cousin	rel
+superhuman strength	force surhumaine	theme
+gang of thieves	bande de voleurs	theme
+irish-american	Irlando-Américains	theme
+mission of murder	contrat d'assassinat	theme
+bunker	bunker	lieu
+animation	animation	genre
+dubious	douteux	ton
+monster movie	film de monstres	genre
+big family	famille nombreuse	rel
+teamwork	travail d'équipe	theme
+suburbia	banlieue pavillonnaire	lieu
+mentally disabled	handicap mental	theme
+look-alike	sosie	theme
+axe murder	meurtre à la hache	theme
+political intrigue	intrigue politique	theme
+korean war (1950-53)	guerre de Corée	epoque
+moral conflict	conflit moral	theme
+busan, south korea	Busan	lieu
+octopus	pieuvre	perso
+education	éducation	theme
+biographical	biographique	forme
+girls' school	école de filles	lieu
+irreverent	irrévérencieux	ton
+dirty cop	ripoux	perso
+copenhagen, denmark	Copenhague	lieu
+past	le passé	theme
+threesome	plan à trois	theme
+poker	poker	theme
+penguin	pingouin	perso
+aristocrat	aristocrate	perso
+attack	attaque	theme
+behind enemy lines	derrière les lignes ennemies	theme
+monastery	monastère	lieu
+elderly	personnes âgées	perso
+cine quinqui	cine quinqui	genre
+videotape	cassette vidéo	theme
+evil doll	poupée maléfique	crea
+shower	douche	theme
+assault	agression	theme
+ancient greece	Grèce antique	epoque
+space adventure	aventure spatiale	genre
+racial segregation	ségrégation raciale	epoque
+snuff	snuff movie	theme
+aviation	aviation	theme
+special forces	forces spéciales	theme
+terrorist attack	attentat terroriste	theme
+rags to riches	ascension sociale	theme
+repayment	remboursement	theme
+evacuation	évacuation	theme
+despair	désespoir	theme
+sarcastic	sarcastique	ton
+philippines	Philippines	lieu
+district attorney	procureur	theme
+holiday horror	horreur des fêtes	genre
+chauffeur	chauffeur	theme
+birthday party	fête d'anniversaire	theme
+playboy	playboy	perso
+political assassination	assassinat politique	theme
+burglar	cambrioleur	perso
+premonition	prémonition	theme
+theme park	parc à thème	lieu
+tropical island	île tropicale	lieu
+jew persecution	persécution des Juifs	theme
+necrophilia	nécrophilie	theme
+adaptation	adaptation	forme
+mental institution	hôpital psychiatrique	lieu
+9/11	11 Septembre	epoque
+séance	séance de spiritisme	crea
+shapeshifting	métamorphe	crea
+vatican (holy see)	Vatican	lieu
+chile	Chili	lieu
+explosive	explosif	theme
+sheep	moutons	perso
+biker	motard	perso
+pretentious	prétentieux	ton
+iran	Iran	lieu
+crucifixion	crucifixion	theme
+teen drama	drame adolescent	genre
+cultural difference	différences culturelles	theme
+attempted rape	tentative de viol	theme
+mi6	MI6	theme
+bartender	barman	perso
+work	travail	theme
+adulterous wife	épouse infidèle	perso
+archeology	archéologie	theme
+epic battle	bataille épique	theme
+audition	audition	theme
+understated	tout en retenue	ton
+adolf hitler	Adolf Hitler	perso
+puppetry	marionnettes	forme
+self-destruction	autodestruction	theme
+ex-wife	ex-épouse	rel
+supervillain	super-vilain	crea
+hopeless	sans espoir	ton
+old house	vieille maison	lieu
+gambling debt	dette de jeu	theme
+bus	bus	lieu
+schoolgirl	écolière	perso
+marseille, france	Marseille	lieu
+convent (nunnery)	couvent	lieu
+heaven	paradis	crea
+gossip	commérages	theme
+brawl	rixe	theme
+schoolteacher	maîtresse d'école	perso
+taunting	moqueries	theme
+language barrier	barrière de la langue	theme
+pandemic	pandémie	theme
+british monarchy	monarchie britannique	theme
+hunchback	bossu	theme
+pickpocket	pickpocket	theme
+massachusetts	Massachusetts	lieu
+palestinian-israeli conflict	conflit israélo-palestinien	theme
+new identity	nouvelle identité	theme
+toronto, canada	Toronto	lieu
+mythical creature	créature mythique	crea
+siege	siège	theme
+children's adventure	aventure pour enfants	theme
+regret	regrets	theme
+old friends	vieux amis	rel
+exile	exil	theme
+commando	commando	theme
+abuse	maltraitance	theme
+kansas, usa	Kansas	lieu
+magazine	magazine	theme
+junkie	junkie	perso
+temple	temple	lieu
+foreboding	inquiétant	ton
+finland	Finlande	lieu
+evolution	évolution	theme
+giant	géant	crea
+robin hood	Robin des Bois	perso
+empowerment	émancipation	theme
+dictatorship	dictature	theme
+social documentary	documentaire social	genre
+president	président	perso
+jesus christ	Jésus-Christ	perso
+gambler	joueur	perso
+intrigue	intrigue	theme
+bite	morsure	theme
+divorcee	divorcé	theme
+giallo	giallo	genre
+supermarket	supermarché	lieu
+hostility	hostilité	theme
+delinquent	délinquant	theme
+drug use	consommation de drogue	theme
+prison cell	cellule de prison	lieu
+osaka, japan	Osaka	lieu
+legal thriller	thriller judiciaire	genre
+character study	portrait de personnage	theme
+star crossed lovers	amants maudits	rel
+homelessness	sans-abrisme	theme
+literary adaptation	adaptation littéraire	forme
+prejudice	préjugés	theme
+prosecution	accusation	theme
+proto-slasher	proto-slasher	genre
+trap	piège	theme
+south america	Amérique du Sud	lieu
+tunnel	tunnel	lieu
+photograph	photo	theme
+navy	marine	theme
+assassination attempt	tentative d'assassinat	theme
+mistake in person	erreur sur la personne	theme
+nazism	nazisme	epoque
+depressed	déprimé	ton
+insomnia	insomnie	theme
+drug cartel	cartel de la drogue	theme
+comet	comète	theme
+prohibition era	Prohibition	epoque
+belgium	Belgique	lieu
+alter ego	alter ego	theme
+grandmother	grand-mère	rel
+pact with the devil	pacte avec le diable	theme
+chinese	chinois	theme
+love story	histoire d'amour	theme
+colorado	Colorado	lieu
+cavalry	cavalerie	theme
+flight	vol en avion	theme
+neighbor neighbor relationship	voisinage	rel
+brothers	frères	rel
+hunger	faim	theme
+guillotine	guillotine	theme
+slaughterhouse	abattoir	lieu
+napoleonic wars	guerres napoléoniennes	epoque
+secret	secret	theme
+lesbian sex	sexualité lesbienne	theme
+partner	partenaire	rel
+controversy	controverse	theme
+stunt	cascades	theme
+fog	brouillard	theme
+bat	chauve-souris	perso
+pixar	Pixar	theme
+writing	écriture	theme
+metamorphosis	métamorphose	theme
+abusive husband	mari violent	perso
+bicycle	vélo	theme
+climate change	changement climatique	theme
+missionary	missionnaire	theme
+child in peril	enfant en danger	theme
+unfaithfulness	infidélité	rel
+blaxploitation cinema	blaxploitation	genre
+hacking	piratage informatique	theme
+brainwashing	lavage de cerveau	theme
+gold digger	croqueuse de diamants	perso
+injustice	injustice	theme
+brotherhood	fraternité	theme
+arctic polar circle region	Arctique	lieu
+genetic engineering	génie génétique	crea
+power outage	panne de courant	theme
+tree	arbre	theme
+blindness and impaired vision	malvoyance	theme
+girls' boarding school	pensionnat de filles	lieu
+best friends	meilleurs amis	rel
+human trafficking	traite d'êtres humains	theme
+hairdresser	coiffeur	perso
+cuba	Cuba	lieu
+soulmates	âmes sœurs	rel
+deserted island	île déserte	lieu
+barn	grange	lieu
+beach house	maison de plage	lieu
+plane crash	accident d'avion	theme
+anarchist	anarchiste	perso
+ex soldier	ancien soldat	perso
+village life	vie de village	theme
+success	réussite	theme
+screenwriter	scénariste	perso
+prague, czech republic	Prague	lieu
+treason	haute trahison	theme
+advertising	publicité	theme
+van	camionnette	lieu
+world domination	domination du monde	theme
+heroine	héroïne	perso
+drama	drame	genre
+school shooting	fusillade scolaire	theme
+united kingdom	Royaume-Uni	lieu
+vision	vision	theme
+climbing	escalade	theme
+farce	farce	genre
+tv special	émission spéciale	forme
+right and justice	droit et justice	theme
+workaholic	bourreau de travail	theme
+lovecraftian	lovecraftien	genre
+wealthy family	famille riche	theme
+magical creature	créature magique	crea
+psychiatric hospital	hôpital psychiatrique	lieu
+marshal	marshal	perso
+outer space	espace intersidéral	lieu
+misogyny	misogynie	theme
+arrest	arrestation	theme
+pope	pape	perso
+cabaret	cabaret	theme
+chicken	poulet	perso
+flying car	voiture volante	theme
+pet	animal de compagnie	perso
+oppression	oppression	theme
+discrimination	discrimination	theme
+identity swap	échange d'identité	theme
+undercover operation	opération d'infiltration	theme
+country life	vie à la campagne	theme
+graveyard	cimetière	lieu
+medicine	médecine	theme
+imprisonment	emprisonnement	theme
+butler	majordome	perso
+transgender	transgenre	perso
+pollution	pollution	theme
+impersonation	usurpation d'identité	theme
+sadistic	sadique	theme
+stepmother	belle-mère	rel
+swordsman	escrimeur	perso
+race	course	theme
+police station	commissariat	lieu
+vengeful ghost	fantôme vengeur	crea
+family's daily life	vie de famille	theme
+unfaithful wife	femme infidèle	perso
+gloomy	lugubre	ton
+child abduction	enlèvement d'enfant	theme
+splatter horror	horreur gore	genre
+civil rights	droits civiques	epoque
+science fiction	science-fiction	genre
+radio station	station de radio	theme
+hit-and-run	délit de fuite	theme
+dignified	digne	ton
+covid-19	Covid-19	epoque
+pov (point of view)	caméra subjective	forme
+job interview	entretien d'embauche	theme
+sci-fi horror	horreur de science-fiction	genre
+prison break	évasion de prison	theme
+incredulous	incrédule	ton
+bookshop	librairie	theme
+extortion	extorsion	theme
+british secret service	services secrets britanniques	theme
+eccentric	excentrique	theme
+1860s	années 1860	epoque
+ira (irish republican army)	IRA	theme
+satan	Satan	crea
+swimming	natation	theme
+reality vs fantasy	réalité et fiction	theme
+dysfunctional marriage	mariage malheureux	rel
+first time	première fois	theme
+cheerleader	pom-pom girl	perso
+geisha	geisha	perso
+radioactivity	radioactivité	theme
+stagecoach	diligence	lieu
+superhuman	surhumain	crea
+clerk	employé de bureau	perso
+action	action	genre
+social outcast	paria	perso
+rap music	rap	theme
+napoleon bonaparte	Napoléon	perso
+nuclear missile	missile nucléaire	theme
+jewel thief	voleur de bijoux	perso
+rise and fall	grandeur et décadence	theme
+sword duel	duel à l'épée	theme
+peplum	péplum	genre
+heartbreak	cœur brisé	rel
+taiwan	Taïwan	lieu
+norse mythology	mythologie nordique	crea
+portal	portail	crea
+ex-lover	ex-amant	rel
+action comedy	comédie d'action	genre
+evil child	enfant maléfique	perso
+ohio	Ohio	lieu
+stage show	spectacle sur scène	theme
+spanish civil war (1936-39)	guerre d'Espagne	epoque
+semi-biographical	semi-biographique	forme
+rage and hate	haine	theme
+longing	manque	rel
+hiking	randonnée	theme
+unicorn	licorne	crea
+high society	grand monde	theme
+french riviera	Côte d'Azur	lieu
+fetish	fétichisme	theme
+shopping mall	centre commercial	lieu
+racist	raciste	perso
+psychic power	pouvoirs psychiques	crea
+boredom	ennui	theme
+war on terror	guerre contre le terrorisme	epoque
+insurance fraud	fraude à l'assurance	theme
+election	élection	theme
+political activism	militantisme	theme
+plan	plan	theme
+female assassin	tueuse	perso
+horse race	course hippique	theme
+veteran	vétéran	perso
+peru	Pérou	lieu
+montreal, canada	Montréal	lieu
+mind game	jeu psychologique	theme
+asteroid	astéroïde	theme
+biological weapon	arme biologique	theme
+mental hospital	hôpital psychiatrique	lieu
+gender roles	rôles de genre	theme
+tarzan	Tarzan	theme
+cattle	bétail	perso
+u.s. marshal	marshal américain	perso
+parrot	perroquet	perso
+darkness	obscurité	theme
+difficult childhood	enfance difficile	theme
+ambulance	ambulance	theme
+origin story	récit des origines	theme
+criminal mastermind	génie du crime	theme
+in the closet	dans le placard	theme
+crime scene	scène de crime	theme
+antarctica	Antarctique	lieu
+usa–mexico border	frontière mexicaine	lieu
+tuberculosis	tuberculose	theme
+wales	pays de Galles	lieu
+key	clé	theme
+transporter	transporteur	theme
+cornwall, england	Cornouailles	lieu
+true love	véritable amour	rel
+neo-western	néo-western	genre
+relaxed	détendu	ton
+missile	missile	theme
+seaside	bord de mer	lieu
+music teacher	professeur de musique	perso
+literature	littérature	theme
+guerrilla warfare	guérilla	theme
+race car driver	pilote de course	perso
+labyrinth	labyrinthe	theme
+high school teacher	professeur de lycée	perso
+private school	école privée	lieu
+motherhood	maternité	rel
+gigolo	gigolo	perso
+salesman	représentant	perso
+bavaria, germany	Bavière	lieu
+alone	seul	theme
+french resistance	Résistance française	epoque
+pedophile	pédophile	theme
+prayer	prière	theme
+striptease	strip-tease	theme
+tragic hero	héros tragique	perso
+skyscraper	gratte-ciel	lieu
+double agent	agent double	perso
+puppy	chiot	perso
+genetic mutation	mutation génétique	crea
+election campaign	campagne électorale	theme
+highway	autoroute	lieu
+butcher	boucher	perso
+self-defense	légitime défense	theme
+military officer	officier	perso
+mathematician	mathématicien	perso
+arrogant	arrogant	ton
+munich, germany	Munich	lieu
+gang rape	viol collectif	theme
+apologetic	contrit	ton
+classical music	musique classique	theme
+meteor	météorite	crea
+transylvania	Transylvanie	lieu
+tearjerker	tire-larmes	genre
+hitchhiking	auto-stop	theme
+unemployed	chômeur	theme
+slacker	glandeur	perso
+cavemen	hommes des cavernes	perso
+desertion	désertion	theme
+deportation	déportation	theme
+punishment	châtiment	theme
+invention	invention	theme
+vampire hunter (slayer)	chasseur de vampires	theme
+united nations	Nations unies	theme
+cargo ship	cargo	lieu
+mentor	mentor	rel
+jewelry heist	cambriolage de bijouterie	theme
+king arthur	roi Arthur	perso
+metrocolor	-	-
+racial tension	tensions raciales	theme
+matter of life and death	question de vie ou de mort	theme
+black market	marché noir	theme
+alien abduction	enlèvement extraterrestre	crea
+investigator	enquêteur	perso
+maine	Maine	lieu
+brother against brother	frère contre frère	rel
+disgusted	dégoûté	ton
+boys' school	école de garçons	lieu
+14th century	XIVe siècle	epoque
+utopia	utopie	genre
+pyramid	pyramide	theme
+tsunami	tsunami	theme
+colonel	colonel	perso
+teen angst	mal-être adolescent	theme
+engineer	ingénieur	perso
+house party	fête à la maison	theme
+wretch	misérable	theme
+social prejudice	préjugés sociaux	theme
+romania	Roumanie	lieu
+lyrical	lyrique	ton
+peace	paix	theme
+chosen one	l'élu	crea
+military service	service militaire	theme
+straightforward	direct	ton
+mumbai (bombay), india	Bombay	lieu
+paranormal investigation	enquête paranormale	theme
+liberation	libération	theme
+family reunion	réunion de famille	rel
+imaginary friend	ami imaginaire	crea
+hanging	pendaison	theme
+alienation	aliénation	theme
+living dead	morts-vivants	crea
+ironic	ironique	ton
+cruise	croisière	lieu
+director	réalisateur	perso
+mob boss	chef de la pègre	theme
+crime family	famille criminelle	theme
+wolfman	loup-garou	crea
+minister	ministre	perso
+twin sister	sœur jumelle	perso
+blind man	homme aveugle	perso
+psychoanalysis	psychanalyse	theme
+escaped prisoner	prisonnier évadé	perso
+feral child	enfant sauvage	perso
+family feud	querelle de famille	rel
+mourning	deuil	theme
+apartment	appartement	lieu
+bratva (russian mafia)	mafia russe	theme
+train robbery	attaque de train	theme
+dinner party	dîner entre amis	theme
+mysterious death	mort mystérieuse	theme
+satanic ritual	rituel satanique	crea
+war hero	héros de guerre	perso
+pain	douleur	theme
+fox	renard	perso
+caper	casse	genre
+alcohol abuse	abus d'alcool	theme
+child protagonist	héros enfant	perso
+dam	barrage	theme
+overdose	overdose	theme
+human vs nature	l'homme contre la nature	theme
+ambassador	ambassadeur	perso
+sydney, australia	Sydney	lieu
+wildlife	faune sauvage	theme
+confusion	confusion	theme
+chance meeting	rencontre fortuite	theme
+sexual harassment	harcèlement sexuel	theme
+child hero	enfant héros	perso
+sibling rivalry	rivalité entre frères et sœurs	rel
+jealous husband	mari jaloux	perso
+gojira	Godzilla	crea
+settler	colons	perso
+youth gang	bande de jeunes	theme
+cafe	café	lieu
+naval warfare	guerre navale	theme
+second chance	seconde chance	theme
+starship	vaisseau interstellaire	lieu
+cars	voitures	theme
+stepfather	beau-père	rel
+fiancé	fiancé	rel
+genius	génie	perso
+legal drama	drame judiciaire	genre
+whale	baleine	perso
+sailing	voile	theme
+islam	islam	theme
+destruction	destruction	theme
+thanksgiving	Thanksgiving	theme
+wine	vin	theme
+janitor	concierge	perso
+extreme violence	violence extrême	theme
+parenting	parentalité	rel
+masked vigilante	justicier masqué	theme
+airplane hijacking	détournement d'avion	theme
+nordic noir	polar nordique	genre
+mexican revolution	révolution mexicaine	epoque
+death of husband	mort du mari	theme
+hiroshima, japan	Hiroshima	lieu
+blackout	trou noir	theme
+ant	fourmi	perso
+stone age	âge de pierre	epoque
+life and career	vie et carrière	forme
+urban life	vie urbaine	theme
+clinical	clinique	ton
+racial prejudice	préjugés raciaux	theme
+tomboy	garçon manqué	perso
+robber	voleur	perso
+lsd	LSD	theme
+patient	patient	theme
+terrorist group	groupe terroriste	theme
+dementia	démence sénile	theme
+donkey	âne	perso
+lapd	police de Los Angeles	theme
+crash	collision	theme
+german expressionism	expressionnisme allemand	genre
+presidential election	élection présidentielle	theme
+eiffel tower, paris	tour Eiffel	lieu
+social media influencer	influenceur	perso
+mine	mine	theme
+russian revolution (1917)	révolution russe	epoque
+burglary	cambriolage	theme
+low budget	petit budget	forme
+claustrophobia	claustrophobie	theme
+beating	passage à tabac	theme
+forceful	percutant	ton
+secret intelligence service	renseignement	theme
+12th century	XIIe siècle	epoque
+isekai	isekai	genre
+sailboat	voilier	lieu
+senator	sénateur	perso
+connecticut	Connecticut	lieu
+alternate history	uchronie	theme
+master thief	gentleman cambrioleur	perso
+comic book	bande dessinée	theme
+investigative journalism	journalisme d'investigation	theme
+historical event	événement historique	theme
+machine gun	mitrailleuse	theme
+pirate gang	équipage de pirates	theme
+hot air balloon	montgolfière	lieu
+sandstorm	tempête de sable	theme
+quebec	Québec	lieu
+garden	jardin	theme
+police chief	chef de la police	theme
+theatre group	troupe de théâtre	theme
+pop singer	chanteur pop	perso
+bromance	bromance	rel
+nuclear holocaust	holocauste nucléaire	epoque
+nuclear war	guerre nucléaire	epoque
+park	parc	theme
+gang leader	chef de gang	perso
+old footage	vieilles images	forme
+space war	guerre spatiale	theme
+moon landing	alunissage	epoque
+polyamory	polyamour	rel
+psycho killer	tueur psychopathe	genre
+destiny	destinée	theme
+prank	farce	theme
+ice skating	patinage	theme
+disfigured face	visage défiguré	theme
+vigilantism	autodéfense	theme
+cruise ship	paquebot de croisière	lieu
+socialism	socialisme	theme
+border	frontière	theme
+invisibility	invisibilité	crea
+conspiracy theory	théorie du complot	theme
+christian faith	foi chrétienne	theme
+horror spoof	parodie d'horreur	genre
+dc extended universe (dceu)	univers DC	theme
+hologram	hologramme	crea
+modeling	mannequinat	theme
+hidden camera	caméra cachée	theme
+british spy	espion britannique	theme
+drag	drag	theme
+booby trap	piège mortel	theme
+iraq war	guerre d'Irak	epoque
+time warp	distorsion temporelle	crea
+jack the ripper	Jack l'Éventreur	perso
+violin	violon	theme
+monsters	monstres	theme
+social worker	assistant social	perso
+hamburg, germany	Hambourg	lieu
+attic	grenier	lieu
+grindhouse	grindhouse	genre
+beverly hills	Beverly Hills	lieu
+bank heist	braquage de banque	theme
+concert footage	images de concert	forme
+loner	solitaire	perso
+missing daughter	fille disparue	theme
+attempt to escape	tentative d'évasion	theme
+orchestra	orchestre	theme
+bullet wound	blessure par balle	theme
+safecracker	perceur de coffres	perso
+crude humor	humour grossier	ton
+gold rush	ruée vers l'or	theme
+us military	armée américaine	theme
+school bus	bus scolaire	lieu
+surgery	chirurgie	theme
+invisible person	homme invisible	crea
+illegal drugs	drogues illégales	theme
+foot chase	poursuite à pied	theme
+father murder	meurtre du père	theme
+blizzard	blizzard	theme
+magic land	pays magique	theme
+caribbean sea	mer des Caraïbes	lieu
+package film	film à sketches	forme
+siberia	Sibérie	lieu
+alcoholic father	père alcoolique	perso
+lawsuit	procès civil	theme
+socially deprived family	famille défavorisée	theme
+golf	golf	theme
+vandalism	vandalisme	theme
+interspecies romance	amour entre espèces	rel
+haunted by the past	hanté par le passé	theme
+brazil	Brésil	lieu
+ballet dancer	danseuse étoile	perso
+buenos aires, argentina	Buenos Aires	lieu
+revenge killing	meurtre par vengeance	theme
+private investigator	enquêteur privé	perso
+transsexuality	transidentité	theme

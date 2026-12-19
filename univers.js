@@ -15,7 +15,7 @@ function uniAmb(u) { const id = u.id; if (/nuits-la|hotels|pluie|noir|polar/.tes
 function uniProgress(u) { const s = u.films.filter(f => isSeen(f.id)).length; return { s, n: u.films.length, p: Math.round(s / u.films.length * 100) }; }
 function uniTile(u) {
   const k = u.films.find(f => backUrl(f.id)) || u.films[0]; const pr = uniProgress(u);
-  return `<a class="tile" href="#univers-${esc(u.id)}" data-bd="${esc(k.id)}"><div class="bd">${backHTML(k)}</div><div><b>${esc(u.t)}</b><small>${plural(pr.n, 'œuvre')}${pr.s ? ` · ${pr.s} vue${pr.s > 1 ? 's' : ''}` : ''}${S.state.uniSaved?.[u.id] ? ' · enregistré' : ''}</small></div></a>`;
+  return `<a class="tile" href="#univers-${esc(u.id)}" data-bd="${esc(k.id)}"><div class="bd">${backHTML(k, '(max-width:600px) 92vw, 420px')}</div><div><b>${esc(u.t)}</b><small>${plural(pr.n, 'œuvre')}${pr.s ? ` · ${pr.s} vue${pr.s > 1 ? 's' : ''}` : ''}${S.state.uniSaved?.[u.id] ? ' · enregistré' : ''}</small></div></a>`;
 }
 function viewUnivers() {
   if (!window.UNIVERS.length) buildUnivers();
@@ -26,10 +26,12 @@ function viewUnivers() {
    <div class="acts"><a class="btn" href="#univers-${esc(feat.id)}">Entrer dans « ${esc(feat.t)} »</a></div></div></div></section>
    <div class="wrap">
     ${saved.length ? `<section class="sec rv">${secH('Vos univers enregistrés', 'À reprendre')}<div class="tiles">${saved.map(uniTile).join('')}</div></section>` : ''}
+    <section class="sec rv" id="ciSec"></section>
     ${window.CC_SITE ? programmerBox() : ''}
     ${Object.entries(FAMS).map(([k, [t, d]]) => { const L = window.UNIVERS.filter(u => u.fam === k); return L.length ? `<section class="sec rv" id="fam-${k}">${secH(plural(L.length, 'univers'), t, d)}<div class="tiles">${L.map(uniTile).join('')}</div></section>` : ''; }).join('')}
    </div>`, feat.films[0]);
   feat.films.slice(0, 5).forEach(upgradeBack); if (window.CC_SITE) wireProgrammer();
+  cineastesSection($('#ciSec'));
   uSlides();
 }
 function uSlides() {

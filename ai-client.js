@@ -98,7 +98,7 @@ function aiPick(p, i) {
   const f = filmFromBrief(p.film); const [lab, sub] = ROLE[p.role] || ROLE.evident; const acc = accroche(f); const rt = f.rt || durOf(f);
   const prov = p.prov && [...(p.prov.sub || []), ...(p.prov.free || [])].slice(0, 4);
   return `<article class="pick mat-tint" style="--d:${i * .08}s">
-   <a class="pick-ph" href="#film-${esc(f.id)}" aria-label="${esc(title(f))}">${backHTML(f)}<span class="pick-po po">${posterHTML(f)}</span></a>
+   <a class="pick-ph" href="#film-${esc(f.id)}" aria-label="${esc(title(f))}">${backHTML(f, '(max-width:600px) 92vw, 420px')}<span class="pick-po po">${posterHTML(f)}</span></a>
    <div class="pick-in"><div class="t-meta acc">${esc(lab)}</div><div class="sm dim">${esc(sub)}</div>
     <h3><a href="#film-${esc(f.id)}">${tt(f)}</a></h3>
     <div class="t-meta seps"><span>${f.y}</span>${f.d[0] ? `<button class="lnk" data-pn="${esc(f.d[0])}">${esc(f.d[0])}</button>` : ''}${rt ? `<span>${rtLabel(rt)}</span>` : ''}</div>

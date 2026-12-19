@@ -12,7 +12,8 @@ const LV = [
 const MIXW = [[1, .35], [2, .40], [3, .20], [4, .05]];
 const PTS = l => l >= 4 ? 1000 : l === 3 ? 750 : 500;
 const hasImg = () => !!(window.CC_SITE && S.tmdbOK);
-const gbase = () => S.films.filter(f => f.m && f.src === 'base');
+let GB = null; // films des jeux : la base éditoriale, en priorité ceux dont la vraie affiche est connue
+const gbase = () => { const n = S.films.length; if (GB && GB.n === n && GB.p === !!S.films[0]?.p) return GB.L; const B = S.films.filter(f => f.m && f.src === 'base'); const P = window.CC_SITE ? B.filter(f => f.p) : []; GB = { n, p: !!S.films[0]?.p, L: P.length >= 120 ? P : B }; return GB.L; };
 function lvlPool(l, pred = () => true) {
   const B = gbase().filter(pred); const P = { 1: f => f.m.pop === 1, 2: f => f.m.pop <= 2, 3: f => f.m.pop >= 2 && f.m.pop <= 3, 4: f => f.m.pop >= 3 }[l] || (() => true);
   const L = B.filter(P); return L.length >= 6 ? L : B;
@@ -369,40 +370,57 @@ function podium() {
   $('#gTie') && ($('#gTie').onclick = () => { const f = pick(gbase().filter(f => f.m.pop <= 2)); $('#gTieOut').innerHTML = `<p style="margin:14px 0">En quelle année est sorti <b>${esc(title(f))}</b> ? Chacun annonce une année ; le plus proche l'emporte.</p><button class="btn ghost" id="gTieR">Révéler</button>`; $('#gTieR').onclick = () => { $('#gTieR').outerHTML = `<p class="t-score acc">${f.y}</p>`; }; });
 }
 
-/* ---------- page JOUER ---------- */
-function gameCard(g, compact) {
+/* ---------- page JOUER : 1. comment on joue → 2. à quoi → 3. c'est parti ---------- */
+const JX = { mode: ls.get('jmode', 'screen') };
+function gameCard(g) {
   const f = gameFilm(g);
-  return `<button class="gcard ${g.th === 'r-paper' ? 'paper' : ''}" data-play="${g.id}" style="${compact ? 'min-height:200px' : ''}">${g.th === 'r-paper' ? '' : `<div class="bd">${backHTML(f)}</div>`}<h3>${esc(g.t)}</h3><p>${esc(g.d)}</p><div class="meta"><span>${esc(g.dur)}</span><span>${esc(g.pl)} joueurs</span><span>${esc(g.sk)}</span>${g.party ? '<span>Soirée</span>' : ''}</div></button>`;
+  return `<button class="jx-g" data-play="${g.id}"><span class="jx-im po">${f ? posterHTML(f) : ''}</span><span class="jx-tx"><b>${esc(g.t)}</b><span>${esc(g.d)}</span><small>${esc(g.dur)} · ${esc(g.pl)} joueurs${g.party ? ' · jeu de scène' : ''}</small></span></button>`;
 }
-function gameFilm(g) { const L = { plan: 'lawrence-of-arabia-1962', detail: 'in-the-mood-for-love-2000', palette: 'the-grand-budapest-hotel-2014', casting: 'pulp-fiction-1994', mime: 'singin-in-the-rain-1952', pitch: 'jaws-1975', derniere: 'cinema-paradiso-1988', intrus: 'vertigo-1958', quiajoue: 'heat-1995', quisuisje: 'citizen-kane-1941', commun: 'spirited-away-2001', indices: 'the-third-man-1949', infointox: 'the-truman-show-1998', avantapres: 'back-to-the-future-1985', bluff: 'the-prestige-2006', qdlp: 'the-breakfast-club-1985', proces: '12-angry-men-1957', choix: 'the-matrix-1999', culture: 'citizen-kane-1941' }; return S.byId.get(L[g.id]) || pick(S.films.filter(f => f.cn), rng(hash(g.id))); }
+function gameFilm(g) { const L = { plan: 'lawrence-of-arabia-1962', detail: 'in-the-mood-for-love-2000', palette: 'the-grand-budapest-hotel-2014', casting: 'pulp-fiction-1994', mime: 'singin-in-the-rain-1952', pitch: 'jaws-1975', derniere: 'cinema-paradiso-1988', intrus: 'vertigo-1958', quiajoue: 'heat-1995', quisuisje: 'citizen-kane-1941', commun: 'spirited-away-2001', indices: 'the-third-man-1949', infointox: 'the-truman-show-1998', avantapres: 'back-to-the-future-1985', bluff: 'the-prestige-2006', qdlp: 'the-breakfast-club-1985', proces: '12-angry-men-1957', choix: 'the-matrix-1999', culture: 'citizen-kane-1941', malresume: 'titanic-1997', accroche: 'alien-1979', sanstitre: 'rashomon-1950' }; return S.byId.get(L[g.id]) || S.films.find(f => f.cn && (f.p || posterUrl(f.id))) || S.films[0]; }
 function viewJouer() {
-  const saved = ls.get('game', null); const hero = gameFilm({ id: 'derniere' });
-  const avail = GAMES.filter(g => g.ok()); const off = GAMES.filter(g => !g.ok());
-  const defiDone = S.state.defi?.[today()];
-  setView(`<section class="hero" style="min-height:min(86vh,820px)">${heroBd(hero)}<div class="hin one"><div class="stg">
-    <div class="t-meta">Jouer</div><h1 class="t-film" style="--fit:10vw;margin-top:12px">À vous de jouer.</h1>
-    <p class="t-acc" style="margin-top:14px;max-width:34ch">Reconnaissez les films, défiez vos amis et découvrez qui regarde vraiment le cinéma.</p>
-    <div class="acts"><button class="btn accent" data-prog="rapide" style="min-height:52px">Partie rapide</button><button class="btn ghost" id="jSoiree">Soirée entre amis</button><button class="btn ghost" id="jSolo">Jouer en solo</button><button class="btn ghost" id="jDefi">${defiDone != null ? 'Défi du jour : ' + defiDone + ' pts' : 'Défi du jour'}</button>${saved ? '<button class="btn ghost" id="jCont">Continuer la partie</button>' : ''}</div>
-   </div></div></section>
-   <div class="wrap">
-    <section class="sec rv">${secH('Des soirées toutes prêtes', 'Programmes')}<div class="tiles">${PROGS.map(p => { const f = gameFilm({ id: p.id === 'party' ? 'mime' : p.id === 'cine-club' ? 'quisuisje' : p.id === 'pop-corn' ? 'avantapres' : p.id === 'apero' ? 'choix' : p.id === 'rapide' ? 'plan' : 'derniere' }); return `<button class="tile" data-prog="${p.id}"><div class="bd">${backHTML(f)}</div><div><b>${esc(p.t)}</b><small>${esc(p.d)}</small></div></button>`; }).join('')}</div></section>
-    <section class="sec rv">${secH(plural(avail.length, 'jeu disponible', 'jeux disponibles'), 'Les jeux', 'Touchez un jeu pour lancer une manche de cinq questions, seul ou à plusieurs.')}<div class="gcards">${avail.map(g => gameCard(g)).join('')}</div>
-     ${off.length ? `<p class="t-ann" style="margin-top:16px">Sur ce support, ${off.map(g => '« ' + g.t + ' »').join(', ')} ${off.length > 1 ? 'nécessitent' : 'nécessite'} les images et synopsis de TMDB (site Contrechamp avec la clé TMDB).</p>` : ''}</section>
-    <section class="sec rv split">
-     <div class="panel">${secH('', 'Rejoindre une partie')}${S.room ? `<p class="mut">Chacun sur son téléphone : l'écran principal affiche un QR code, chacun le scanne et répond en privé. L'écran principal arbitre et compte les points.</p><a class="btn" href="#quiz">Héberger ou rejoindre</a>` : `<p class="mut">Le jeu « chacun sur son téléphone » demande un serveur temps réel, absent de cette version. En attendant, tout le monde joue sur un seul écran : le meneur valide les réponses.</p>`}</div>
-     ${window.CC_SITE ? `<div class="panel mat-tint">${secH('', 'Le Maître du jeu')}<p class="mut">Décrivez les joueurs, leurs niveaux, les thèmes et le temps disponible : la partie est composée pour vous.</p><form id="gmF" class="cv-input"><input id="gmI" type="text" maxlength="400" placeholder="Six amis, deux cinéphiles, 30 minutes, plutôt années 90"><button class="btn accent">Composer</button></form><p class="t-ann" id="gmOut"></p></div>` : ''}
-     <div class="panel">${secH('', 'Créer une partie sur mesure')}<p class="mut">Choisissez les jeux, le niveau, le nombre de questions, le chronomètre, les équipes ou le mode coopératif.</p><button class="btn" id="jCustom">Personnaliser</button></div>
-    </section>
-    <section class="sec rv">${secH('Le niveau', 'Pour qui ?')}<div class="lvls">${LV.map(l => `<div class="lvl" style="cursor:default"><b>${esc(l.t)}</b><span class="mut sm">${esc(l.d)}</span></div>`).join('')}</div><p class="t-ann" style="margin-top:12px">La difficulté s'adapte en solo : trois bonnes réponses d'affilée font monter d'un cran, deux erreurs le font redescendre.</p></section>
-   </div>`, hero);
-  $$('[data-prog]').forEach(b => b.onclick = () => setup({ prog: b.dataset.prog }));
-  $$('[data-play]').forEach(b => b.onclick = () => setup({ game: b.dataset.play }));
-  $('#jSoiree').onclick = () => setup({ prog: 'grande-seance', group: true });
-  $('#jSolo').onclick = () => setup({ prog: 'rapide', solo: true });
-  $('#jDefi').onclick = () => startDefi();
-  $('#jCustom').onclick = () => setup({ custom: true });
-  $('#gmF') && ($('#gmF').onsubmit = async e => { e.preventDefault(); const v = $('#gmI').value.trim(); if (!v) return; $('#gmOut').innerHTML = '<span class="ld"><i></i><i></i></span> Le Maître du jeu compose…'; try { const j = await gameMaster(v); if (!j.rounds.length) throw { code: 'ai_error' }; $('#gmOut').textContent = j.why; setTimeout(() => newGame({ id: 'maitre', t: j.title || 'Partie du Maître du jeu', rounds: j.rounds, players: ls.get('players', []), lvl: j.level, timer: j.timer }), 700); } catch (err) { $('#gmOut').textContent = aiDown(err); } });
+  const saved = ls.get('game', null); const defiDone = S.state.defi?.[today()];
+  const M = [['solo', 'Seul·e', 'Défi du jour, quiz, parties rapides. La difficulté s\'adapte à vous.'], ['screen', 'Ensemble, sur cet écran', 'Une télé ou un ordinateur pour tous : on joue à tour de rôle, ou en équipes.'], ['phones', 'Chacun sur son téléphone', 'L\'écran principal affiche un QR code ; chacun répond en secret sur son téléphone.']];
+  setView(`<div class="wrap pt jx">
+   <div class="jx-top"><div><div class="t-meta">Jouer</div><h1 class="t-film" style="--fit:8vw;margin-top:8px">À vous de jouer.</h1></div>
+    <form class="jx-join" id="jxJ" autocomplete="off"><label for="jxC">Un code reçu ?</label><div><input id="jxC" maxlength="4" placeholder="ABCD" aria-label="Code de la partie" autocapitalize="characters"><button class="btn sm">Rejoindre</button></div></form></div>
+   ${saved ? '<div class="panel jx-cont"><span>Une partie est en cours sur cet appareil.</span><button class="btn accent sm" id="jCont">Reprendre</button></div>' : ''}
+   <section class="jx-step"><h2><i>1</i> Comment jouez-vous ?</h2><div class="jx-modes">${M.map(([k, t, d]) => `<button class="jx-m" data-mode="${k}" aria-pressed="${JX.mode === k}"><b>${t}</b><span>${d}</span></button>`).join('')}</div></section>
+   <section class="jx-step"><h2><i>2</i> À quoi ?</h2><div id="jxList"></div></section>
+  </div>`, { col: '#2a3f6b' });
+  const draw = () => {
+    const el = $('#jxList'); const m = JX.mode;
+    const avail = GAMES.filter(g => g.ok());
+    if (m === 'phones') {
+      el.innerHTML = `<div class="jx-ph"><ol class="jx-how"><li>Cet écran ouvre un salon et affiche un <b>QR code</b>.</li><li>Chacun le scanne : pas d'application, pas de compte.</li><li>Les questions s'affichent ici ; chacun répond en secret sur son téléphone. Cet écran compte les points.</li></ol>
+       <div class="panel" style="display:grid;gap:14px"><div class="t-meta">Les questions</div><div class="chips" id="jxSrc">${[['jeux', 'Jeux variés : affiches, castings, résumés…'], ['bank', 'Quiz vérifié (125 questions)'], ...(S.sample ? [['ai', 'Quiz inventé par le Critique']] : [])].map(([v, t], i) => `<button class="chip" data-v="${v}" aria-pressed="${i === 0}">${t}</button>`).join('')}</div>
+        <div class="t-meta">Niveau</div><div class="chips" id="jxLv">${LEVELS.map(([v, n]) => `<button class="chip" data-l="${v}" aria-pressed="${v === 0}">${n}</button>`).join('')}</div>
+        <div style="display:flex;gap:14px;flex-wrap:wrap"><label>Questions <select id="jxN">${[5, 10, 15, 20].map(n => `<option ${n === 10 ? 'selected' : ''}>${n}</option>`).join('')}</select></label><label>Chrono <select id="jxT">${[[15, '15 s'], [20, '20 s'], [30, '30 s']].map(([v, t]) => `<option value="${v}" ${v === 20 ? 'selected' : ''}>${t}</option>`).join('')}</select></label></div>
+        <button class="btn accent" id="jxGo" style="min-height:56px;font-size:17px">Ouvrir le salon</button></div>
+       <p class="t-ann">Pour choisir un film ensemble avec chacun son téléphone, c'est dans <a href="#soiree">Soirée</a>.</p></div>`;
+      $$('#jxSrc .chip').forEach(b => b.onclick = () => $$('#jxSrc .chip').forEach(x => x.setAttribute('aria-pressed', x === b)));
+      $$('#jxLv .chip').forEach(b => b.onclick = () => $$('#jxLv .chip').forEach(x => x.setAttribute('aria-pressed', x === b)));
+      $('#jxGo').onclick = () => { Object.assign(QZ, { mode: 'live', src: $('#jxSrc [aria-pressed=true]').dataset.v, lvl: +$('#jxLv [aria-pressed=true]').dataset.l, n: +$('#jxN').value, t: +$('#jxT').value, th: 'Tous', topic: '' }); history.replaceState(null, '', '#quiz'); current = 'quiz'; viewQuiz(); startQuiz(); };
+      return;
+    }
+    const solo = m === 'solo';
+    const games = avail.filter(g => !g.final && (!solo || !g.party));
+    el.innerHTML = `${solo ? `<div class="jx-feat"><button class="jx-f accent" id="jDefi"><b>${defiDone != null ? 'Défi du jour : ' + defiDone + ' pts' : 'Défi du jour'}</b><span>7 questions, les mêmes pour tout le monde aujourd'hui.</span></button><button class="jx-f" data-prog="rapide"><b>Partie rapide</b><span>10 questions variées, environ 8 minutes.</span></button><a class="jx-f" href="#quiz"><b>Quiz vérifié</b><span>125 questions sourcées, 4 niveaux.</span></a></div>`
+      : `<div class="t-meta" style="margin:4px 0 10px">Des soirées toutes prêtes</div><div class="jx-feat">${PROGS.map(p => `<button class="jx-f${p.id === 'grande-seance' ? ' accent' : ''}" data-prog="${p.id}"><b>${esc(p.t)}</b><span>${esc(p.d)}</span></button>`).join('')}</div>`}
+     <div class="t-meta" style="margin:26px 0 10px">${plural(games.length, 'jeu', 'jeux')}, cinq questions par manche</div><div class="jx-games">${games.map(gameCard).join('')}</div>
+     <details class="jx-more"><summary>Plus d'options : partie sur mesure${window.CC_SITE ? ', Maître du jeu' : ''}</summary><div class="split" style="margin-top:14px">
+      <div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Partie sur mesure</h3><p class="mut">Choisissez les jeux, le niveau, le nombre de questions, le chronomètre, les équipes ou le coopératif.</p><button class="btn" id="jCustom">Personnaliser</button></div>
+      ${window.CC_SITE ? `<div class="panel"><h3 style="font-size:22px;margin-bottom:8px">Le Maître du jeu</h3><p class="mut">Décrivez les joueurs et le temps disponible : la partie est composée pour vous.</p><form id="gmF" class="cv-input"><input id="gmI" type="text" maxlength="400" placeholder="Six amis, deux cinéphiles, 30 minutes, plutôt années 90"><button class="btn accent">Composer</button></form><div id="gmOut" class="mut" style="margin-top:8px"></div></div>` : ''}</div></details>
+     ${GAMES.some(g => !g.ok()) ? `<p class="t-ann" style="margin-top:14px">${GAMES.filter(g => !g.ok()).map(g => '« ' + g.t + ' »').join(', ')} : disponibles quand les images TMDB sont branchées.</p>` : ''}`;
+    $$('[data-prog]', el).forEach(b => b.onclick = () => setup({ prog: b.dataset.prog, solo, group: !solo }));
+    $$('[data-play]', el).forEach(b => b.onclick = () => setup({ game: b.dataset.play, solo, group: !solo }));
+    const dj = $('#jDefi'); if (dj) dj.onclick = () => startDefi();
+    $('#jCustom').onclick = () => setup({ custom: true, solo, group: !solo });
+    const gm = $('#gmF'); if (gm) gm.onsubmit = async e => { e.preventDefault(); const v = $('#gmI').value.trim(); if (!v) return; $('#gmOut').innerHTML = '<span class="ld"><i></i><i></i></span> Le Maître du jeu compose…'; try { const j = await gameMaster(v); if (!j.rounds.length) throw { code: 'ai_error' }; $('#gmOut').textContent = j.why; setTimeout(() => newGame({ id: 'maitre', t: j.title || 'Partie du Maître du jeu', rounds: j.rounds, players: ls.get('players', []), lvl: j.level, timer: j.timer }), 700); } catch (er) { $('#gmOut').textContent = aiDown(er); } };
+  };
+  $$('[data-mode]').forEach(b => b.onclick = () => { JX.mode = b.dataset.mode; ls.set('jmode', JX.mode); $$('[data-mode]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); });
+  $('#jxJ').onsubmit = e => { e.preventDefault(); const c = $('#jxC').value.trim().toUpperCase(); if (!/^[A-Z0-9]{4}$/.test(c)) return toast('Le code fait 4 caractères'); location.hash = '#rejoindre-' + c; };
   $('#jCont') && ($('#jCont').onclick = () => { G = ls.get('game', null); if (!G?.rounds) return toast('Partie introuvable'); document.body.classList.add('ingame'); stage(); G.st === 'intro' || G.qi === 0 ? roundIntro() : nextQ(); });
+  draw();
 }
 function viewJeu(id) { viewJouer(); if (id === 'defi') startDefi(); else if (gameById(id)?.ok()) setup({ game: id }); else if (PROGS.find(p => p.id === id)) setup({ prog: id }); }
 function startDefi() {
@@ -414,17 +432,17 @@ function setup(o) {
   const names = ls.get('players', []); const P = PROGS.find(p => p.id === o.prog); const g = o.game ? gameById(o.game) : null;
   const party = g?.party || P?.party;
   dialog(`<div class="t-meta">${esc(g ? 'Jeu' : P ? 'Programme' : 'Sur mesure')}</div><h3 class="t-col" style="font-size:clamp(30px,4vw,44px);margin:8px 0 6px">${esc(g ? g.t : P ? P.t : 'Votre partie')}</h3><p class="mut">${esc(g ? g.d : P ? P.d : 'Composez votre soirée.')}</p>
-   <label class="f" for="sP">Joueurs ou équipes <span class="dim">(un nom par ligne ; vide = solo)</span></label><textarea id="sP" rows="3" placeholder="Léa&#10;Hugo&#10;Inès">${esc((o.solo ? [] : party || o.group ? (names.length ? names : []) : names).join('\n'))}</textarea>
+   ${o.solo && !party ? '' : `<label class="f" for="sP">Joueurs ou équipes <span class="dim">(un nom par ligne ; vide = solo)</span></label><textarea id="sP" rows="3" placeholder="Léa&#10;Hugo&#10;Inès">${esc((o.solo ? [] : party || o.group ? (names.length ? names : []) : names).join('\n'))}</textarea>`}
    ${party ? '' : `<label class="f">Niveau</label><div class="chips" id="sL">${LV.map(l => `<button class="chip" data-l="${l.k}" aria-pressed="${l.k === (P?.lvl ?? 0)}">${esc(l.t)}</button>`).join('')}</div>`}
    ${o.custom ? `<label class="f">Jeux</label><div class="chips" id="sG">${GAMES.filter(x => x.ok() && !x.final).map(x => `<button class="chip" data-g="${x.id}" aria-pressed="${!x.party}">${esc(x.t)}</button>`).join('')}</div><label class="f" for="sN">Nombre de questions</label><input id="sN" type="number" min="3" max="40" value="12">` : g ? `<label class="f" for="sN">Nombre de questions</label><input id="sN" type="number" min="1" max="20" value="${g.party ? 3 : 5}">` : ''}
    <div style="display:flex;gap:18px;flex-wrap:wrap;margin-top:16px">${party ? '' : '<label class="toggle"><input type="checkbox" id="sT"> Chronomètre</label>'}<label class="toggle"><input type="checkbox" id="sC"> Coopératif (score commun)</label>${o.custom ? '<label class="toggle"><input type="checkbox" id="sF" checked> Finale « Dernière bobine »</label>' : ''}</div>
    <div style="display:flex;gap:10px;margin-top:22px"><button class="btn accent" id="sGo" style="min-height:52px">C'est parti</button><button class="btn ghost" data-close>Annuler</button></div>`, dl => {
-    const upd = () => { const n = $('#sP').value.split('\n').map(s => s.trim()).filter(Boolean); if ($('#sT')) $('#sT').checked = n.length <= 1; };
-    $('#sP').oninput = upd; upd();
+    const upd = () => { if (!$('#sP')) { if ($('#sT')) $('#sT').checked = true; return; } const n = $('#sP').value.split('\n').map(s => s.trim()).filter(Boolean); if ($('#sT')) $('#sT').checked = n.length <= 1; };
+    $('#sP') && ($('#sP').oninput = upd); upd();
     $$('#sL [data-l]').forEach(b => b.onclick = () => $$('#sL [data-l]').forEach(x => x.setAttribute('aria-pressed', x === b)));
     $$('#sG [data-g]').forEach(b => b.onclick = () => b.setAttribute('aria-pressed', b.getAttribute('aria-pressed') !== 'true'));
     $('#sGo').onclick = () => {
-      const players = [...new Set($('#sP').value.split('\n').map(s => s.trim().slice(0, 24)).filter(Boolean))].slice(0, 12);
+      const players = [...new Set(($('#sP')?.value || '').split('\n').map(s => s.trim().slice(0, 24)).filter(Boolean))].slice(0, 12);
       if (party && players.length < 2) return toast('Ce jeu se joue à plusieurs : indiquez au moins deux noms');
       if (players.length) ls.set('players', players);
       const lvl = +($('#sL [aria-pressed=true]')?.dataset.l ?? 0); const n = Math.max(1, Math.min(40, +($('#sN')?.value || 5)));

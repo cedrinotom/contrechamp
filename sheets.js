@@ -69,7 +69,7 @@ async function sheetFilm(e, body) {
   const sim = similar(f, 10); const aspects = S.state.aspects?.[f.id] || [];
   const pp = (x, role) => `<button class="pchip" data-person="${x.id || ''}" data-pn="${esc(x.n)}">${x.ph ? `<img src="${TMI(x.ph, 'w185')}" alt="" loading="lazy">` : `<span>${esc((x.n || '?')[0])}</span>`}<b>${esc(x.n)}</b><small>${esc(role || '')}</small></button>`;
   const crewLine = [['Scénario', crew.sc], ['Image', crew.ph], ['Musique', crew.mu], ['Montage', crew.ed]].filter(([, a]) => a?.length);
-  body.innerHTML = `<div class="sh-hero">${f.b || backUrl(f.id) ? `<div class="sh-bd">${imgTag(backUrl(f.id), '', true)}</div>` : `<div class="sh-bd soft">${backHTML(f)}</div>`}<div class="sh-po po">${posterHTML(f, 1)}</div></div>
+  body.innerHTML = `<div class="sh-hero">${f.b || backUrl(f.id) ? `<div class="sh-bd">${imgTag(backUrl(f.id), '', true)}</div>` : `<div class="sh-bd soft">${backHTML(f)}</div>`}<a class="sh-po po" href="#film-${esc(f.id)}" data-full title="Ouvrir la fiche complète" aria-label="Ouvrir la fiche complète de ${esc(title(f))}">${posterHTML(f, 1)}<span class="sh-full">Fiche complète →</span></a></div>
   <div class="sheet-pad">
    <div class="t-meta seps">${f.g.map(g => `<button class="lnk" data-facet="genre:${g}">${esc(GENRES[g]?.n || g)}</button>`).join('')}${f.k !== 'f' ? `<span>${KINDS[f.k]}</span>` : ''}</div>
    <h2 class="t-col sh-title" id="shTitle">${tt(f)}</h2>
@@ -79,13 +79,13 @@ async function sheetFilm(e, body) {
    ${ov ? `<p class="t-syn">${esc(ov)}</p><p class="t-ann">Synopsis : ${det ? 'TMDB' : L ? 'TMDB' : 'IA de Contrechamp'}</p>` : ovEn ? `<p class="t-syn" lang="en">${esc(ovEn)}</p><p class="t-ann">Synopsis disponible seulement en anglais (TMDB).</p>` : `<p class="mut sm">Aucun synopsis français fiable n'est disponible pour cette œuvre.</p>`}
    ${mo.length ? `<div class="chips" style="margin-top:12px">${mo.map(k => `<button class="chip" data-facet="mood:${k}">${esc(MOODS[k])}</button>`).join('')}</div><p class="t-ann" style="margin-top:6px">${auto ? 'Ambiances estimées automatiquement (genres et mots-clés).' : 'Ambiances annotées par la rédaction.'}</p>` : ''}
    <div class="sh-acts">
+    <a class="btn accent sm" href="#film-${esc(f.id)}" data-full>Fiche complète</a>
     <button class="btn sm" data-a="wl" aria-pressed="${si.wl}">${si.wl ? '✓ À voir' : '+ À voir'}</button>
     <button class="btn ghost sm" data-a="seen" aria-pressed="${si.seen}">${si.seen ? '✓ Déjà vu' : 'Déjà vu'}</button>
     <button class="btn ghost sm" data-a="love" aria-pressed="${!!S.state.manual?.love?.includes(f.id)}">♥ J'adore</button>
     <button class="btn ghost sm" data-a="more">Plus comme celui-ci</button>
     <button class="btn ghost sm" data-a="nope">Ne plus me proposer</button>
     ${tr && window.CC_SITE ? `<button class="btn ghost sm" data-a="tr">${PLAY} Bande-annonce</button>` : ''}
-    <a class="btn ghost sm" href="#film-${esc(f.id)}" data-full>Fiche complète</a>
    </div>
    <div class="sh-aspects" ${S.state.manual?.love?.includes(f.id) || si.seen ? '' : 'hidden'}><div class="t-meta" style="margin:14px 0 8px">Qu'avez-vous aimé ?</div><div class="chips">${ASPECTS.map(a => `<button class="chip" data-asp="${esc(a)}" aria-pressed="${aspects.includes(a)}">${esc(a)}</button>`).join('')}</div></div>
    ${prov && (prov.sub.length || prov.free.length || prov.rent.length) ? `<div class="sh-sec"><div class="t-meta">Où le regarder en France · relevé le ${esc(frDate(prov.at))}</div><div class="prov" style="margin-top:10px">${[['Abonnement', prov.sub], ['Gratuit', prov.free], ['Location et achat', prov.rent]].filter(x => x[1].length).map(([t, a]) => `<div class="pgrp"><h3>${t}</h3><div class="plogos">${a.map(([n, l]) => l && window.CC_SITE ? `<span class="plogo" title="${esc(n)}"><img src="${TMI(l, 'w92')}" alt="${esc(n)}" loading="lazy"></span>` : `<span class="plogo txt">${esc(n)}</span>`).join('')}</div></div>`).join('')}</div><p class="t-ann">Disponibilités fournies par JustWatch via TMDB.${prov.link ? ` <a href="${esc(prov.link)}" target="_blank" rel="noopener">Détail ↗</a>` : ''}</p></div>` : ''}
@@ -135,6 +135,7 @@ async function sheetPerson(e, body) {
     <div class="t-meta">${esc((roles.map(r => RL[r]).filter(Boolean).slice(0, 3).join(' · ')) || (d?.dept || 'Cinéma'))}</div><h2 class="t-col sh-title" id="shTitle">${esc(name)}</h2>
     <div class="mut sm">${[d?.birth && 'Naissance : ' + frDate(d.birth) + (d.place ? ', ' + d.place : ''), d?.death && 'Décès : ' + frDate(d.death)].filter(Boolean).map(esc).join('<br>')}</div>
     <div class="sh-acts"><button class="btn sm" id="pFav" aria-pressed="${fav}">${fav ? '★ Favori' : '☆ Ajouter aux favoris'}</button><button class="btn ghost sm" id="pAsk">Un film avec ${esc(name.split(' ')[0])}</button>${!d && loc ? `<a class="btn ghost sm" href="#personne-${esc(slug(name))}" data-full>Page complète</a>` : ''}</div></div></div>
+   <div class="sh-sec" id="pAw" hidden></div>
    ${d?.bio ? `<p class="sh-bio">${esc(d.bio.length > 700 ? d.bio.slice(0, d.bio.lastIndexOf('.', 700) + 1 || 700) + ' …' : d.bio)}</p><p class="t-ann">${d.bioLang === 'en' ? 'Biographie disponible seulement en anglais (TMDB).' : 'Biographie : TMDB.'}</p>` : ''}
    ${works.length ? `<div class="sh-sec"><div class="t-meta">Filmographie · ${works.length} œuvres${seenN ? ` · ${seenN} vues` : ''}</div>
     <div class="chips" style="margin:10px 0" id="pSort">${[['pop', 'Popularité'], ['chrono', 'Chronologie'], ['note', 'Note'], ['perso', 'Pour vous'], ['unseen', 'Non vues']].map(([k, n], i) => `<button class="chip" data-s="${k}" aria-pressed="${i === 0}">${n}</button>`).join('')}${roles.length > 1 ? `<select id="pRole" aria-label="Filtrer par métier" style="min-height:36px;width:auto"><option value="">Tous les métiers</option>${roles.map(r => `<option value="${r}">${RL[r] || r}</option>`).join('')}</select>` : ''}</div>
@@ -152,6 +153,7 @@ async function sheetPerson(e, body) {
   if (works.length) { draw(); $$('#pSort [data-s]').forEach(b => b.onclick = () => { sort = b.dataset.s; $$('#pSort [data-s]').forEach(x => x.setAttribute('aria-pressed', x === b)); draw(); }); $('#pRole') && ($('#pRole').onchange = ev => { role = ev.target.value; draw(); }); }
   $('#pFav').onclick = () => { S.state.favPeople = S.state.favPeople || {}; const k = slug(name); if (S.state.favPeople[k]) delete S.state.favPeople[k]; else S.state.favPeople[k] = name; saveState(); const on = !!S.state.favPeople[k]; $('#pFav').textContent = on ? '★ Favori' : '☆ Ajouter aux favoris'; $('#pFav').setAttribute('aria-pressed', on); };
   $('#pAsk').onclick = () => { closeAllSheets(); S.wish = 'Un film avec ' + name; setTimeout(() => { location.hash = 'concierge'; }, 60); };
+  awMountPerson(e.pid || d?.id || 0, name, $('#pAw', body));
 }
 const FACETS = {
   genre: v => ({ name: GENRES[v]?.n || v, test: f => f.g.includes(v) }), mood: v => ({ name: MOODS[v] || v, test: f => f.m?.mo.includes(v) }), aes: v => ({ name: AES[v] || v, test: f => f.m?.ae.includes(v) }),
@@ -182,6 +184,8 @@ document.addEventListener('click', e => {
   if (!t || t.closest('#gstage') || t.hasAttribute('data-full') || t.target === '_blank') return;
   if (t.matches('.chip[data-tri],[data-pvb]')) return;
   e.preventDefault(); e.stopPropagation();
+  { const top = SH.stack.at(-1); const h = t.getAttribute('href') || ''; const id = t.dataset.film || (h.startsWith('#film-') ? decodeURIComponent(h.slice(6)) : null);
+    if (top?.type === 'film' && id && top.id === id) { location.hash = '#film-' + id; return; } }
   if (t.dataset.film) return openSheet({ type: 'film', id: t.dataset.film });
   if (t.dataset.tm) return openSheet({ type: 'film', tm: +t.dataset.tm, kind: t.dataset.kind || 'movie' });
   if (t.dataset.facet) { const [facet, v] = t.dataset.facet.split(':'); return openSheet({ type: 'facet', facet, v, name: t.dataset.fn || '' }); }

@@ -6,6 +6,7 @@
 //   node import-all.mjs --changes             → synchronisation : applique les modifications publiées par TMDB depuis la dernière fois
 //                                                (Changes API) aux films déjà importés, et signale ceux du catalogue détaillé.
 //   Options : --min-votes 3  (0 = tous les films, même sans aucun vote)  --min-runtime 40  --max-minutes 330  --out data/cat
+//             --keep-unknown (garder les films à durée inconnue)  --revisit (revérifier une fois les films écartés lors des parcours précédents)
 //
 // Reprise automatique : chaque film vérifié est noté dans <out>/ext/state.json ; relancer la commande continue où elle s'était arrêtée.
 // Les films du catalogue détaillé (data/cat/index.json, import-catalog.mjs) ne sont pas dupliqués ici.
@@ -16,6 +17,7 @@ import { tget, GEN, latin, norm } from './api/_tmdb.js';
 const A = Object.fromEntries(process.argv.slice(2).join(' ').split('--').filter(Boolean).map(s => { const [k, ...v] = s.trim().split(/\s+/); return [k, v.join(' ') || true]; }));
 const OUT = A.out || 'data/cat'; const DIR = path.join(OUT, 'ext'); fs.mkdirSync(DIR, { recursive: true });
 const MIN_VOTES = A['min-votes'] !== undefined ? +A['min-votes'] : 3; const MIN_RT = +(A['min-runtime'] || 40);
+const KEEP_UNK = !!A['keep-unknown'];
 const MAXMS = (+(A['max-minutes'] || 330)) * 60000; const T0 = Date.now(); const timeUp = () => Date.now() - T0 > MAXMS;
 const FILES = (process.env.TMDB_FILES_BASE || 'https://files.tmdb.org').replace(/\/$/, '');
 const WORKERS = +(process.env.IMPORT_WORKERS || 12); const CHUNK = 25000;
@@ -50,7 +52,7 @@ function evaluate(d) {
   if ((d.vote_count || 0) < MIN_VOTES) return reject('trop peu de votes'), null;
   const rt = d.runtime || 0;
   if (rt && rt < MIN_RT) return reject('court-métrage'), null;
-  if (!rt && y >= 1930 && (d.vote_count || 0) < 20) return reject('durée inconnue'), null;
+  if (!rt && !KEEP_UNK && y >= 1930 && (d.vote_count || 0) < 20) return reject('durée inconnue'), null;
   const orig = d.original_title || ''; const fr = d.title || '';
   const t = latin(orig) ? orig : fr || orig;
   const g = [...new Set((d.genres || []).map(x => GEN[x.id]).filter(Boolean))].slice(0, 4).join(',');
@@ -84,7 +86,11 @@ function save() {
 
 /* ---------- parcours complet ---------- */
 async function crawl() {
-  const L = await exportList(); const todo = L.filter(([id]) => !has(id) && !CORE.has(id)); let i = 0, n = 0, req = 0;
+  const L = await exportList();
+  // élargissement : les films écartés auparavant sont revérifiés une seule fois avec les nouveaux critères
+  const sig = `mv${MIN_VOTES}-rt${MIN_RT}-unk${KEEP_UNK ? 1 : 0}`;
+  if (A.revisit && ST.revisit !== sig) { let k = 0; for (const [id] of L) if (has(id) && !ROWS.has(id) && !CORE.has(id)) { unmark(id); k++; } ST.revisit = sig; ST.stats.rejected = {}; log(`élargissement (${sig}) : ${k.toLocaleString('fr-FR')} films écartés seront revérifiés`); save(); }
+  const todo = L.filter(([id]) => !has(id) && !CORE.has(id)); let i = 0, n = 0, req = 0;
   ST.stats.total = L.length; log(`à vérifier : ${todo.length.toLocaleString('fr-FR')} films · déjà dans le catalogue étendu : ${ROWS.size.toLocaleString('fr-FR')}`);
   let lastSave = Date.now();
   const worker = async () => {

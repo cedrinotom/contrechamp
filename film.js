@@ -47,6 +47,7 @@ async function viewFilm(id) {
      <p class="t-ann" style="margin-top:22px">Évaluation éditoriale Contrechamp (échelle de 0 à 3), et non une donnée communautaire.</p></div></section>` : ''}
    <span id="where-anchor"></span>
    <section class="sec rv" id="whereS" hidden>${secH('<span id="wDate">En France</span>', 'Où le regarder', '', `<a class="btn ghost sm" href="${links[3][1]}" target="_blank" rel="noopener">JustWatch ↗</a>`)}<div class="prov" id="where"></div><p class="mut sm" id="wSubs" hidden></p></section>
+   <section class="sec rv" id="awS" hidden>${secH('Prix et nominations', 'Palmarès')}<div id="aw"></div></section>
    <section class="sec rv" id="notesS" hidden>${secH('<span id="nDate">Notes</span>', 'Notes et critiques')}<div class="notes" id="notes"></div><div class="srcs" id="nSrc"></div></section>
    ${window.CC_SITE ? criticBox(f) : ''}
    <section class="sec rv" id="ediS" hidden><div class="split"><div id="edito"></div><div id="perso"></div></div></section>
@@ -61,6 +62,7 @@ async function viewFilm(id) {
    <div id="tmdbReco"></div>
    ${pair ? (() => { const o = pair[0] === f ? pair[1] : pair[0]; return `<section class="sec rv">${secH('Le Contrechamp', 'Regarder ' + esc(title(f)) + ' avec ' + esc(title(o)))}<div class="pairs"><a href="#film-${esc(f.id)}">${backHTML(f)}<span>${esc(title(f))}</span></a><a href="#film-${esc(o.id)}" data-pv="${esc(o.id)}">${backHTML(o)}<span>${esc(title(o))}</span></a></div><p class="t-acc" style="margin-top:18px;max-width:44ch">${esc(pair[2])}</p></section>`; })() : `<section class="sec rv ai-only" id="pairS">${secH('Le Contrechamp', 'Le film qui lui répond')}<div id="pairOut"><button class="btn ghost" id="pairGo">Proposer un Contrechamp</button><p class="t-ann" style="margin-top:8px">Proposition générée par l'IA, à partir d'une œuvre réelle.</p></div></section>`}
    ${friends.length ? `<section class="sec rv">${secH('Vos amis', 'Ils l\'ont vu')}<div class="chips">${friends.map(([p, x]) => `<span class="tag">${esc(p.name)} · ${x.r ? stars(x.r) : 'vu'}${x.l ? ' ♥' : ''}</span>`).join('')}</div></section>` : ''}
+   <section class="sec rv" id="finS" hidden>${secH('Réservé à ceux qui l\'ont vu', 'La fin')}<div id="fin"></div></section>
    <section class="sec rv ai-only">${secH('Réservé à ceux qui l\'ont vu', 'Après le générique')}<div class="spoil panel" style="min-height:180px"><div class="veil" id="afterV"><div><p style="margin:0 0 12px">Cette partie révèle l'intrigue et la fin.</p><button class="btn" id="afterGo">Afficher l'analyse</button></div></div><div class="prose" id="after" style="padding:6px"><p class="mut">…</p></div></div></section>
    <section class="sec"><div class="chips">${links.map(([n, u]) => `<a class="chip" href="${u}" target="_blank" rel="noopener">${n} ↗</a>`).join('')}</div></section>
   </div>`, f);
@@ -74,6 +76,7 @@ async function viewFilm(id) {
   $('#anecGo') && ($('#anecGo').onclick = () => genAnec(f));
   $('#pairGo') && ($('#pairGo').onclick = () => genPair(f));
   $('#afterGo') && ($('#afterGo').onclick = () => genAfter(f));
+  finMount(f); awMountFilm(f);
   if (window.CC_SITE) wireCritic(f);
 
   getLite(f).then(L => { if (current !== 'film-' + f.id || !L) return; fillHeroSyn(f, L); gallery(L.backdrops); if (L.cast?.length) $('#cast').innerHTML = castMerge(f, L.cast); });
@@ -217,4 +220,35 @@ function renderSite(f, L) {
   }
   const R = (L.reco || []).filter(x => x.t && x.y).map(x => tmdbToFilm(x)).filter(x => x !== f);
   if (R.length && $('#tmdbReco')) { $('#tmdbReco').innerHTML = `<section class="sec">${secH('D\'après les spectateurs de TMDB', 'Souvent regardés ensuite')}${rowOf(R)}</section>`; R.forEach(x => x.src === 'tmdb' && persistFilm(x)); }
+}
+
+/* ---------- La fin : explication rédigée par Contrechamp, sinon fin de l'intrigue d'après Wikipédia ----------
+   Le bouton n'apparaît que si un texte existe vraiment. Il faut le toucher deux fois : la première arme, la seconde révèle. */
+let FINS = null;
+const finsP = () => FINS || (FINS = fetch('fins.json').then(r => r.ok ? r.json() : {}).catch(() => ({})));
+async function finMount(f) {
+  const sec = $('#finS'); if (!sec || !f) return;
+  const E = f.tm ? (await finsP())[f.tm] : null;
+  let kind = E ? 'edito' : null;
+  if (!kind && window.CC_SITE && f.tm && f.k !== 's') { try { const j = await fetch('/api/wiki?check=1&tm=' + f.tm).then(r => r.ok ? r.json() : {}); if (j.ok) kind = 'wiki'; } catch { } }
+  if (!kind || !sec.isConnected || current !== 'film-' + f.id) return;
+  sec.hidden = false;
+  if (kind === 'edito') $('#afterV')?.closest('section')?.remove();
+  const label = kind === 'edito' ? 'Découvrir l\'explication de la fin' : 'Découvrir la fin (résumé Wikipédia)';
+  const box = $('#fin');
+  box.innerHTML = `<div class="fin panel"><p class="mut" style="margin:0 0 14px">${kind === 'edito' ? 'Ce que montre la dernière partie du film, et les lectures possibles. Analyse de la rédaction.' : 'La fin de l\'intrigue telle que la résume Wikipédia.'}</p><button class="btn fin-b" id="finB">${label}</button><div class="fin-bar" aria-hidden="true"><i></i></div><div id="finT" aria-live="polite"></div></div>`;
+  const b = $('#finB'), wrap = $('.fin', box); let armed = false, T = null;
+  const disarm = () => { armed = false; wrap.classList.remove('arm'); b.textContent = label; };
+  b.onclick = async () => {
+    if (!armed) { armed = true; wrap.classList.add('arm'); b.textContent = '⚠ Attention, cela dévoile la fin. Touchez encore pour lire.'; navigator.vibrate?.(20); clearTimeout(T); T = setTimeout(disarm, 4000); return; }
+    clearTimeout(T); b.remove(); $('.fin-bar', box)?.remove(); const out = $('#finT');
+    if (kind === 'edito') { out.innerHTML = `<div class="fin-tx"><h3>Ce qui se passe</h3><p>${esc(E.q)}</p><h3>Ce que ça veut dire</h3><p>${esc(E.a)}</p><p class="t-ann">Analyse de la rédaction de Contrechamp. D'autres lectures existent : c'est aussi le plaisir d'une fin ouverte.</p></div>`; return; }
+    out.innerHTML = '<span class="spin"></span>';
+    try {
+      const j = await fetch('/api/wiki?tm=' + f.tm).then(r => r.json()); if (!j.ok) throw 0;
+      const P = a => a.map(x => `<p>${esc(x)}</p>`).join('');
+      out.innerHTML = `<div class="fin-tx" ${j.lang === 'en' ? 'lang="en"' : ''}>${j.lang === 'en' ? '<p class="t-ann" lang="fr">Wikipédia en français ne résume pas l\'intrigue de ce film : voici le résumé en anglais.</p>' : ''}<h3>${j.lang === 'en' ? 'How it ends' : 'Comment ça se termine'}</h3>${P(j.ending)}${j.paras.length ? `<details><summary lang="fr">Lire tout le résumé de l'intrigue</summary>${P(j.paras)}${P(j.ending)}</details>` : ''}
+        <p class="t-ann" lang="fr">Extrait de l'article « <a href="${esc(j.url)}" target="_blank" rel="noopener">${esc(j.title)}</a> » de Wikipédia, section « ${esc(j.section)} », sous licence <a href="https://creativecommons.org/licenses/by-sa/4.0/deed.fr" target="_blank" rel="noopener">CC BY-SA 4.0</a>. Ce n'est pas une analyse : c'est le récit des événements.</p></div>`;
+    } catch { out.innerHTML = '<p class="mut">Wikipédia ne répond pas pour le moment. Réessayez plus tard.</p>'; }
+  };
 }
